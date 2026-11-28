@@ -38,7 +38,7 @@ test('tiers can take their limit and price from row columns', function () {
     ]);
 });
 
-test('a blank tier limit stops pricing only when the order reaches that tier', function (int $entities, ?string $stops) {
+test('a blank tier limit stops pricing only when the order reaches it', function (int $entities, ?string $stops) {
     $profile = Profiles::append($this->profile, 'rate_tables.0.columns', [
         'key'      => 'included',
         'type'     => 'integer',
