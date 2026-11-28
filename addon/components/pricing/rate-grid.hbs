@@ -28,7 +28,7 @@
                                                 type="text"
                                                 class="form-input form-input-sm w-full {{if error "border-red-500"}}"
                                                 value={{get row.cells column.key}}
-                                                aria-label={{this.label column}}
+                                                aria-label={{t "enhanced-pricing.console.grid.cell-label" column=(this.label column) row=row.number}}
                                                 aria-invalid={{if error "true"}}
                                                 data-r={{row.index}}
                                                 data-c={{ci}}
@@ -53,6 +53,9 @@
                 </table>
             </div>
             <Pricing::ProblemList @problems={{this.problems}} />
+            {{#if this.refusal}}
+                <p class="text-sm text-red-600 dark:text-red-400" role="alert" data-test-refusal><Pricing::Refusal @refusal={{this.refusal}} /></p>
+            {{/if}}
             <div class="flex flex-wrap items-center gap-2">
                 <Button @size="sm" @icon="plus" @text={{t "enhanced-pricing.console.grid.add-row"}} @disabled={{this.busy}} @onClick={{this.addRow}} data-test-add-row />
                 <Button @size="sm" @type="primary" @icon="save" @text={{t "enhanced-pricing.console.grid.save"}} @disabled={{or this.busy (not this.dirty)}} @onClick={{this.save}} data-test-save-rows />
