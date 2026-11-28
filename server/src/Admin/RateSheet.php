@@ -320,7 +320,15 @@ final class RateSheet
     private static function hasValues(Worksheet $sheet): bool
     {
         foreach ($sheet->getCoordinates() as $coordinate) {
-            if (trim((string) $sheet->getCell($coordinate)->getValue()) !== '') {
+            $value = $sheet->getCell($coordinate)->getValue();
+            if ($value === null) {
+                continue;
+            }
+            // A rich text, formula or other object is content too.
+            if (!is_scalar($value) && !$value instanceof \Stringable) {
+                return true;
+            }
+            if (trim((string) $value) !== '') {
                 return true;
             }
         }
