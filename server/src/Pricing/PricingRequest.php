@@ -19,8 +19,8 @@ final class PricingRequest
      * @param array<string, mixed>                                            $overrides     the customer's overrides
      * @param list<array{path: string, value: mixed, effective_from: string}> $datedChanges  dated changes to global
      *                                                                                       values
-     * @param array<string, string>                                           $labels        customer, card and row,
-     *                                                                                       for messages
+     * @param array<string, string>                                           $labels        customer, price list and
+     *                                                                                       row, for messages
      */
     public function __construct(
         public readonly array $profile,

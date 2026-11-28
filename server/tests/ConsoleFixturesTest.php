@@ -83,8 +83,8 @@ function consoleFixtures(): array
         'subtotal_fees.percent.percentage' => 900,
         'fees.heavy.minimum'               => 500,
     ]);
-    $card     = Stores::card('a', $customer, 'Main');
-    $rows     = Stores::for('a')->saveRows($card, 'rows', [['values' => Orders::ROW_1], ['values' => Orders::ROW_2]]);
+    $priceList     = Stores::priceList('a', $customer, 'Main');
+    $rows          = Stores::for('a')->saveRows($priceList, 'rows', [['values' => Orders::ROW_1], ['values' => Orders::ROW_2]]);
     Stores::for('a')->saveCustomer(Database::customer('a', 2), $profile);
     $changes = new Changes($company, $clock);
     $changes->add('main', 'subtotal_fees.percent.percentage', 1300, '2026-12-01', $user);

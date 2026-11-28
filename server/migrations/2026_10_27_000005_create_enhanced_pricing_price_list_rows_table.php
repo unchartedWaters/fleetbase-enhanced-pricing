@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
     /**
-     * Rows of the profile's price tables on a card. row_key is the SHA-256 of the key columns' values
+     * Rows of the profile's price tables on a price list. row_key is the SHA-256 of the key columns' values
      * as a JSON array, which key_values keeps; it is set once and never recomputed.
      */
     public function up(): void
@@ -26,9 +26,9 @@ return new class extends Migration {
 
             $table->foreign('company_uuid', 'ep_rows_company_fk')
                 ->references('uuid')->on('companies')->cascadeOnDelete();
-            $table->foreign('price_list_uuid', 'ep_rows_card_fk')
+            $table->foreign('price_list_uuid', 'ep_rows_price_list_fk')
                 ->references('uuid')->on('enhanced_pricing_price_lists')->cascadeOnDelete();
-            $table->unique(['price_list_uuid', 'table_key', 'row_key'], 'ep_rows_card_table_key_unique');
+            $table->unique(['price_list_uuid', 'table_key', 'row_key'], 'ep_rows_price_list_table_key_unique');
         });
     }
 

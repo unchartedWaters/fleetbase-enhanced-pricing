@@ -5,10 +5,10 @@ namespace Fleetbase\EnhancedPricing\Store;
 use Fleetbase\EnhancedPricing\Models\Customer;
 use Fleetbase\EnhancedPricing\Models\DatedChange;
 use Fleetbase\EnhancedPricing\Models\ManualCharge;
-use Fleetbase\EnhancedPricing\Models\Profile;
-use Fleetbase\EnhancedPricing\Models\ProfileVersion;
 use Fleetbase\EnhancedPricing\Models\PriceList;
 use Fleetbase\EnhancedPricing\Models\PriceListRow;
+use Fleetbase\EnhancedPricing\Models\Profile;
+use Fleetbase\EnhancedPricing\Models\ProfileVersion;
 
 /**
  * Every write of one company's pricing data goes through here, so every check runs whichever way
@@ -95,9 +95,9 @@ final class PricingStore
     /**
      * @param array<mixed>|null $meta
      */
-    public function saveCard(Customer $customer, string $label, ?array $meta = null): PriceList
+    public function savePriceList(Customer $customer, string $label, ?array $meta = null): PriceList
     {
-        return (new PriceListStore($this->context))->saveCard($customer, $label, $meta);
+        return (new PriceListStore($this->context))->savePriceList($customer, $label, $meta);
     }
 
     /**
@@ -105,9 +105,9 @@ final class PricingStore
      *
      * @return list<PriceListRow>
      */
-    public function saveRows(PriceList $card, string $tableKey, array $rows, bool $replace = false): array
+    public function saveRows(PriceList $priceList, string $tableKey, array $rows, bool $replace = false): array
     {
-        return (new PriceListStore($this->context))->saveRows($card, $tableKey, $rows, $replace);
+        return (new PriceListStore($this->context))->saveRows($priceList, $tableKey, $rows, $replace);
     }
 
     /**

@@ -48,7 +48,7 @@ function storedCodes(?string $label = null): array
     return $codes;
 }
 
-test('saving creates the card by its label and stores the rows', function () {
+test('saving creates the price list by its label and stores the rows', function () {
     $customer = Stores::customer('a');
 
     $saved = grid()->save($customer->uuid, 'North', 'rows', gridRows('R1', 'R2'), false, null);
@@ -168,7 +168,7 @@ test('an empty replace from a file is refused, an empty grid save is allowed', f
     expect(storedCodes())->toBe([]);
 });
 
-test('the card label is required and at most 100 characters', function (string $label) {
+test('the price list label is required and at most 100 characters', function (string $label) {
     $customer = Stores::customer('a');
 
     expect(problemsOf(fn () => grid()->save($customer->uuid, $label, 'rows', gridRows('R1'), false, null))[0])->toBe('invalid');
@@ -229,9 +229,9 @@ test('a table exports and imports back to the same rows', function (string $form
     $customer = Stores::customer('a');
     $rows     = [['line' => 1, 'values' => ['code' => '=cmd', 'first' => 1250, 'second' => 1, 'third' => 2, 'separate_price' => 99]], ...gridRows('R2')];
     grid()->save($customer->uuid, 'North', 'rows', $rows, false, null);
-    $card = PriceList::query()->first();
+    $priceList = PriceList::query()->first();
 
-    $file = grid()->export($customer->uuid, $card->uuid, 'rows', $format);
+    $file = grid()->export($customer->uuid, $priceList->uuid, 'rows', $format);
     expect($file['filename'])->toBe("rows-North.$format");
 
     grid()->import($customer->uuid, 'South', 'rows', $file['filename'], $file['content'], false);
@@ -239,18 +239,18 @@ test('a table exports and imports back to the same rows', function (string $form
     expect(storedCodes('South'))->toBe(storedCodes('North'));
 })->with(['csv', 'xlsx']);
 
-test('a card of another customer cannot be exported', function () {
-    $profile = Stores::profile('a');
-    $mine    = Stores::customer('a', $profile);
-    $other   = Stores::for('a')->saveCustomer(Database::customer('a', 2), $profile);
-    $card    = Stores::card('a', $other, 'Theirs');
+test('a price list of another customer cannot be exported', function () {
+    $profile      = Stores::profile('a');
+    $mine         = Stores::customer('a', $profile);
+    $other        = Stores::for('a')->saveCustomer(Database::customer('a', 2), $profile);
+    $priceList    = Stores::priceList('a', $other, 'Theirs');
 
-    expect(problemsOf(fn () => grid()->export($mine->uuid, $card->uuid, 'rows', 'csv'))[0])->toBe('not-found');
+    expect(problemsOf(fn () => grid()->export($mine->uuid, $priceList->uuid, 'rows', 'csv'))[0])->toBe('not-found');
 });
 
 test('an export format other than csv or xlsx is refused', function () {
-    $customer = Stores::customer('a');
-    $card     = Stores::card('a', $customer);
+    $customer      = Stores::customer('a');
+    $priceList     = Stores::priceList('a', $customer);
 
-    expect(problemsOf(fn () => grid()->export($customer->uuid, $card->uuid, 'rows', 'pdf'))[0])->toBe('invalid');
+    expect(problemsOf(fn () => grid()->export($customer->uuid, $priceList->uuid, 'rows', 'pdf'))[0])->toBe('invalid');
 });

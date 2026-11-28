@@ -145,7 +145,7 @@ test('a pricing message fills every placeholder', function (array $price, string
             'row'      => ['code' => 'R1', 'first' => 2700, 'second' => 1800, 'third' => 1200],
             'entities' => [Orders::entity(5, 'separate')],
         ])],
-        'Separate entity type has no amount in separate_price, row R1 of Example customer\'s card Main.',
+        'Separate entity type has no amount in separate_price, row R1 of Example customer\'s price list Main.',
     ],
     'a blank tier limit on the price list'    => [
         [fn () => Orders::price([
@@ -159,21 +159,21 @@ test('a pricing message fills every placeholder', function (array $price, string
                 ['column' => 'included'],
             ),
         ])],
-        'Tiered delivery has no tier limit in included, row R1 of Example customer\'s card Main.',
+        'Tiered delivery has no tier limit in included, row R1 of Example customer\'s price list Main.',
     ],
     'a route with no billing code' => [
         [fn () => Orders::price([
             'profile' => BillingProfiles::profile(subtotalFees: true),
             'row'     => Orders::ROW_1,
         ])],
-        "Tiered delivery has no billing code in billing_code, row R1 of Example customer's card Main.",
+        "Tiered delivery has no billing code in billing_code, row R1 of Example customer's price list Main.",
     ],
     'a billing code that is not a code' => [
         [fn () => Orders::price([
             'profile' => BillingProfiles::profile(subtotalFees: true),
             'row'     => Orders::ROW_1 + ['billing_code' => 'R NORTH'],
         ])],
-        "Tiered delivery needs a billing code in billing_code, row R1 of Example customer's card Main, "
+        "Tiered delivery needs a billing code in billing_code, row R1 of Example customer's price list Main, "
             . 'written with letters, digits, _, - and ., up to 64 characters.',
     ],
     'a billing code that is a product\'s code' => [
@@ -181,7 +181,7 @@ test('a pricing message fills every placeholder', function (array $price, string
             'profile' => BillingProfiles::profile(subtotalFees: true),
             'row'     => Orders::ROW_1 + ['billing_code' => 'PEAK'],
         ])],
-        "The billing code in billing_code, row R1 of Example customer's card Main, "
+        "The billing code in billing_code, row R1 of Example customer's price list Main, "
             . "is another product's code or a fee's code, so Tiered delivery can't bill under it.",
     ],
     'a service rate turned off'              => [

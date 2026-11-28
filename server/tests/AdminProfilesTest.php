@@ -157,10 +157,10 @@ test('a key or name that is not valid is refused as a translated problem', funct
 });
 
 test('a save that leaves stored entries stale lists them by name, and is saved once all are accepted', function () {
-    $profile  = Stores::profile('a');
-    $customer = Stores::customer('a', $profile, ['fees.heavy.minimum' => 500]);
-    $card     = Stores::card('a', $customer, 'North');
-    Stores::for('a')->saveRows($card, 'rows', [['values' => Stores::row('R1')]]);
+    $profile       = Stores::profile('a');
+    $customer      = Stores::customer('a', $profile, ['fees.heavy.minimum' => 500]);
+    $priceList     = Stores::priceList('a', $customer, 'North');
+    Stores::for('a')->saveRows($priceList, 'rows', [['values' => Stores::row('R1')]]);
     $without  = Stores::withoutFee('heavy');
 
     $body = adminRefusal(fn () => adminProfiles()->save('main', $without, 1, [], null));
@@ -189,10 +189,10 @@ test('accepting only some stale entries saves nothing and lists them again', fun
         ->and(adminProfiles()->show('main')['current_version'])->toBe(1);
 });
 
-test('a stale row is named by its card and key', function () {
-    $profile = Stores::profile('a');
-    $card    = Stores::card('a', Stores::customer('a', $profile), 'North');
-    Stores::for('a')->saveRows($card, 'rows', [['values' => Stores::row('R1', ['separate_price' => 300])]]);
+test('a stale row is named by its price list and key', function () {
+    $profile      = Stores::profile('a');
+    $priceList    = Stores::priceList('a', Stores::customer('a', $profile), 'North');
+    Stores::for('a')->saveRows($priceList, 'rows', [['values' => Stores::row('R1', ['separate_price' => 300])]]);
     $changed = ExampleProfiles::set(ExampleProfiles::example(), 'price_tables.0.columns.4.type', 'text');
     $changed = ExampleProfiles::remove($changed, 'entity_types.1');
 

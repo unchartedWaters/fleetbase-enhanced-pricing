@@ -65,16 +65,16 @@ function formSamples(): array
         ]),
         'tiers service rate'    => $sample('service_rates', 'service_rate', 'tiers', $rate + [
             'price_table' => 'rows',
-            'method'     => 'tiers',
-            'tiers'      => [
+            'method'      => 'tiers',
+            'tiers'       => [
                 ['up_to' => ['value' => 2], 'price' => ['column' => 'first']],
                 ['up_to' => null, 'price' => ['value' => 100]],
             ],
         ]),
         'per meter service rate' => $sample('service_rates', 'service_rate', 'per_meter', $rate + [
             'price_table' => null,
-            'method'     => 'per_meter',
-            'per_meter'  => [
+            'method'      => 'per_meter',
+            'per_meter'   => [
                 'rate'             => 100,
                 'base_fee'         => 0,
                 'minimum_distance' => '0',
@@ -84,8 +84,8 @@ function formSamples(): array
         ]),
         'fixed service rate'    => $sample('service_rates', 'service_rate', 'fixed_rate', $rate + [
             'price_table' => null,
-            'method'     => 'fixed_rate',
-            'fixed_rate' => ['amount' => ['value' => 100]],
+            'method'      => 'fixed_rate',
+            'fixed_rate'  => ['amount' => ['value' => 100]],
         ]),
         'peak hours fee'        => $sample('fees', 'fee', 'peak_hours', $fee + [
             'kind'       => 'peak_hours',

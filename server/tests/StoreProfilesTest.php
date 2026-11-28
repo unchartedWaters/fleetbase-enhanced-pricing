@@ -254,10 +254,10 @@ test('a version accepted for a list of stale entries is saved only when it cover
 });
 
 test('a row that no longer fits is stale', function () {
-    $profile  = Stores::profile();
-    $card     = Stores::card('a', Stores::customer('a', $profile));
-    $row      = Stores::for()->saveRows($card, 'rows', [['values' => Stores::row()]])[0];
-    $required = Profiles::set(Profiles::example(), 'price_tables.0.columns.4.required', true);
+    $profile       = Stores::profile();
+    $priceList     = Stores::priceList('a', Stores::customer('a', $profile));
+    $row           = Stores::for()->saveRows($priceList, 'rows', [['values' => Stores::row()]])[0];
+    $required      = Profiles::set(Profiles::example(), 'price_tables.0.columns.4.required', true);
 
     expect(Stores::refusal(fn () => Stores::for()->addVersion($profile, $required)))->toBe(['stale-entries']);
 
@@ -337,7 +337,7 @@ test('a key taken between the check and the insert is refused as profile-exists'
     expect(Stores::refusal(fn () => Stores::profile('a')))->toBe(['profile-exists']);
 });
 
-test('a stale row is found when the profile has more customers and cards than one chunk', function () {
+test('a stale row is found when the profile has more customers and price lists than one chunk', function () {
     $profile = Stores::profile();
     $store   = Stores::for();
     $last    = null;
@@ -346,7 +346,7 @@ test('a stale row is found when the profile has more customers and cards than on
         Profile::query()->getConnection()->table('contacts')->insert([
             'uuid' => $contact, 'company_uuid' => Database::company('a'), 'type' => 'customer', 'name' => "C$number",
         ]);
-        $last = $store->saveCard($store->saveCustomer($contact, $profile), 'Main');
+        $last = $store->savePriceList($store->saveCustomer($contact, $profile), 'Main');
     }
     $row      = $store->saveRows($last, 'rows', [['values' => Stores::row()]])[0];
     $required = Profiles::set(Profiles::example(), 'price_tables.0.columns.4.required', true);

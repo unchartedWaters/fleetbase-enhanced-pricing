@@ -4,10 +4,10 @@ namespace Fleetbase\EnhancedPricing\Store;
 
 use Fleetbase\EnhancedPricing\Models\Customer;
 use Fleetbase\EnhancedPricing\Models\DatedChange;
-use Fleetbase\EnhancedPricing\Models\PricingModel;
-use Fleetbase\EnhancedPricing\Models\Profile;
 use Fleetbase\EnhancedPricing\Models\PriceList;
 use Fleetbase\EnhancedPricing\Models\PriceListRow;
+use Fleetbase\EnhancedPricing\Models\PricingModel;
+use Fleetbase\EnhancedPricing\Models\Profile;
 use Fleetbase\EnhancedPricing\Profile\ChangeValidator;
 use Fleetbase\EnhancedPricing\Profile\OverrideValidator;
 use Fleetbase\EnhancedPricing\Profile\Problem;
@@ -66,11 +66,12 @@ final class StaleCheck
         }
         // The uuid lists go to the database in chunks: one query cannot bind more than 65,535 values.
         foreach (array_chunk(array_map(self::uuid(...), $customers), self::CHUNK) as $customerChunk) {
-            $cards = PriceList::ofCompany($this->company);
-            $cards->getQuery()->whereIn('pricing_customer_uuid', $customerChunk);
-            foreach (array_chunk(array_map(self::uuid(...), PriceList::listOf($cards)), self::CHUNK) as $cardChunk) {
+            $priceLists = PriceList::ofCompany($this->company);
+            $priceLists->getQuery()->whereIn('pricing_customer_uuid', $customerChunk);
+            $priceListUuids = array_map(self::uuid(...), PriceList::listOf($priceLists));
+            foreach (array_chunk($priceListUuids, self::CHUNK) as $priceListChunk) {
                 $rows = PriceListRow::ofCompany($this->company);
-                $rows->getQuery()->whereIn('price_list_uuid', $cardChunk);
+                $rows->getQuery()->whereIn('price_list_uuid', $priceListChunk);
                 $rows->chunkById(self::CHUNK, function (iterable $chunk) use (&$entries, $earlier): void {
                     foreach ($chunk as $row) {
                         $entries[$row->uuid] = $this->reuse($earlier, $row, 'row', $this->row(...));
@@ -223,10 +224,10 @@ final class StaleCheck
     private static function fingerprint(PricingModel $model): string
     {
         $fields = match (true) {
-            $model instanceof Customer    => [$model->profile_uuid, $model->overrides],
+            $model instanceof Customer     => [$model->profile_uuid, $model->overrides],
             $model instanceof PriceListRow => [$model->table_key, $model->row_key, $model->values],
-            $model instanceof DatedChange => [$model->path, $model->value, $model->effective_from, $model->live],
-            default                       => [],
+            $model instanceof DatedChange  => [$model->path, $model->value, $model->effective_from, $model->live],
+            default                        => [],
         };
 
         return hash('sha256', (string) json_encode($fields));

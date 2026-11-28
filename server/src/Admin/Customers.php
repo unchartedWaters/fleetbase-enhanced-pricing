@@ -3,9 +3,9 @@
 namespace Fleetbase\EnhancedPricing\Admin;
 
 use Fleetbase\EnhancedPricing\Models\Customer;
-use Fleetbase\EnhancedPricing\Models\Profile;
 use Fleetbase\EnhancedPricing\Models\PriceList;
 use Fleetbase\EnhancedPricing\Models\PriceListRow;
+use Fleetbase\EnhancedPricing\Models\Profile;
 use Fleetbase\EnhancedPricing\Store\PriceListStore;
 use Fleetbase\EnhancedPricing\Store\StoreContext;
 use Fleetbase\EnhancedPricing\Store\StoreRefused;
@@ -13,8 +13,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The admin page's customers of a profile, and one customer's overrides next to the global values,
- * its stale marks, and its cards and rows. The page shows overrides read-only and edits a card's rows
- * through PriceListGrid. A loader saves a customer's profile and overrides here, then its cards' rows
+ * its stale marks, and its price lists and rows. The page shows overrides read-only and edits a price list's rows
+ * through PriceListGrid. A loader saves a customer's profile and overrides here, then its price lists' rows
  * through PriceListGrid (plan, Console changes in the order form).
  */
 final class Customers
@@ -66,19 +66,19 @@ final class Customers
             $customers,
             static fn (Customer $left, Customer $right): int => $position[$left->uuid] <=> $position[$right->uuid],
         );
-        $cardQuery = PriceList::ofCompany($this->company);
-        $cardQuery->getQuery()->whereIn('pricing_customer_uuid', $pageUuids);
-        $cards     = Counts::by($cardQuery, 'pricing_customer_uuid');
+        $priceListQuery = PriceList::ofCompany($this->company);
+        $priceListQuery->getQuery()->whereIn('pricing_customer_uuid', $pageUuids);
+        $priceLists     = Counts::by($priceListQuery, 'pricing_customer_uuid');
 
         return [
             'customers' => array_map(fn (Customer $customer): array => [
-                'uuid'            => $customer->uuid,
-                'customer_uuid'   => $customer->customer_uuid,
-                'name'            => $names[$customer->customer_uuid] ?? '',
-                'overrides'       => count($customer->overrides ?? []),
-                'cards'           => $cards[$customer->uuid] ?? 0,
-                'checked_version' => $customer->checked_version,
-                'problems'        => $customer->problems,
+                'uuid'                  => $customer->uuid,
+                'customer_uuid'         => $customer->customer_uuid,
+                'name'                  => $names[$customer->customer_uuid] ?? '',
+                'overrides'             => count($customer->overrides ?? []),
+                'price_lists'           => $priceLists[$customer->uuid] ?? 0,
+                'checked_version'       => $customer->checked_version,
+                'problems'              => $customer->problems,
             ], $customers),
             'total'     => $total,
             'page'      => $page,
@@ -180,7 +180,7 @@ final class Customers
                 'default' => $state->globalValue($path),
                 'change'  => $state->changeInEffect($path),
             ], $paths),
-            'cards'           => $this->cards($customer),
+            'price_lists'           => $this->priceLists($customer),
         ];
     }
 
@@ -245,21 +245,21 @@ final class Customers
     /**
      * @return list<array<string, mixed>>
      */
-    private function cards(Customer $customer): array
+    private function priceLists(Customer $customer): array
     {
         $query = PriceList::ofCompany($this->company)->where('pricing_customer_uuid', $customer->uuid);
         $query->getQuery()->orderBy('label');
-        $cards     = PriceList::listOf($query);
-        $rows      = [];
-        $query     = PriceListRow::ofCompany($this->company);
-        $cardUuids = array_map(static fn (PriceList $card): string => $card->uuid, $cards);
-        $query->getQuery()->whereIn('price_list_uuid', $cardUuids);
+        $priceLists     = PriceList::listOf($query);
+        $rows           = [];
+        $query          = PriceListRow::ofCompany($this->company);
+        $priceListUuids = array_map(static fn (PriceList $priceList): string => $priceList->uuid, $priceLists);
+        $query->getQuery()->whereIn('price_list_uuid', $priceListUuids);
         foreach (PriceListRow::listOf($query) as $row) {
             $rows[$row->price_list_uuid][] = $row;
         }
 
-        return array_map(static function (PriceList $card) use ($rows): array {
-            $own    = $rows[$card->uuid] ?? [];
+        return array_map(static function (PriceList $priceList) use ($rows): array {
+            $own    = $rows[$priceList->uuid] ?? [];
             $tokens = [];
             foreach ($own as $row) {
                 $tokens[$row->table_key][] = $row;
@@ -270,8 +270,8 @@ final class Customers
             ] <=> [$right->table_key, json_encode($right->key_values)]);
 
             return [
-                'uuid'   => $card->uuid,
-                'label'  => $card->label,
+                'uuid'   => $priceList->uuid,
+                'label'  => $priceList->label,
                 // What a grid sends back with a replace, so it can't delete rows it never saw.
                 'tokens' => array_map(PriceListGrid::token(...), $tokens),
                 'rows'   => array_map(static fn (PriceListRow $row): array => [
@@ -283,6 +283,6 @@ final class Customers
                     'problems'        => $row->problems,
                 ], $own),
             ];
-        }, $cards);
+        }, $priceLists);
     }
 }

@@ -55,7 +55,7 @@ test('no message ends with a customer name, which may end in a full stop', funct
     }
     expect(($this->failure)([
         'overrides' => ['allowed_service_rates' => ['distance']],
-        'labels'    => ['customer' => 'Example Supplies Ltd.', 'card' => 'Main', 'row' => 'R1'],
+        'labels'    => ['customer' => 'Example Supplies Ltd.', 'price_list' => 'Main', 'row' => 'R1'],
     ]))->toBe("Example Supplies Ltd. can't use Tiered delivery.");
 });
 
@@ -104,7 +104,7 @@ test('a price table column can have a name, which messages use', function () {
             'profile'  => $profile,
             'row'      => ['code' => 'R1', 'first' => 2700, 'second' => 1800, 'third' => 1200],
             'entities' => [Orders::entity(5, 'separate')],
-        ]))->toBe("Separate entity type has no amount in Separate price, row R1 of Example customer's card Main.");
+        ]))->toBe("Separate entity type has no amount in Separate price, row R1 of Example customer's price list Main.");
 });
 
 test('an entity is named by its label when the caller gives one', function () {

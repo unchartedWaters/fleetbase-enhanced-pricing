@@ -8,7 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * The admin page's quote preview. Nothing is saved. It prices with a customer's overrides and rate
+ * The admin page's quote preview. Nothing is saved. It prices with a customer's overrides and price list
  * rows, so it needs the rights to read them: "see extension" (which manual charges also give) is
  * not enough.
  */

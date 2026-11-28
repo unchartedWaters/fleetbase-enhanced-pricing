@@ -3,9 +3,9 @@
 namespace Fleetbase\EnhancedPricing\Models;
 
 /**
- * A row of one of the profile's price tables, on a card. row_key is the SHA-256 of the key columns'
+ * A row of one of the profile's price tables, on a price list. row_key is the SHA-256 of the key columns'
  * values as a JSON array, kept in key_values; it is set when the row is first saved and never
- * recomputed. The store checks the values; this model checks only the card's company.
+ * recomputed. The store checks the values; this model checks only the price list's company.
  *
  * @property string                          $price_list_uuid
  * @property string                          $table_key

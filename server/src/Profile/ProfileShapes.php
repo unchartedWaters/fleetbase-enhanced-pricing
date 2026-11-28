@@ -35,15 +35,15 @@ final class ProfileShapes
                 'code' => S::type('code'),
                 'name' => S::type('text'),
             ]), 1, 50),
-            'attributes'          => S::optional(S::listOf(S::type('raw'), 0, 20), []),
-            'entity_types'        => S::listOf(S::type('raw'), 1, 20),
-            'default_entity_type' => S::type('key'),
+            'attributes'           => S::optional(S::listOf(S::type('raw'), 0, 20), []),
+            'entity_types'         => S::listOf(S::type('raw'), 1, 20),
+            'default_entity_type'  => S::type('key'),
             'price_tables'         => S::optional(S::listOf(S::object(self::priceTable()), 0, 10), []),
-            'service_rates'       => S::listOf(S::type('raw'), 1, 20),
-            'fees'                => S::optional(S::listOf(S::type('raw'), 0, 50), []),
-            'subtotal_fees'       => S::optional(S::listOf(S::type('raw'), 0, 50), []),
-            'manual_charges'      => S::optional(S::listOf(S::object(self::manualCharge()), 0, 20), []),
-            'holiday_lists'       => S::optional([
+            'service_rates'        => S::listOf(S::type('raw'), 1, 20),
+            'fees'                 => S::optional(S::listOf(S::type('raw'), 0, 50), []),
+            'subtotal_fees'        => S::optional(S::listOf(S::type('raw'), 0, 50), []),
+            'manual_charges'       => S::optional(S::listOf(S::object(self::manualCharge()), 0, 20), []),
+            'holiday_lists'        => S::optional([
                 'type' => 'map',
                 'max'  => 10,
                 'of'   => S::listOf(S::type('date'), 0, 400),
@@ -108,16 +108,16 @@ final class ProfileShapes
             return null;
         }
         $fields = [
-            'key'                 => S::type('key'),
-            'name'                => S::type('text'),
-            'product'             => S::type('code'),
+            'key'                  => S::type('key'),
+            'name'                 => S::type('text'),
+            'product'              => S::type('code'),
             'price_table'          => S::optional(S::nullable(S::type('key'))),
-            'line_name'           => S::type('raw'),
-            'billing_code_column' => S::optional(S::nullable(S::type('key'))),
-            'method'              => S::type('raw'),
-            'minimum'             => S::optional(S::nullable(S::type('money'))),
-            'enabled'             => S::optional(S::type('boolean'), true),
-            $method               => S::type('raw'),
+            'line_name'            => S::type('raw'),
+            'billing_code_column'  => S::optional(S::nullable(S::type('key'))),
+            'method'               => S::type('raw'),
+            'minimum'              => S::optional(S::nullable(S::type('money'))),
+            'enabled'              => S::optional(S::type('boolean'), true),
+            $method                => S::type('raw'),
         ];
         $rate = $this->schema->fields($raw, $fields, $path);
         if ($rate === null) {

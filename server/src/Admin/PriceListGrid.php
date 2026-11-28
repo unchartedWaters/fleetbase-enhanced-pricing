@@ -3,9 +3,9 @@
 namespace Fleetbase\EnhancedPricing\Admin;
 
 use Fleetbase\EnhancedPricing\Models\Customer;
-use Fleetbase\EnhancedPricing\Models\Profile;
 use Fleetbase\EnhancedPricing\Models\PriceList;
 use Fleetbase\EnhancedPricing\Models\PriceListRow;
+use Fleetbase\EnhancedPricing\Models\Profile;
 use Fleetbase\EnhancedPricing\Profile\Problem;
 use Fleetbase\EnhancedPricing\Store\PricingStore;
 use Fleetbase\EnhancedPricing\Store\RowCheck;
@@ -44,7 +44,7 @@ final class PriceListGrid
     }
 
     /**
-     * A fingerprint of a table's rows on a card: which rows there are, what each holds and when it
+     * A fingerprint of a table's rows on a price list: which rows there are, what each holds and when it
      * last changed. The values are part of it because updated_at has a resolution of one second.
      *
      * @param list<PriceListRow> $rows
@@ -97,17 +97,19 @@ final class PriceListGrid
     /**
      * @return array{filename: string, mime: string, content: string}
      */
-    public function export(string $customerUuid, string $cardUuid, string $tableKey, string $format): array
+    public function export(string $customerUuid, string $priceListUuid, string $tableKey, string $format): array
     {
         if (in_array($format, ['csv', 'xlsx'], true) === false) {
             throw AdminRefused::invalid('field-invalid', [], 'format');
         }
-        [$customer, $table, $currency] = $this->target($customerUuid, $tableKey);
-        $card                          = PriceList::firstOf(PriceList::ofCompany($this->company)->whereKey($cardUuid));
-        if ($card === null || $card->pricing_customer_uuid !== $customer->uuid) {
+        [$customer, $table, $currency]      = $this->target($customerUuid, $tableKey);
+        $priceList                          = PriceList::firstOf(
+            PriceList::ofCompany($this->company)->whereKey($priceListUuid),
+        );
+        if ($priceList === null || $priceList->pricing_customer_uuid !== $customer->uuid) {
             throw AdminRefused::notFound();
         }
-        $rows = $this->tableRows($card, $tableKey);
+        $rows = $this->tableRows($priceList, $tableKey);
         usort($rows, static fn (PriceListRow $left, PriceListRow $right): int => json_encode($left->key_values) <=> json_encode($right->key_values));
         $file = PriceListSheet::render($format, $table, $currency, array_map(
             static fn (PriceListRow $row): array => $row->values ?? [],
@@ -115,7 +117,7 @@ final class PriceListGrid
         ));
 
         return [
-            'filename' => preg_replace('/[^A-Za-z0-9._-]+/', '_', "$tableKey-{$card->label}") . ".$format",
+            'filename' => preg_replace('/[^A-Za-z0-9._-]+/', '_', "$tableKey-{$priceList->label}") . ".$format",
             'mime'     => $file['mime'],
             'content'  => base64_encode($file['bytes']),
         ];
@@ -138,7 +140,7 @@ final class PriceListGrid
     ): array {
         $label = trim($label);
         if ($label === '' || mb_strlen($label) > self::MAX_LABEL) {
-            throw AdminRefused::invalid('field-invalid', [], 'card');
+            throw AdminRefused::invalid('field-invalid', [], 'price_list');
         }
         $profile        = $this->target($customerUuid, $tableKey)[3];
         [$send, $lines] = $this->normalize($rows);
@@ -154,19 +156,19 @@ final class PriceListGrid
                 // another save has since replaced. The store's own lock on the same row (inside
                 // saveRows) is then already held.
                 $this->context->lock($profile);
-                $customer = $this->customer($customerUuid);
-                $card     = PriceList::firstOf(
+                $customer      = $this->customer($customerUuid);
+                $priceList     = PriceList::firstOf(
                     PriceList::ofCompany($this->company)->where('pricing_customer_uuid', $customer->uuid)->where('label', $label),
-                ) ?? $this->store->saveCard($customer, $label);
+                ) ?? $this->store->savePriceList($customer, $label);
                 if ($replace && $checkToken) {
-                    $existing = $this->tableRows($card, $tableKey);
+                    $existing = $this->tableRows($priceList, $tableKey);
                     if ($existing !== [] && $token !== self::token($existing)) {
                         throw self::rowsChanged();
                     }
                 }
-                $this->store->saveRows($card, $tableKey, $send, $replace);
+                $this->store->saveRows($priceList, $tableKey, $send, $replace);
 
-                return ['rows' => count($send), 'token' => self::token($this->tableRows($card, $tableKey))];
+                return ['rows' => count($send), 'token' => self::token($this->tableRows($priceList, $tableKey))];
             });
         } catch (UniqueConstraintViolationException) {
             // A writer that bypassed the lock got the same row in first: the grid is out of date.
@@ -236,10 +238,12 @@ final class PriceListGrid
     /**
      * @return list<PriceListRow>
      */
-    private function tableRows(PriceList $card, string $tableKey): array
+    private function tableRows(PriceList $priceList, string $tableKey): array
     {
         return PriceListRow::listOf(
-            PriceListRow::ofCompany($this->company)->where('price_list_uuid', $card->uuid)->where('table_key', $tableKey),
+            PriceListRow::ofCompany($this->company)
+                ->where('price_list_uuid', $priceList->uuid)
+                ->where('table_key', $tableKey),
         );
     }
 }

@@ -10,7 +10,7 @@ use Fleetbase\EnhancedPricing\Tests\Support\Profiles;
 use Fleetbase\EnhancedPricing\Tests\Support\Stores;
 
 // Billing codes. A service rate can take its line's billing code from a text column of the rate
-// card row (a route), so each route bills under its own code. Every other line, and a service rate
+// price list row (a route), so each route bills under its own code. Every other line, and a service rate
 // without the field, bills under its product's code. Fees still match lines by product.
 
 // The engine.
@@ -149,9 +149,9 @@ test('the billing code column must be a text column of the service rate\'s table
     expect(array_map(static fn ($problem): array => [$problem->path, $problem->key], $problems))
         ->toContain([$path, "enhanced-pricing.profile.$key"]);
 })->with([
-    'unknown column' => [0, 'nope', 'unknown-reference'],
-    'money column'   => [0, 'first', 'column-wrong-type'],
-    'not a key'      => [0, 'Billing Code', 'wrong-type'],
+    'unknown column'  => [0, 'nope', 'unknown-reference'],
+    'money column'    => [0, 'first', 'column-wrong-type'],
+    'not a key'       => [0, 'Billing Code', 'wrong-type'],
     'no price table'  => [1, 'code', 'column-needs-price-table'],
 ]);
 
@@ -160,11 +160,11 @@ test('the billing code column must be a text column of the service rate\'s table
 test('a route row is refused without a usable billing code', function (array $changes, string $key) {
     Database::fresh();
     Database::seed();
-    $card = Stores::card('a', Stores::customer('a', Stores::profile('a', BillingProfiles::profile())));
+    $priceList = Stores::priceList('a', Stores::customer('a', Stores::profile('a', BillingProfiles::profile())));
 
     $rows = [['values' => Stores::row('R1', $changes)]];
 
-    expect(Stores::refusal(fn () => Stores::for()->saveRows($card, 'rows', $rows)))->toBe([$key]);
+    expect(Stores::refusal(fn () => Stores::for()->saveRows($priceList, 'rows', $rows)))->toBe([$key]);
 })->with([
     'absent'        => [[], 'row-missing-value'],
     'empty'         => [['billing_code' => ''], 'row-missing-value'],
@@ -175,26 +175,26 @@ test('a route row is refused without a usable billing code', function (array $ch
 test('a code that is one rate\'s own product is refused for another rate on the same column', function () {
     Database::fresh();
     Database::seed();
-    $profile           = BillingProfiles::profile();
-    $second            = $profile['service_rates'][0];
-    $second['key']     = 'tiered_two';
-    $second['product'] = 'FLAT_A';
-    $profile           = Profiles::append($profile, 'service_rates', $second);
-    $card              = Stores::card('a', Stores::customer('a', Stores::profile('a', $profile)));
+    $profile                = BillingProfiles::profile();
+    $second                 = $profile['service_rates'][0];
+    $second['key']          = 'tiered_two';
+    $second['product']      = 'FLAT_A';
+    $profile                = Profiles::append($profile, 'service_rates', $second);
+    $priceList              = Stores::priceList('a', Stores::customer('a', Stores::profile('a', $profile)));
 
     $rows = [['values' => Stores::row('R1', ['billing_code' => 'TIERED'])]];
 
-    expect(Stores::refusal(fn () => Stores::for()->saveRows($card, 'rows', $rows)))
+    expect(Stores::refusal(fn () => Stores::for()->saveRows($priceList, 'rows', $rows)))
         ->toBe(['row-billing-code-is-product']);
 });
 
 test('a disabled service rate does not make rows need a billing code', function () {
     Database::fresh();
     Database::seed();
-    $profile = Profiles::set(BillingProfiles::profile(), 'service_rates.0.enabled', false);
-    $card    = Stores::card('a', Stores::customer('a', Stores::profile('a', $profile)));
+    $profile      = Profiles::set(BillingProfiles::profile(), 'service_rates.0.enabled', false);
+    $priceList    = Stores::priceList('a', Stores::customer('a', Stores::profile('a', $profile)));
 
-    $rows = Stores::for()->saveRows($card, 'rows', [['values' => Stores::row()]]);
+    $rows = Stores::for()->saveRows($priceList, 'rows', [['values' => Stores::row()]]);
 
     expect($rows[0]->problems)->toBeNull();
 });
@@ -202,11 +202,11 @@ test('a disabled service rate does not make rows need a billing code', function 
 test('a version adding a product with a route\'s billing code marks the route stale', function () {
     Database::fresh();
     Database::seed();
-    $profile = Stores::profile('a', BillingProfiles::profile());
-    $card    = Stores::card('a', Stores::customer('a', $profile));
-    $values  = Stores::row('R1', ['billing_code' => 'R-NORTH']);
-    $row     = Stores::for()->saveRows($card, 'rows', [['values' => $values]])[0];
-    $next    = Profiles::append(BillingProfiles::profile(), 'products', ['code' => 'r-north', 'name' => 'North fee']);
+    $profile      = Stores::profile('a', BillingProfiles::profile());
+    $priceList    = Stores::priceList('a', Stores::customer('a', $profile));
+    $values       = Stores::row('R1', ['billing_code' => 'R-NORTH']);
+    $row          = Stores::for()->saveRows($priceList, 'rows', [['values' => $values]])[0];
+    $next         = Profiles::append(BillingProfiles::profile(), 'products', ['code' => 'r-north', 'name' => 'North fee']);
 
     Stores::for()->addVersion($profile->refresh(), $next, acceptStale: true);
 
@@ -217,9 +217,9 @@ test('a version adding a product with a route\'s billing code marks the route st
 test('a route row with a billing code saves', function () {
     Database::fresh();
     Database::seed();
-    $card = Stores::card('a', Stores::customer('a', Stores::profile('a', BillingProfiles::profile())));
+    $priceList = Stores::priceList('a', Stores::customer('a', Stores::profile('a', BillingProfiles::profile())));
 
-    $rows = Stores::for()->saveRows($card, 'rows', [['values' => Stores::row('R1', ['billing_code' => 'R-NORTH'])]]);
+    $rows = Stores::for()->saveRows($priceList, 'rows', [['values' => Stores::row('R1', ['billing_code' => 'R-NORTH'])]]);
 
     expect($rows[0]->problems)->toBeNull();
 });
@@ -227,9 +227,9 @@ test('a route row with a billing code saves', function () {
 test('a version that starts reading billing codes marks routes without one stale', function () {
     Database::fresh();
     Database::seed();
-    $profile = Stores::profile();
-    $card    = Stores::card('a', Stores::customer('a', $profile));
-    $row     = Stores::for()->saveRows($card, 'rows', [['values' => Stores::row()]])[0];
+    $profile      = Stores::profile();
+    $priceList    = Stores::priceList('a', Stores::customer('a', $profile));
+    $row          = Stores::for()->saveRows($priceList, 'rows', [['values' => Stores::row()]])[0];
 
     $next = BillingProfiles::profile();
 

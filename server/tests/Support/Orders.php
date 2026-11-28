@@ -55,7 +55,7 @@ final class Orders
         /** @var list<array{path: string, value: mixed, effective_from: string}> $changes */
         $changes = $options['changes'] ?? [];
         /** @var array<string, string> $labels */
-        $labels = $options['labels'] ?? ['customer' => 'Example customer', 'card' => 'Main', 'row' => 'R1'];
+        $labels = $options['labels'] ?? ['customer' => 'Example customer', 'price_list' => 'Main', 'row' => 'R1'];
 
         return new PricingRequest(
             profile: $profile,

@@ -71,13 +71,13 @@ test('overrides sent again are checked again, even when unchanged', function () 
     expect(Stores::refusal($again))->toContain('unknown-reference');
 });
 
-test('a customer with cards cannot move to another profile', function () {
+test('a customer with price lists cannot move to another profile', function () {
     $profile = Stores::profile();
     $other   = Stores::profile('a', null, 'other');
-    Stores::card('a', Stores::customer('a', $profile));
+    Stores::priceList('a', Stores::customer('a', $profile));
 
     expect(Stores::refusal(fn () => Stores::for()->saveCustomer(Database::customer('a'), $other)))
-        ->toBe(['customer-has-cards']);
+        ->toBe(['customer-has-price-lists']);
 });
 
 test('meta is at most 4 KB', function () {
@@ -89,9 +89,9 @@ test('meta is at most 4 KB', function () {
 });
 
 test('rows are checked against the price table', function (array $row, string $key, string $table = 'rows') {
-    $card = Stores::card();
+    $priceList = Stores::priceList();
 
-    expect(Stores::refusal(fn () => Stores::for()->saveRows($card, $table, [['values' => $row]])))->toBe([$key]);
+    expect(Stores::refusal(fn () => Stores::for()->saveRows($priceList, $table, [['values' => $row]])))->toBe([$key]);
 })->with([
     'unknown table'     => [Stores::row(), 'row-unknown-table', 'nothing'],
     'unknown column'    => [Stores::row('R1', ['colour' => 'red']), 'row-unknown-column'],
@@ -103,17 +103,17 @@ test('rows are checked against the price table', function (array $row, string $k
 ]);
 
 test('a blank optional column is accepted', function (mixed $blank) {
-    $card = Stores::card();
+    $priceList = Stores::priceList();
 
-    $rows = Stores::for()->saveRows($card, 'rows', [['values' => Stores::row('R1', ['separate_price' => $blank])]]);
+    $rows = Stores::for()->saveRows($priceList, 'rows', [['values' => Stores::row('R1', ['separate_price' => $blank])]]);
 
     expect($rows)->toHaveCount(1)->and($rows[0]->problems)->toBeNull()->and($rows[0]->checked_version)->toBe(1);
 })->with(['null' => [null], 'empty' => ['']]);
 
 test('one bad row stops the whole batch and nothing is written', function () {
-    $card = Stores::card();
+    $priceList = Stores::priceList();
 
-    $keys = Stores::refusal(fn () => Stores::for()->saveRows($card, 'rows', [
+    $keys = Stores::refusal(fn () => Stores::for()->saveRows($priceList, 'rows', [
         ['values' => Stores::row('R1')],
         ['values' => Stores::row('R2', ['first' => 'x'])],
     ]));
@@ -122,9 +122,9 @@ test('one bad row stops the whole batch and nothing is written', function () {
 });
 
 test('a key sent twice in one call is refused', function () {
-    $card = Stores::card();
+    $priceList = Stores::priceList();
 
-    expect(Stores::refusal(fn () => Stores::for()->saveRows($card, 'rows', [
+    expect(Stores::refusal(fn () => Stores::for()->saveRows($priceList, 'rows', [
         ['values' => Stores::row('R1')],
         ['values' => Stores::row('R1', ['first' => 1100])],
     ])))->toBe(['duplicate-row']);
@@ -140,11 +140,11 @@ test('keys of several columns cannot collide', function () {
         ['key' => 'separate_price', 'type' => 'money', 'required' => false],
         ['key' => 'code', 'type' => 'text', 'required' => true],
     ]);
-    $profile = Profiles::set($profile, 'price_tables.0.row_key', ['from', 'to']);
-    $card    = Stores::card('a', Stores::customer('a', Stores::profile('a', $profile)));
-    $prices  = ['first' => 1, 'second' => 1, 'third' => 1, 'code' => 'x'];
+    $profile      = Profiles::set($profile, 'price_tables.0.row_key', ['from', 'to']);
+    $priceList    = Stores::priceList('a', Stores::customer('a', Stores::profile('a', $profile)));
+    $prices       = ['first' => 1, 'second' => 1, 'third' => 1, 'code' => 'x'];
 
-    $rows = Stores::for()->saveRows($card, 'rows', [
+    $rows = Stores::for()->saveRows($priceList, 'rows', [
         ['values' => ['from' => 'a', 'to' => 'b c'] + $prices],
         ['values' => ['from' => 'a b', 'to' => 'c'] + $prices],
     ]);
@@ -154,13 +154,13 @@ test('keys of several columns cannot collide', function () {
 });
 
 test('a number key is the same key however it is written', function () {
-    $zone    = ['key' => 'zone', 'type' => 'number', 'required' => true];
-    $profile = Profiles::set(Profiles::example(), 'price_tables.0.columns.5', $zone);
-    $profile = Profiles::set($profile, 'price_tables.0.row_key', ['zone']);
-    $card    = Stores::card('a', Stores::customer('a', Stores::profile('a', $profile)));
+    $zone         = ['key' => 'zone', 'type' => 'number', 'required' => true];
+    $profile      = Profiles::set(Profiles::example(), 'price_tables.0.columns.5', $zone);
+    $profile      = Profiles::set($profile, 'price_tables.0.row_key', ['zone']);
+    $priceList    = Stores::priceList('a', Stores::customer('a', Stores::profile('a', $profile)));
 
-    $first  = Stores::for()->saveRows($card, 'rows', [['values' => Stores::row('R1', ['zone' => '1.50'])]]);
-    $second = Stores::for()->saveRows($card, 'rows', [['values' => Stores::row('R2', ['zone' => 1.5])]]);
+    $first  = Stores::for()->saveRows($priceList, 'rows', [['values' => Stores::row('R1', ['zone' => '1.50'])]]);
+    $second = Stores::for()->saveRows($priceList, 'rows', [['values' => Stores::row('R2', ['zone' => 1.5])]]);
 
     expect($second[0]->uuid)->toBe($first[0]->uuid)
         ->and($second[0]->values['code'])->toBe('R2')
@@ -168,11 +168,11 @@ test('a number key is the same key however it is written', function () {
 });
 
 test('a rerun updates a row without changing its uuid or key', function () {
-    $card  = Stores::card();
-    $first = Stores::for()->saveRows($card, 'rows', [['values' => Stores::row('R1')]])[0];
+    $priceList  = Stores::priceList();
+    $first      = Stores::for()->saveRows($priceList, 'rows', [['values' => Stores::row('R1')]])[0];
 
     $rerun = [['values' => Stores::row('R1', ['first' => 1500]), 'meta' => ['n' => 1]]];
-    $again = Stores::for()->saveRows($card, 'rows', $rerun)[0];
+    $again = Stores::for()->saveRows($priceList, 'rows', $rerun)[0];
 
     expect($again->uuid)->toBe($first->uuid)
         ->and($again->row_key)->toBe($first->row_key)
@@ -181,32 +181,32 @@ test('a rerun updates a row without changing its uuid or key', function () {
 });
 
 test('a call sends at most 5,000 rows', function () {
-    $card = Stores::card();
-    $rows = array_map(static fn (int $n) => ['values' => Stores::row("R$n")], range(1, 5001));
+    $priceList = Stores::priceList();
+    $rows      = array_map(static fn (int $n) => ['values' => Stores::row("R$n")], range(1, 5001));
 
-    expect(Stores::refusal(fn () => Stores::for()->saveRows($card, 'rows', $rows)))->toBe(['too-many-rows']);
+    expect(Stores::refusal(fn () => Stores::for()->saveRows($priceList, 'rows', $rows)))->toBe(['too-many-rows']);
 });
 
-test('a card holds at most 2,000 rows, counted across calls', function () {
-    $card  = Stores::card();
-    $first = array_map(static fn (int $n) => ['values' => Stores::row("R$n")], range(1, 1500));
-    Stores::for()->saveRows($card, 'rows', $first);
+test('a price list holds at most 2,000 rows, counted across calls', function () {
+    $priceList  = Stores::priceList();
+    $first      = array_map(static fn (int $n) => ['values' => Stores::row("R$n")], range(1, 1500));
+    Stores::for()->saveRows($priceList, 'rows', $first);
 
     $more = array_map(static fn (int $n) => ['values' => Stores::row("R$n")], range(1001, 2001));
-    expect(Stores::refusal(fn () => Stores::for()->saveRows($card, 'rows', $more)))->toBe(['too-many-rows-on-card']);
+    expect(Stores::refusal(fn () => Stores::for()->saveRows($priceList, 'rows', $more)))->toBe(['too-many-rows-on-price-list']);
 
     $rerun = array_map(static fn (int $n) => ['values' => Stores::row("R$n", ['first' => 1])], range(1, 1500));
-    expect(Stores::for()->saveRows($card, 'rows', $rerun))->toHaveCount(1500)
+    expect(Stores::for()->saveRows($priceList, 'rows', $rerun))->toHaveCount(1500)
         ->and(PriceListRow::query()->count())->toBe(1500);
 });
 
 test('saving many rows takes a bounded number of queries', function () {
-    $card = Stores::card();
-    $rows = array_map(static fn (int $n) => ['values' => Stores::row("R$n")], range(1, 1000));
+    $priceList = Stores::priceList();
+    $rows      = array_map(static fn (int $n) => ['values' => Stores::row("R$n")], range(1, 1000));
 
     $connection = Capsule::connection();
     $connection->enableQueryLog();
-    Stores::for()->saveRows($card, 'rows', $rows);
+    Stores::for()->saveRows($priceList, 'rows', $rows);
     $inserts = count($connection->getQueryLog());
     // MySQL hands JSON objects back with their keys sorted, so stored values come back reordered.
     foreach (PriceListRow::query()->get() as $row) {
@@ -216,7 +216,7 @@ test('saving many rows takes a bounded number of queries', function () {
             ->update(['values' => json_encode($values)]);
     }
     $connection->flushQueryLog();
-    Stores::for()->saveRows($card, 'rows', $rows);
+    Stores::for()->saveRows($priceList, 'rows', $rows);
     $unchanged = count($connection->getQueryLog());
 
     expect($inserts)->toBeLessThan(40)->and($unchanged)->toBeLessThan(40);
@@ -237,24 +237,24 @@ test('the row check agrees with the engine on every column type', function (stri
     }
 });
 
-test('another company\'s card or customer is refused', function () {
-    $card = Stores::card('b');
+test('another company\'s price list or customer is refused', function () {
+    $priceList = Stores::priceList('b');
 
-    expect(fn () => Stores::for('a')->saveRows($card, 'rows', [['values' => Stores::row()]]))
+    expect(fn () => Stores::for('a')->saveRows($priceList, 'rows', [['values' => Stores::row()]]))
         ->toThrow(Fleetbase\EnhancedPricing\Models\CrossCompanyReference::class)
-        ->and(fn () => Stores::for('a')->saveCard(Customer::query()->findOrFail($card->pricing_customer_uuid), 'Other'))
+        ->and(fn () => Stores::for('a')->savePriceList(Customer::query()->findOrFail($priceList->pricing_customer_uuid), 'Other'))
         ->toThrow(Fleetbase\EnhancedPricing\Models\CrossCompanyReference::class)
         ->and(fn () => Stores::for('a')->saveCustomer(Database::customer('a'), Stores::profile('b', null, 'b2')))
         ->toThrow(Fleetbase\EnhancedPricing\Models\CrossCompanyReference::class);
 });
 
-test('rows go only on a card the company has stored, whatever the card object says', function () {
-    $card   = Stores::card('b');
-    $forged = new PriceList([
+test('rows go only on a price list the company has stored, whatever the price list object says', function () {
+    $priceList   = Stores::priceList('b');
+    $forged      = new PriceList([
         'company_uuid'          => Database::company('a'),
         'pricing_customer_uuid' => Stores::customer('a')->uuid,
     ]);
-    $forged->uuid = $card->uuid;
+    $forged->uuid = $priceList->uuid;
 
     expect(fn () => Stores::for('a')->saveRows($forged, 'rows', [['values' => Stores::row()]]))
         ->toThrow(Fleetbase\EnhancedPricing\Models\CrossCompanyReference::class)
@@ -262,15 +262,15 @@ test('rows go only on a card the company has stored, whatever the card object sa
 });
 
 test('replacing a table keeps the rows sent and removes the others of that table only', function () {
-    $customer = Stores::customer();
-    $card     = Stores::card('a', $customer);
-    Stores::for()->saveRows($card, 'rows', [['values' => Stores::row('R1')], ['values' => Stores::row('R2')], ['values' => Stores::row('R3')]]);
-    $other = Stores::card('a', $customer, 'Other');
+    $customer      = Stores::customer();
+    $priceList     = Stores::priceList('a', $customer);
+    Stores::for()->saveRows($priceList, 'rows', [['values' => Stores::row('R1')], ['values' => Stores::row('R2')], ['values' => Stores::row('R3')]]);
+    $other = Stores::priceList('a', $customer, 'Other');
     Stores::for()->saveRows($other, 'rows', [['values' => Stores::row('R1')]]);
 
-    $saved = Stores::for()->saveRows($card, 'rows', [['values' => Stores::row('R1', ['first' => 1100])], ['values' => Stores::row('R4')]], true);
+    $saved = Stores::for()->saveRows($priceList, 'rows', [['values' => Stores::row('R1', ['first' => 1100])], ['values' => Stores::row('R4')]], true);
 
-    $codes = array_map(static fn (PriceListRow $row) => $row->values['code'], PriceListRow::query()->where('price_list_uuid', $card->uuid)->get()->all());
+    $codes = array_map(static fn (PriceListRow $row) => $row->values['code'], PriceListRow::query()->where('price_list_uuid', $priceList->uuid)->get()->all());
     sort($codes);
     expect($saved)->toHaveCount(2)
         ->and($codes)->toBe(['R1', 'R4'])
@@ -278,26 +278,26 @@ test('replacing a table keeps the rows sent and removes the others of that table
 });
 
 test('replacing with a bad row removes nothing', function () {
-    $card = Stores::card();
-    Stores::for()->saveRows($card, 'rows', [['values' => Stores::row('R1')], ['values' => Stores::row('R2')]]);
+    $priceList = Stores::priceList();
+    Stores::for()->saveRows($priceList, 'rows', [['values' => Stores::row('R1')], ['values' => Stores::row('R2')]]);
 
-    $keys = Stores::refusal(fn () => Stores::for()->saveRows($card, 'rows', [['values' => Stores::row('R1', ['first' => 'x'])]], true));
+    $keys = Stores::refusal(fn () => Stores::for()->saveRows($priceList, 'rows', [['values' => Stores::row('R1', ['first' => 'x'])]], true));
 
     expect($keys)->toBe(['row-wrong-type'])->and(PriceListRow::query()->count())->toBe(2);
 });
 
 test('replacing with no rows empties the table', function () {
-    $card = Stores::card();
-    Stores::for()->saveRows($card, 'rows', [['values' => Stores::row('R1')]]);
+    $priceList = Stores::priceList();
+    Stores::for()->saveRows($priceList, 'rows', [['values' => Stores::row('R1')]]);
 
-    expect(Stores::for()->saveRows($card, 'rows', [], true))->toBe([])->and(PriceListRow::query()->count())->toBe(0);
+    expect(Stores::for()->saveRows($priceList, 'rows', [], true))->toBe([])->and(PriceListRow::query()->count())->toBe(0);
 });
 
-test('the card cap counts a replace after its removals', function () {
-    $card = Stores::card();
-    Stores::for()->saveRows($card, 'rows', array_map(static fn (int $n) => ['values' => Stores::row("R$n")], range(1, 2000)));
+test('the price list cap counts a replace after its removals', function () {
+    $priceList = Stores::priceList();
+    Stores::for()->saveRows($priceList, 'rows', array_map(static fn (int $n) => ['values' => Stores::row("R$n")], range(1, 2000)));
 
     $new = array_map(static fn (int $n) => ['values' => Stores::row("N$n")], range(1, 2000));
 
-    expect(Stores::for()->saveRows($card, 'rows', $new, true))->toHaveCount(2000)->and(PriceListRow::query()->count())->toBe(2000);
+    expect(Stores::for()->saveRows($priceList, 'rows', $new, true))->toHaveCount(2000)->and(PriceListRow::query()->count())->toBe(2000);
 });

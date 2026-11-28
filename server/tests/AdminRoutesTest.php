@@ -80,7 +80,7 @@ test('every console action asks the authorizer before anything else', function (
     }
 });
 
-// A preview reads any customer's overrides and rate rows, so "see extension" (which a charges-only user
+// A preview reads any customer's overrides and price list rows, so "see extension" (which a charges-only user
 // holds) is not enough. The form spec and holiday calendars are bundled data with no customer in them.
 test('only reading rights open the preview, and only seeing opens the bundled data', function () {
     $needs = [

@@ -10,7 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * The admin page's customers, with their overrides, cards and rows, and the price table grid's save,
+ * The admin page's customers, with their overrides, price lists and rows, and the price table grid's save,
  * import and export.
  */
 class CustomerController extends ConsoleController
@@ -72,7 +72,7 @@ class CustomerController extends ConsoleController
 
         return $this->respond(fn () => (new PriceListGrid($this->company()))->save(
             $uuid,
-            self::text($request, 'card'),
+            self::text($request, 'price_list'),
             self::text($request, 'table'),
             self::list($request, 'rows'),
             $request->boolean('replace'),
@@ -90,7 +90,7 @@ class CustomerController extends ConsoleController
 
         return $this->respond(fn () => (new PriceListGrid($this->company()))->import(
             $uuid,
-            self::text($request, 'card'),
+            self::text($request, 'price_list'),
             self::text($request, 'table'),
             self::text($request, 'filename'),
             self::text($request, 'content'),
@@ -108,7 +108,7 @@ class CustomerController extends ConsoleController
 
         return $this->respond(fn () => (new PriceListGrid($this->company()))->export(
             $uuid,
-            self::query($request, 'card'),
+            self::query($request, 'price_list'),
             self::query($request, 'table'),
             self::query($request, 'format'),
         ));

@@ -18,7 +18,7 @@ class EnhancedPricing
 
     /**
      * "manage pricing-profile": the profile editor and dated changes. "manage price-list":
-     * customers, overrides, cards and rows. "manage manual-charge": charges on orders.
+     * customers, overrides, price lists and rows. "manage manual-charge": charges on orders.
      *
      * @var list<string>
      */

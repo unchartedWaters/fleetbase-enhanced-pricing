@@ -3,9 +3,9 @@
 namespace Fleetbase\EnhancedPricing\Admin;
 
 use Fleetbase\EnhancedPricing\Models\Customer;
-use Fleetbase\EnhancedPricing\Models\Profile;
 use Fleetbase\EnhancedPricing\Models\PriceList;
 use Fleetbase\EnhancedPricing\Models\PriceListRow;
+use Fleetbase\EnhancedPricing\Models\Profile;
 use Fleetbase\EnhancedPricing\Pricing\PricingEngine;
 use Fleetbase\EnhancedPricing\Pricing\PricingFailed;
 use Fleetbase\EnhancedPricing\Pricing\PricingRequest;
@@ -118,7 +118,7 @@ final class Preview
     }
 
     /**
-     * The chosen row's values, and the labels messages name the customer, card and row by.
+     * The chosen row's values, and the labels messages name the customer, price list and row by.
      *
      * @return array{array<string, mixed>|null, array<string, string>}
      */
@@ -130,8 +130,8 @@ final class Preview
         if ($uuid === null) {
             return [null, $labels];
         }
-        $row   = PriceListRow::firstOf(PriceListRow::ofCompany($this->company)->whereKey($uuid));
-        $card  = $row === null
+        $row        = PriceListRow::firstOf(PriceListRow::ofCompany($this->company)->whereKey($uuid));
+        $priceList  = $row === null
             ? null
             : PriceList::firstOf(PriceList::ofCompany($this->company)->whereKey($row->price_list_uuid));
         $table = null;
@@ -140,14 +140,14 @@ final class Preview
                 $table = $rate['price_table'];
             }
         }
-        $fits = $row !== null && $card !== null && $customer !== null
-            && $card->pricing_customer_uuid === $customer->uuid
+        $fits = $row !== null && $priceList !== null && $customer !== null
+            && $priceList->pricing_customer_uuid === $customer->uuid
             && $row->table_key === $table
             && $row->problems === null;
         if ($fits === false) {
             throw AdminRefused::invalid('row-not-usable', [], 'row');
         }
-        /** @var PriceList $card */
+        /** @var PriceList $priceList */
         /** @var PriceListRow $row */
         $key = implode(' ', array_map(
             static fn (mixed $value): string => is_scalar($value) ? (string) $value : '',
@@ -159,6 +159,6 @@ final class Preview
             $values[(string) $column] = $value;
         }
 
-        return [$values, $labels + ['card' => $card->label, 'row' => $key]];
+        return [$values, $labels + ['price_list' => $priceList->label, 'row' => $key]];
     }
 }

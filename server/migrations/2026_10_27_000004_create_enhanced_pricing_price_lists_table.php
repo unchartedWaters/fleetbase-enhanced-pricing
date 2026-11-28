@@ -18,11 +18,11 @@ return new class extends Migration {
             $table->json('meta')->nullable();
             $table->timestamps();
 
-            $table->foreign('company_uuid', 'ep_cards_company_fk')
+            $table->foreign('company_uuid', 'ep_price_lists_company_fk')
                 ->references('uuid')->on('companies')->cascadeOnDelete();
-            $table->foreign('pricing_customer_uuid', 'ep_cards_customer_fk')
+            $table->foreign('pricing_customer_uuid', 'ep_price_lists_customer_fk')
                 ->references('uuid')->on('enhanced_pricing_customers')->cascadeOnDelete();
-            $table->unique(['pricing_customer_uuid', 'label'], 'ep_cards_customer_label_unique');
+            $table->unique(['pricing_customer_uuid', 'label'], 'ep_price_lists_customer_label_unique');
         });
     }
 

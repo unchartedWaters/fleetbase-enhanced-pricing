@@ -110,7 +110,7 @@ test('an entity type with own_price null counts in the tiers under the service r
     expect(Orders::lines($quote))->toBe([['TIERED', 'Tiered delivery', 2, 2700, 5400]]);
 });
 
-test('a blank column that a rule needs stops pricing and names the customer, card, row and rule', function () {
+test('a blank column that a rule needs stops pricing and names the customer, price list, row and rule', function () {
     $row = Orders::ROW_1;
     unset($row['separate_price']);
 
@@ -120,11 +120,11 @@ test('a blank column that a rule needs stops pricing and names the customer, car
     } catch (PricingFailed $failure) {
         expect($failure->key)->toBe('enhanced-pricing.pricing.missing-row-amount')
             ->and($failure->params)->toMatchArray([
-                'customer' => 'Example customer',
-                'card'     => 'Main',
-                'row'      => 'R1',
-                'rule'     => 'Separate entity type',
-                'column'   => 'separate_price',
+                'customer'       => 'Example customer',
+                'price_list'     => 'Main',
+                'row'            => 'R1',
+                'rule'           => 'Separate entity type',
+                'column'         => 'separate_price',
             ]);
     }
 });
@@ -207,13 +207,13 @@ test('a per-meter rate prices a distance of zero at its minimum distance and bas
 
 test('a fixed rate from a value or a column', function (array $amount, int $cents) {
     $profile = Profiles::set($this->profile, 'service_rates.0', [
-        'key'        => 'tiered',
-        'name'       => 'Fixed',
-        'product'    => 'TIERED',
+        'key'         => 'tiered',
+        'name'        => 'Fixed',
+        'product'     => 'TIERED',
         'price_table' => 'rows',
-        'line_name'  => ['text' => 'Fixed'],
-        'method'     => 'fixed_rate',
-        'fixed_rate' => ['amount' => $amount],
+        'line_name'   => ['text' => 'Fixed'],
+        'method'      => 'fixed_rate',
+        'fixed_rate'  => ['amount' => $amount],
     ]);
 
     $quote = Orders::price(['profile' => $profile, 'entities' => [Orders::entity(5), Orders::entity(5)]]);
