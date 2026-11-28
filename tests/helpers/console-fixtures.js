@@ -1554,7 +1554,7 @@ export default {
                 "customer_uuid": "00000000-0000-4000-8000-000000000004",
                 "name": "Customer a 1",
                 "overrides": 2,
-                "cards": 1,
+                "price_lists": 1,
                 "checked_version": 2,
                 "problems": null
             },
@@ -1563,7 +1563,7 @@ export default {
                 "customer_uuid": "00000000-0000-4000-8000-000000000006",
                 "name": "Customer a 2",
                 "overrides": 0,
-                "cards": 0,
+                "price_lists": 0,
                 "checked_version": 2,
                 "problems": null
             }
@@ -1647,7 +1647,7 @@ export default {
                 "change": null
             }
         ],
-        "cards": [
+        "price_lists": [
             {
                 "uuid": "00000000-0000-4000-8000-000000000007",
                 "label": "Main",
@@ -1806,7 +1806,7 @@ export default {
             "key": "enhanced-pricing.pricing.no-entities",
             "params": {
                 "customer": "Customer a 1",
-                "card": "Main",
+                "price_list": "Main",
                 "row": "R1"
             }
         },
