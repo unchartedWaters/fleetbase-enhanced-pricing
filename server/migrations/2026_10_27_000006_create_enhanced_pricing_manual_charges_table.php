@@ -30,7 +30,7 @@ return new class extends Migration {
             $table->foreign('company_uuid', 'ep_charges_company_fk')
                 ->references('uuid')->on('companies')->cascadeOnDelete();
             $table->foreign('profile_version_uuid', 'ep_charges_version_fk')
-                ->references('uuid')->on('enhanced_pricing_profile_versions')->cascadeOnDelete();
+                ->references('uuid')->on('enhanced_pricing_profile_versions')->restrictOnDelete();
             $table->index(['company_uuid', 'order_uuid'], 'ep_charges_company_order_index');
         });
     }

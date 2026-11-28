@@ -122,6 +122,21 @@ test('at most 2,000 data rows are read', function () {
     expect(refusedKeys(fn () => parsed('r.csv', $csv)))->toBe(['admin.too-many']);
 });
 
+test('a row after a long run of blank lines is refused, not dropped', function () {
+    $csv = "code,first\nA,1\n" . str_repeat("\n", 2100) . "B,2\n";
+
+    expect(refusedKeys(fn () => parsed('r.csv', $csv)))->toBe(['admin.too-many'])
+        ->and(parsed('r.csv', "code,first\nA,1\n" . str_repeat("\n", 2100)))->toHaveCount(1);
+});
+
+test('an xlsx row past the row limit is refused, a blank cell there is not', function () {
+    $late  = xlsxBytes([['code', 'first'], ['A', 1]], static fn ($sheet) => $sheet->setCellValue('A5000', 'B'));
+    $blank = xlsxBytes([['code', 'first'], ['A', 1]], static fn ($sheet) => $sheet->setCellValue('A5000', ''));
+
+    expect(refusedKeys(fn () => parsed('r.xlsx', $late)))->toBe(['admin.too-many'])
+        ->and(parsed('r.xlsx', $blank))->toHaveCount(1);
+});
+
 test('an xlsx is read from its first sheet, numbers as exact text', function () {
     $bytes = xlsxBytes([['Route', 'first', 'included', 'rate'], ['North', 0.3, 3, 1.25], ['00123', 12.5, 0.0, null]]);
 

@@ -82,6 +82,7 @@ class CustomerController extends ConsoleController
         if ($refused !== null) {
             return $refused;
         }
+        $token = $request->input('token');
 
         return $this->respond(fn () => (new RateGrid($this->company()))->import(
             $uuid,
@@ -90,6 +91,7 @@ class CustomerController extends ConsoleController
             self::text($request, 'filename'),
             self::text($request, 'content'),
             $request->boolean('replace'),
+            is_string($token) ? $token : null,
         ));
     }
 

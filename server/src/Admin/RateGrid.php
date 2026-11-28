@@ -3,6 +3,7 @@
 namespace Fleetbase\EnhancedPricing\Admin;
 
 use Fleetbase\EnhancedPricing\Models\Customer;
+use Fleetbase\EnhancedPricing\Models\Profile;
 use Fleetbase\EnhancedPricing\Models\RateCard;
 use Fleetbase\EnhancedPricing\Models\RateCardRow;
 use Fleetbase\EnhancedPricing\Profile\Problem;
@@ -10,6 +11,7 @@ use Fleetbase\EnhancedPricing\Store\PricingStore;
 use Fleetbase\EnhancedPricing\Store\RowCheck;
 use Fleetbase\EnhancedPricing\Store\StoreContext;
 use Fleetbase\EnhancedPricing\Store\StoreRefused;
+use Illuminate\Database\UniqueConstraintViolationException;
 
 /**
  * The console's rate table grid: one customer's rows of one rate table, saved from the grid or a
@@ -20,8 +22,9 @@ use Fleetbase\EnhancedPricing\Store\StoreRefused;
  * with: a save from a grid another admin has since changed is refused (rows-changed), not allowed
  * to delete their rows.
  *
- * shortcut: the token is checked before the store's transaction, so two saves within the same
- * moment can both pass; move the check inside the profile lock if that ever matters.
+ * The token is checked inside the transaction, under the profile's row lock, which is taken before
+ * any other read: two saves made together queue up, and the second sees the first's rows and is
+ * refused. A file import with replace checks the token when one is sent; a loader sends none.
  */
 final class RateGrid
 {
@@ -41,13 +44,17 @@ final class RateGrid
     }
 
     /**
-     * A fingerprint of a table's rows on a card: which rows there are and when each last changed.
+     * A fingerprint of a table's rows on a card: which rows there are, what each holds and when it
+     * last changed. The values are part of it because updated_at has a resolution of one second.
      *
      * @param list<RateCardRow> $rows
      */
     public static function token(array $rows): string
     {
-        $parts = array_map(static fn (RateCardRow $row): string => $row->uuid . '|' . $row->updated_at, $rows);
+        $parts = array_map(
+            static fn (RateCardRow $row): string => $row->uuid . '|' . $row->updated_at . '|' . json_encode($row->values),
+            $rows,
+        );
         sort($parts);
 
         return hash('sha256', implode("\n", $parts));
@@ -66,8 +73,15 @@ final class RateGrid
     /**
      * @return array{rows: int, token: string}
      */
-    public function import(string $customerUuid, string $label, string $tableKey, string $filename, string $content, bool $replace): array
-    {
+    public function import(
+        string $customerUuid,
+        string $label,
+        string $tableKey,
+        string $filename,
+        string $content,
+        bool $replace,
+        ?string $token = null,
+    ): array {
         $bytes = base64_decode($content, true);
         if ($bytes === false) {
             throw AdminRefused::invalid('import-not-text');
@@ -75,8 +89,9 @@ final class RateGrid
         [, $table, $currency] = $this->target($customerUuid, $tableKey);
         $rows                 = RateSheet::parse($filename, $bytes, $table, $currency);
 
-        // A file replaces on request only, and never with nothing.
-        return $this->apply($customerUuid, $label, $tableKey, $rows, $replace, null, false, false);
+        // A file replaces on request only, and never with nothing. It is checked against the grid's
+        // token only when one is sent: a loader replaces without one.
+        return $this->apply($customerUuid, $label, $tableKey, $rows, $replace, $token, $token !== null, false);
     }
 
     /**
@@ -125,14 +140,20 @@ final class RateGrid
         if ($label === '' || mb_strlen($label) > self::MAX_LABEL) {
             throw AdminRefused::invalid('field-invalid', [], 'card');
         }
-        $this->target($customerUuid, $tableKey);
+        $profile        = $this->target($customerUuid, $tableKey)[3];
         [$send, $lines] = $this->normalize($rows);
         if ($replace && $send === [] && $allowEmpty === false) {
             throw AdminRefused::invalid('replace-empty');
         }
 
         try {
-            return $this->context->transaction(function () use ($customerUuid, $label, $tableKey, $send, $replace, $token, $checkToken): array {
+            return $this->context->transaction(function () use ($profile, $customerUuid, $label, $tableKey, $send, $replace, $token, $checkToken): array {
+                // Lock ordering: the profile row is locked before this transaction reads anything.
+                // Under InnoDB's REPEATABLE READ the first plain SELECT fixes the snapshot every
+                // later plain read uses, so a lock taken after one would let this save read rows
+                // another save has since replaced. The store's own lock on the same row (inside
+                // saveRows) is then already held.
+                $this->context->lock($profile);
                 $customer = $this->customer($customerUuid);
                 $card     = RateCard::firstOf(
                     RateCard::ofCompany($this->company)->where('pricing_customer_uuid', $customer->uuid)->where('label', $label),
@@ -140,16 +161,24 @@ final class RateGrid
                 if ($replace && $checkToken) {
                     $existing = $this->tableRows($card, $tableKey);
                     if ($existing !== [] && $token !== self::token($existing)) {
-                        throw new AdminRefused(409, ['refused'  => 'rows-changed', 'problems' => [(new Problem('', 'enhanced-pricing.admin.rows-changed'))->toArray()]]);
+                        throw self::rowsChanged();
                     }
                 }
                 $this->store->saveRows($card, $tableKey, $send, $replace);
 
                 return ['rows' => count($send), 'token' => self::token($this->tableRows($card, $tableKey))];
             });
+        } catch (UniqueConstraintViolationException) {
+            // A writer that bypassed the lock got the same row in first: the grid is out of date.
+            throw self::rowsChanged();
         } catch (StoreRefused $refused) {
             throw AdminRefused::fromStore(new StoreRefused(array_map(static fn (Problem $problem): Problem => new Problem(preg_replace_callback('/^(\d+)(?=\.|$)/', static fn (array $m): string => (string) ($lines[(int) $m[1]] ?? $m[1]), $problem->path) ?? $problem->path, $problem->key, $problem->params), $refused->problems)));
         }
+    }
+
+    private static function rowsChanged(): AdminRefused
+    {
+        return new AdminRefused(409, ['refused' => 'rows-changed', 'problems' => [(new Problem('', 'enhanced-pricing.admin.rows-changed'))->toArray()]]);
     }
 
     /**
@@ -190,7 +219,7 @@ final class RateGrid
     }
 
     /**
-     * @return array{0: Customer, 1: array<string, mixed>, 2: string} the customer, the rate table of its profile and the profile's currency
+     * @return array{0: Customer, 1: array<string, mixed>, 2: string, 3: Profile} the customer, the rate table of its profile, the profile's currency and the profile
      */
     private function target(string $customerUuid, string $tableKey): array
     {
@@ -201,7 +230,7 @@ final class RateGrid
             throw AdminRefused::problems([StoreRefused::problem('row-unknown-table', ['table' => $tableKey], 'table_key')]);
         }
 
-        return [$customer, $table, $profile->currency];
+        return [$customer, $table, $profile->currency, $profile];
     }
 
     /**

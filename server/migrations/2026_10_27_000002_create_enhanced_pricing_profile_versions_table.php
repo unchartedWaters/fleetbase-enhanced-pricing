@@ -23,7 +23,7 @@ return new class extends Migration {
             $table->foreign('company_uuid', 'ep_versions_company_fk')
                 ->references('uuid')->on('companies')->cascadeOnDelete();
             $table->foreign('profile_uuid', 'ep_versions_profile_fk')
-                ->references('uuid')->on('enhanced_pricing_profiles')->cascadeOnDelete();
+                ->references('uuid')->on('enhanced_pricing_profiles')->restrictOnDelete();
             $table->unique(['profile_uuid', 'version'], 'ep_versions_profile_version_unique');
         });
     }

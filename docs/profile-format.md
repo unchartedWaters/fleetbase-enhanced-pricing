@@ -238,7 +238,11 @@ A grid can also take a CSV (comma-separated, UTF-8) or Excel `.xlsx` file of at 
 2,000 rows. The first row names the columns by key or `name`. A cell that is a formula or a date
 is refused, money must be written without a symbol or grouping and with no more decimals than the
 currency has, and a file with a problem is refused whole. A file adds and updates rows by their
-key, or replaces the table's rows when asked, but never replaces them with nothing. The saved rows
+key, or replaces the table's rows when asked, but never replaces them with nothing. A file with a
+non-blank row after line 2,002 is refused, however many blank lines come first. A file that replaces
+may send the token of the rows it was based on (the card's `tokens`, as a grid save does); if
+the rows have changed since, it is refused (`rows-changed`, HTTP 409), and without a token it
+replaces as before. The saved rows
 can be downloaded as CSV or XLSX and uploaded again unchanged; text that a spreadsheet could run as
 a formula is quoted in a CSV and written as plain text in an XLSX.
 

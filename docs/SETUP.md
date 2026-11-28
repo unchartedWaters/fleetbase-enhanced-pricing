@@ -93,7 +93,7 @@ token, then:
 | --- | --- | --- |
 | `POST /enhanced-pricing/int/v1/admin/profiles` | `key`, `name`, `definition` | saves a profile |
 | `PUT /enhanced-pricing/int/v1/admin/customers/{customer}` | `profile`, optional `overrides`, optional `accept_large_change` | puts a Fleet-Ops customer (the contact's uuid) on the profile with those overrides; leave `overrides` out to keep the stored ones, send `{}` to clear them; refuses a money or percent override ten times away from the global value unless `accept_large_change` is true |
-| `POST /enhanced-pricing/int/v1/admin/rate-cards/{uuid}/import` | `card`, `table`, `filename`, `content` (the file's bytes, base64), `replace` | saves a rate table's rows on the customer's card, creating the card; `{uuid}` is the `uuid` the customer request returned |
+| `POST /enhanced-pricing/int/v1/admin/rate-cards/{uuid}/import` | `card`, `table`, `filename`, `content` (the file's bytes, base64), `replace`, optional `token` | saves a rate table's rows on the customer's card, creating the card; `{uuid}` is the `uuid` the customer request returned; with `replace` and a `token` (the table's value in the card's `tokens`) it is refused with 409 `rows-changed` if the rows changed since, and without one it replaces unchecked |
 
 Every request is idempotent: saving the same customer, card or rows again
 changes nothing. A card exists only once it has a row, so a card with no rows

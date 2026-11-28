@@ -216,6 +216,18 @@ test('deleting a company row removes every pricing row of that company only', fu
     }
 });
 
+test('a profile with versions, charges or dated changes cannot be hard deleted', function () {
+    $a = Stores::everything('a');
+
+    expect(fn () => Capsule::table('enhanced_pricing_profiles')->where('uuid', $a['profile']->uuid)->delete())
+        ->toThrow(QueryException::class)
+        ->and(fn () => Capsule::table('enhanced_pricing_profile_versions')->where('uuid', $a['version']->uuid)->delete())
+        ->toThrow(QueryException::class)
+        ->and(ProfileVersion::query()->count())->toBe(1)
+        ->and(ManualCharge::query()->count())->toBe(1)
+        ->and(DatedChange::query()->count())->toBe(1);
+});
+
 test('a live change is only cancelled whole: not live, with when it was cancelled', function (array $fields) {
     $change = Stores::everything('a')['change'];
 

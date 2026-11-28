@@ -6,6 +6,7 @@ use Fleetbase\EnhancedPricing\Models\RateCard;
 use Fleetbase\EnhancedPricing\Models\RateCardRow;
 use Fleetbase\EnhancedPricing\Tests\Support\Database;
 use Fleetbase\EnhancedPricing\Tests\Support\Stores;
+use Illuminate\Database\Capsule\Manager as Capsule;
 
 // The console's rate table grid: save, import and export a customer's rows of one rate table.
 
@@ -87,6 +88,63 @@ test('replacing needs the token of the rows the grid was loaded with', function 
     grid()->save($customer->uuid, 'North', 'rows', gridRows('R1'), true, $current);
 
     expect(storedCodes())->toBe(['R1']);
+});
+
+test('the token changes when a row\'s values change, even within the same second', function () {
+    $customer = Stores::customer('a');
+    grid()->save($customer->uuid, 'North', 'rows', gridRows('R1'), false, null);
+    $before = RateGrid::token(RateCardRow::query()->get()->all());
+
+    $row = RateCardRow::query()->firstOrFail();
+    Capsule::table('enhanced_pricing_rate_card_rows')->where('uuid', $row->uuid)
+        ->update(['values' => json_encode(['code' => 'R1', 'first' => 1001] + $row->values)]);
+
+    expect(RateGrid::token(RateCardRow::query()->get()->all()))->not->toBe($before)
+        ->and(RateCardRow::query()->firstOrFail()->updated_at->toString())->toBe($row->updated_at->toString());
+});
+
+test('a unique key violation under a replace save is answered as rows-changed', function () {
+    $customer = Stores::customer('a');
+    grid()->save($customer->uuid, 'North', 'rows', gridRows('R1'), false, null);
+    // Stands in for a writer that got the same row in first.
+    Capsule::connection()->unprepared(
+        'CREATE TRIGGER race BEFORE INSERT ON enhanced_pricing_rate_card_rows BEGIN '
+        . "SELECT RAISE(ABORT, 'UNIQUE constraint failed: enhanced_pricing_rate_card_rows.row_key'); END",
+    );
+    $token = RateGrid::token(RateCardRow::query()->get()->all());
+
+    expect(problemsOf(fn () => grid()->save($customer->uuid, 'North', 'rows', gridRows('R1', 'R2'), true, $token)))
+        ->toBe(['rows-changed', [['', 'admin.rows-changed']]])
+        ->and(storedCodes())->toBe(['R1']);
+});
+
+test('an import that replaces checks the token when one is sent', function () {
+    $customer = Stores::customer('a');
+    $first    = grid()->save($customer->uuid, 'North', 'rows', gridRows('R1'), false, null);
+    grid()->save($customer->uuid, 'North', 'rows', gridRows('R2'), false, null);
+    $file = base64_encode("code,first,second,third\nR3,1,2,3\n");
+
+    expect(problemsOf(fn () => grid()->import($customer->uuid, 'North', 'rows', 'r.csv', $file, true, $first['token'])))
+        ->toBe(['rows-changed', [['', 'admin.rows-changed']]])
+        ->and(storedCodes())->toBe(['R1', 'R2']);
+
+    $current = RateGrid::token(RateCardRow::query()->get()->all());
+    grid()->import($customer->uuid, 'North', 'rows', 'r.csv', $file, true, $current);
+
+    expect(storedCodes())->toBe(['R3']);
+});
+
+test('an import that replaces without a token, or merges with a stale one, is not checked', function () {
+    $customer = Stores::customer('a');
+    $first    = grid()->save($customer->uuid, 'North', 'rows', gridRows('R1'), false, null);
+    grid()->save($customer->uuid, 'North', 'rows', gridRows('R2'), false, null);
+    $file = base64_encode("code,first,second,third\nR3,1,2,3\n");
+
+    grid()->import($customer->uuid, 'North', 'rows', 'r.csv', $file, false, $first['token']);
+    expect(storedCodes())->toBe(['R1', 'R2', 'R3']);
+
+    grid()->import($customer->uuid, 'North', 'rows', 'r.csv', $file, true);
+    expect(storedCodes())->toBe(['R3']);
 });
 
 test('a table with no rows can be replaced without a token', function () {
