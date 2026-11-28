@@ -230,7 +230,7 @@ final class Schema
 
     /**
      * A money amount that is a number, { "value": n } (read as the number), or a money column of
-     * a rate table, { "column": key, "rate_table": key }, whose type the profile's own checks
+     * a rate structure, { "column": key, "rate_structure": key }, whose type the profile's own checks
      * confirm.
      *
      * @return int|array<string, mixed>|null
@@ -241,7 +241,7 @@ final class Schema
             return $this->integerIn($value, 0, self::MAX_MONEY, $path, 'money');
         }
         if (array_key_exists('value', $value) === false) {
-            return $this->fields($value, ['column' => self::type('key'), 'rate_table' => self::type('key')], $path);
+            return $this->fields($value, ['column' => self::type('key'), 'rate_structure' => self::type('key')], $path);
         }
         if (count($value) !== 1) {
             $this->add(Problem::atPath($path, 'needs-exactly-one', ['fields' => 'value, column']));

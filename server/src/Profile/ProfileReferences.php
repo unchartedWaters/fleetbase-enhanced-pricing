@@ -33,7 +33,7 @@ final class ProfileReferences
         $sections       = [
             'attributes',
             'entity_types',
-            'rate_tables',
+            'rate_structures',
             'service_rates',
             'fees',
             'subtotal_fees',
@@ -42,11 +42,11 @@ final class ProfileReferences
         foreach ($sections as $section) {
             $this->unique(self::items($this->profile[$section]), 'key', $section);
         }
-        foreach (self::items($this->profile['rate_tables']) as $table) {
+        foreach (self::items($this->profile['rate_structures']) as $table) {
             $this->tables[self::text($table['key'])] = $table;
         }
 
-        $this->rateTables();
+        $this->rateStructures();
         $this->attributes();
         $this->entityTypes();
         foreach (self::items($this->profile['service_rates']) as $index => $rate) {
@@ -60,12 +60,12 @@ final class ProfileReferences
         }
     }
 
-    private function rateTables(): void
+    private function rateStructures(): void
     {
-        foreach (self::items($this->profile['rate_tables']) as $index => $table) {
-            $columns = $this->unique(self::items($table['columns']), 'key', "rate_tables.$index.columns");
+        foreach (self::items($this->profile['rate_structures']) as $index => $table) {
+            $columns = $this->unique(self::items($table['columns']), 'key', "rate_structures.$index.columns");
             foreach (self::strings($table['row_key']) as $position => $key) {
-                $path = "rate_tables.$index.row_key.$position";
+                $path = "rate_structures.$index.row_key.$position";
                 if (isset($columns[$key]) === false) {
                     $this->schema->add(Problem::atPath(
                         $path,
@@ -118,11 +118,11 @@ final class ProfileReferences
             foreach (self::items($this->profile['service_rates']) as $rate) {
                 if (
                     $rate['method'] === 'tiers'
-                    && is_string($rate['rate_table'])
-                    && isset($this->tables[$rate['rate_table']])
+                    && is_string($rate['rate_structure'])
+                    && isset($this->tables[$rate['rate_structure']])
                 ) {
                     $this->columnOfType(
-                        $rate['rate_table'],
+                        $rate['rate_structure'],
                         self::text($ownPrice['column']),
                         'money',
                         "entity_types.$index.own_price.column",
@@ -138,25 +138,25 @@ final class ProfileReferences
     private function serviceRate(array $rate, string $path): void
     {
         $this->product($rate['product'], "$path.product");
-        $table = $rate['rate_table'];
+        $table = $rate['rate_structure'];
         if (is_string($table) && isset($this->tables[$table]) === false) {
             $this->schema->add(Problem::atPath(
-                "$path.rate_table",
+                "$path.rate_structure",
                 'unknown-reference',
-                ['kind' => 'rate_table', 'key' => $table],
+                ['kind' => 'rate_structure', 'key' => $table],
             ));
 
             return;
         }
         if ($rate['method'] === 'tiers' && $table === null && $this->hasOwnPriceTypes()) {
-            $this->schema->add(Problem::atPath("$path.rate_table", 'tiers-need-rate-table'));
+            $this->schema->add(Problem::atPath("$path.rate_structure", 'tiers-need-rate-structure'));
         }
         $this->reference($rate['line_name'], is_string($table) ? $table : null, 'text', "$path.line_name");
         $billing = $rate['billing_code_column'] ?? null;
         if (is_string($billing) && is_string($table)) {
             $this->columnOfType($table, $billing, 'text', "$path.billing_code_column");
         } elseif (is_string($billing)) {
-            $this->schema->add(Problem::atPath("$path.billing_code_column", 'column-needs-rate-table'));
+            $this->schema->add(Problem::atPath("$path.billing_code_column", 'column-needs-rate-structure'));
         }
         match ($rate['method']) {
             'tiers'      => $this->tiers(self::items($rate['tiers']), is_string($table) ? $table : null, "$path.tiers"),
@@ -235,29 +235,29 @@ final class ProfileReferences
     }
 
     /**
-     * A fee amount read from a rate table's column: the table and a money column of it must exist.
+     * A fee amount read from a rate structure's column: the table and a money column of it must exist.
      */
     private function amountTable(mixed $amount, string $path): void
     {
         if (is_array($amount) === false || isset($amount['column']) === false) {
             return;
         }
-        $table = self::text($amount['rate_table']);
+        $table = self::text($amount['rate_structure']);
         if (isset($this->tables[$table]) === false) {
             $this->schema->add(Problem::atPath(
-                "$path.amount.rate_table",
+                "$path.amount.rate_structure",
                 'unknown-reference',
-                ['kind' => 'rate_table', 'key' => $table],
+                ['kind' => 'rate_structure', 'key' => $table],
             ));
 
             return;
         }
         $used = array_filter(
             self::items($this->profile['service_rates']),
-            static fn (array $rate): bool => $rate['rate_table'] === $table,
+            static fn (array $rate): bool => $rate['rate_structure'] === $table,
         );
         if ($used === []) {
-            $this->schema->add(Problem::atPath("$path.amount.rate_table", 'table-not-used', ['key' => $table]));
+            $this->schema->add(Problem::atPath("$path.amount.rate_structure", 'table-not-used', ['key' => $table]));
         }
         $this->reference($amount, $table, 'money', "$path.amount");
     }
@@ -320,7 +320,7 @@ final class ProfileReferences
     }
 
     /**
-     * A column reference must name a column of the rate table, of the given type.
+     * A column reference must name a column of the rate structure, of the given type.
      */
     private function reference(mixed $reference, ?string $table, string $type, string $path): void
     {
@@ -328,7 +328,7 @@ final class ProfileReferences
             return;
         }
         if ($table === null) {
-            $this->schema->add(Problem::atPath("$path.column", 'column-needs-rate-table'));
+            $this->schema->add(Problem::atPath("$path.column", 'column-needs-rate-structure'));
 
             return;
         }

@@ -2,11 +2,11 @@
 
 Enhanced Pricing prices Fleet-Ops orders from pricing profiles. This release
 contains the profile checks, the pricing engine, the tables that store
-profiles, customers, rate cards and dated changes, and the console's
-**Pricing** page: profiles and their versions, the profile editor, subtotal
-fees and their dated changes, each customer's overrides (read-only) and rate
-cards (rows can be edited, imported and exported), and a quote preview. The
-order form fields and the order details panel come in a later release.
+profiles, customers, rate lists and dated changes, and the console's
+**Pricing** page: profiles and their versions, the profile editor, subtotal fees
+and their dated changes, each customer's overrides (read-only) and rate lists
+(rows can be edited, imported and exported), and a quote preview. The order form
+fields and the order details panel come in a later release.
 
 The package lives in
 [unchartedWaters/fleetbase-enhanced-pricing](https://github.com/unchartedWaters/fleetbase-enhanced-pricing),
@@ -70,25 +70,25 @@ in the console's IAM settings:
 | Permission | Allows |
 | --- | --- |
 | `enhanced-pricing see extension` | the Pricing item in the console header, the profile editor's field list and the holiday calendars (bundled data, no customer's) |
-| `enhanced-pricing manage pricing-profile` | reading and saving profiles, their versions and dated changes; reading customers, their overrides and rate cards, and exporting rows; previewing quotes |
-| `enhanced-pricing manage rate-card` | reading profiles, customers' overrides and rate cards; putting a customer on a profile with its overrides; saving, importing and exporting rate card rows; previewing quotes |
+| `enhanced-pricing manage pricing-profile` | reading and saving profiles, their versions and dated changes; reading customers, their overrides and rate lists, and exporting rows; previewing quotes |
+| `enhanced-pricing manage rate-list` | reading profiles, customers' overrides and rate lists; putting a customer on a profile with its overrides; saving, importing and exporting rate list rows; previewing quotes |
 | `enhanced-pricing manage manual-charge` | manual charges on orders (a later release) |
 
 Any of the three `manage` permissions also counts as `see extension`, but
 `manage manual-charge` alone opens nothing that reads customers: the quote
-preview needs `manage pricing-profile` or `manage rate-card`.
+preview needs `manage pricing-profile` or `manage rate-list`.
 
 It also makes two policies: `EnhancedPricingManager`, with all of them, and
-`EnhancedPricingRateCards`, with the Pricing page and rate cards.
+`EnhancedPricingRateLists`, with the Pricing page and rate lists.
 Administrators have every permission. Drivers, customers and contacts are
 refused on every Pricing endpoint, whatever they hold.
 
-## Loading customers, overrides and rate cards
+## Loading customers, overrides and rate lists
 
 The Pricing page shows customers and their overrides, and edits, imports and
-exports the rows of their rate cards, but it does not create customers or
+exports the rows of their rate lists, but it does not create customers or
 overrides. A loader does, through the console endpoints, signed in
-as a user with `enhanced-pricing manage rate-card` (and, for the profile,
+as a user with `enhanced-pricing manage rate-list` (and, for the profile,
 `manage pricing-profile`). Sign in at `POST /int/v1/auth/login` for a bearer
 token, then:
 
@@ -97,17 +97,17 @@ token, then:
 | `POST /enhanced-pricing/int/v1/admin/profiles` | `key`, `name`, `definition` | saves a profile; the key is 1 to 64 lowercase letters, digits, `_` or `-`, starting with a letter or digit, and the name 1 to 255 characters |
 | `PUT /enhanced-pricing/int/v1/admin/profiles/{key}` | `definition`, `built_on` (required: the version number the definition was built on), optional `accept_stale` | saves a new version; a definition equal to the current one saves nothing and returns the current version |
 | `PUT /enhanced-pricing/int/v1/admin/customers/{customer}` | `profile`, optional `overrides`, optional `accept_large_change` | puts a Fleet-Ops customer (the contact's uuid) on the profile with those overrides; leave `overrides` out to keep the stored ones, send `{}` to clear them; refuses a money or percent override ten times away from the global value unless `accept_large_change` is true |
-| `POST /enhanced-pricing/int/v1/admin/rate-cards/{uuid}/import` | `card`, `table`, `filename`, `content` (the file's bytes, base64), `replace`, optional `token` | saves a rate table's rows on the customer's card, creating the card; `{uuid}` is the `uuid` the customer request returned; with `replace` and a `token` (the table's value in the card's `tokens`) it is refused with 409 `rows-changed` if the rows changed since, and without one it replaces unchecked |
+| `POST /enhanced-pricing/int/v1/admin/rate-lists/{uuid}/import` | `rate_list`, `table`, `filename`, `content` (the file's bytes, base64), `replace`, optional `token` | saves a rate structure's rows on the customer's rate list, creating the rate list; `{uuid}` is the `uuid` the customer request returned; with `replace` and a `token` (the table's value in the rate list's `tokens`) it is refused with 409 `rows-changed` if the rows changed since, and without one it replaces unchecked |
 
-Every request is idempotent: saving the same customer, card or rows again
-changes nothing. A card exists only once it has a row, so a card with no rows
-can't be loaded. Fleetbase may throttle the console API (HTTP 429): wait and
-retry. A worked loader is `courierstars-fleetbase load` in
+Every request is idempotent: saving the same customer, rate list or rows again
+changes nothing. A rate list exists only once it has a row, so a rate list
+with no rows can't be loaded. Fleetbase may throttle the console API (HTTP 429):
+wait and retry. A worked loader is `courierstars-fleetbase load` in
 [watersAbove/courierstars](https://github.com/watersAbove/courierstars).
 
 ### Console endpoints
 
-`GET /enhanced-pricing/int/v1/admin/rate-cards?profile={key}&page={n}` lists a
+`GET /enhanced-pricing/int/v1/admin/rate-lists?profile={key}&page={n}` lists a
 profile's customers, 50 to a page, from page 1, with `total` the number of
 customers that match. A `page` past the last gives the last. It takes three
 optional query parameters:

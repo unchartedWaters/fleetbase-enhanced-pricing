@@ -19,8 +19,8 @@ final class Tables
             'enhanced_pricing_profiles',
             'enhanced_pricing_profile_versions',
             'enhanced_pricing_customers',
-            'enhanced_pricing_rate_cards',
-            'enhanced_pricing_rate_card_rows',
+            'enhanced_pricing_rate_lists',
+            'enhanced_pricing_rate_list_rows',
             'enhanced_pricing_manual_charges',
             'enhanced_pricing_dated_changes',
         ];

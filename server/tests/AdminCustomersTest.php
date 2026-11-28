@@ -7,7 +7,7 @@ use Fleetbase\EnhancedPricing\Tests\Support\Database;
 use Fleetbase\EnhancedPricing\Tests\Support\Stores;
 
 // The admin page's customers: each customer of a profile, and for one customer its overrides next
-// to the global values, its stale marks, and its cards and rows. Read-only: overrides and cards
+// to the global values, its stale marks, and its rate lists and rows. Read-only: overrides and rate lists
 // change only through a loader.
 
 beforeEach(function () {
@@ -26,8 +26,8 @@ test('the list shows each customer of the profile with its name and counts', fun
         'fees.heavy.minimum'               => 500,
         'subtotal_fees.percent.percentage' => 900,
     ]);
-    Stores::card('a', $first, 'North');
-    Stores::card('a', $first, 'South');
+    Stores::rateList('a', $first, 'North');
+    Stores::rateList('a', $first, 'South');
     Stores::for('a')->saveCustomer(Database::customer('a', 2), $profile);
 
     $page = adminCustomers()->list('main');
@@ -35,13 +35,13 @@ test('the list shows each customer of the profile with its name and counts', fun
     expect($page['total'])->toBe(2)
         ->and($page['page'])->toBe(1)
         ->and($page['customers'][0])->toMatchArray([
-            'uuid'      => $first->uuid,
-            'name'      => 'Customer a 1',
-            'overrides' => 2,
-            'cards'     => 2,
-            'problems'  => null,
+            'uuid'            => $first->uuid,
+            'name'            => 'Customer a 1',
+            'overrides'       => 2,
+            'rate_lists'      => 2,
+            'problems'        => null,
         ])
-        ->and($page['customers'][1])->toMatchArray(['name' => 'Customer a 2', 'overrides' => 0, 'cards' => 0]);
+        ->and($page['customers'][1])->toMatchArray(['name' => 'Customer a 2', 'overrides' => 0, 'rate_lists' => 0]);
 });
 
 test('the list is paged and ordered by name', function () {
@@ -127,17 +127,17 @@ test('one customer shows each override next to the global value and the change i
         ]);
 });
 
-test('one customer shows its cards and their rows', function () {
-    $profile  = Stores::profile('a');
-    $customer = Stores::customer('a', $profile);
-    $card     = Stores::card('a', $customer, 'North');
-    Stores::for('a')->saveRows($card, 'rows', [['values' => Stores::row('R2')], ['values' => Stores::row('R1')]]);
+test('one customer shows its rate lists and their rows', function () {
+    $profile       = Stores::profile('a');
+    $customer      = Stores::customer('a', $profile);
+    $rateList      = Stores::rateList('a', $customer, 'North');
+    Stores::for('a')->saveRows($rateList, 'rows', [['values' => Stores::row('R2')], ['values' => Stores::row('R1')]]);
 
-    $shown = adminCustomers()->show($customer->uuid);
-    $cards = $shown['cards'];
+    $shown      = adminCustomers()->show($customer->uuid);
+    $rateLists  = $shown['rate_lists'];
 
-    expect($cards)->toHaveCount(1)
-        ->and($cards[0]['label'])->toBe('North')
+    expect($rateLists)->toHaveCount(1)
+        ->and($rateLists[0]['label'])->toBe('North')
         ->and($shown['profile']['columns']['rows'])->toBe([
             'code'           => 'text',
             'first'          => 'money',
@@ -145,8 +145,8 @@ test('one customer shows its cards and their rows', function () {
             'third'          => 'money',
             'separate_price' => 'money',
         ])
-        ->and(array_column($cards[0]['rows'], 'key_values'))->toBe([['R1'], ['R2']])
-        ->and($cards[0]['rows'][0])
+        ->and(array_column($rateLists[0]['rows'], 'key_values'))->toBe([['R1'], ['R2']])
+        ->and($rateLists[0]['rows'][0])
         ->toMatchArray(['table_key' => 'rows', 'values' => Stores::row('R1'), 'problems' => null]);
 });
 

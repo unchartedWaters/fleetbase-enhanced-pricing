@@ -55,7 +55,7 @@ test('no message ends with a customer name, which may end in a full stop', funct
     }
     expect(($this->failure)([
         'overrides' => ['allowed_service_rates' => ['distance']],
-        'labels'    => ['customer' => 'Example Supplies Ltd.', 'card' => 'Main', 'row' => 'R1'],
+        'labels'    => ['customer' => 'Example Supplies Ltd.', 'rate_list' => 'Main', 'row' => 'R1'],
     ]))->toBe("Example Supplies Ltd. can't use Tiered delivery.");
 });
 
@@ -96,15 +96,15 @@ test('a field that can never be overridden keeps its own message', function () {
         ->toBe(["service_rates.distance.per_meter.maximum_distance isn't a value that can be overridden."]);
 });
 
-test('a rate table column can have a name, which messages use', function () {
-    $profile = Profiles::set(Profiles::example(), 'rate_tables.0.columns.4.name', 'Separate price');
+test('a rate structure column can have a name, which messages use', function () {
+    $profile = Profiles::set(Profiles::example(), 'rate_structures.0.columns.4.name', 'Separate price');
 
     expect((new ProfileValidator())->check($profile))->toBe([])
         ->and(($this->failure)([
             'profile'  => $profile,
             'row'      => ['code' => 'R1', 'first' => 2700, 'second' => 1800, 'third' => 1200],
             'entities' => [Orders::entity(5, 'separate')],
-        ]))->toBe("Separate entity type has no amount in Separate price, row R1 of Example customer's card Main.");
+        ]))->toBe("Separate entity type has no amount in Separate price, row R1 of Example customer's rate list Main.");
 });
 
 test('an entity is named by its label when the caller gives one', function () {

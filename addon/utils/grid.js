@@ -1,6 +1,6 @@
 import { decimalToMinor } from './money';
 
-// The rate table grid's pure parts: Excel's clipboard text, a typed row as the values the server
+// The rate structure grid's pure parts: Excel's clipboard text, a typed row as the values the server
 // checks, and base64 for carrying a file in JSON. The server decides what is valid; these only
 // turn what was typed into what the server reads.
 

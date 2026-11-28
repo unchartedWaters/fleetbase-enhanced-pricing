@@ -6,7 +6,7 @@ import { route } from '../../utils/route-names';
 export default class CustomersDetailsController extends Controller {
     @service hostRouter;
 
-    // The customer's rate grids that have unsaved edits; the route asks before leaving with any.
+    // The customer's rate list grids that have unsaved edits; the route asks before leaving with any.
     grids = new Set();
 
     get dirty() {

@@ -72,7 +72,7 @@
     }
   ],
   "default_entity_type": "standard",
-  "rate_tables": [
+  "rate_structures": [
     {
       "key": "rows",
       "columns": [
@@ -112,7 +112,7 @@
       "key": "tiered",
       "name": "Tiered delivery",
       "product": "TIERED",
-      "rate_table": "rows",
+      "rate_structure": "rows",
       "line_name": {
         "text": "Tiered delivery"
       },
@@ -148,7 +148,7 @@
       "key": "distance",
       "name": "Distance delivery",
       "product": "DISTANCE",
-      "rate_table": null,
+      "rate_structure": null,
       "line_name": {
         "text": "Distance"
       },

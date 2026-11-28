@@ -4,18 +4,18 @@ namespace Fleetbase\EnhancedPricing\Admin;
 
 use Fleetbase\EnhancedPricing\Models\Customer;
 use Fleetbase\EnhancedPricing\Models\Profile;
-use Fleetbase\EnhancedPricing\Models\RateCard;
-use Fleetbase\EnhancedPricing\Models\RateCardRow;
-use Fleetbase\EnhancedPricing\Store\RateStore;
+use Fleetbase\EnhancedPricing\Models\RateList;
+use Fleetbase\EnhancedPricing\Models\RateListRow;
+use Fleetbase\EnhancedPricing\Store\RateListStore;
 use Fleetbase\EnhancedPricing\Store\StoreContext;
 use Fleetbase\EnhancedPricing\Store\StoreRefused;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The admin page's customers of a profile, and one customer's overrides next to the global values,
- * its stale marks, and its cards and rows. The page shows overrides read-only and edits a card's rows
- * through RateGrid. A loader saves a customer's profile and overrides here, then its cards' rows
- * through RateGrid (plan, Console changes in the order form).
+ * its stale marks, and its rate lists and rows. The page shows overrides read-only and edits a rate list's rows
+ * through RateListGrid. A loader saves a customer's profile and overrides here, then its rate lists' rows
+ * through RateListGrid (plan, Console changes in the order form).
  */
 final class Customers
 {
@@ -66,19 +66,19 @@ final class Customers
             $customers,
             static fn (Customer $left, Customer $right): int => $position[$left->uuid] <=> $position[$right->uuid],
         );
-        $cardQuery = RateCard::ofCompany($this->company);
-        $cardQuery->getQuery()->whereIn('pricing_customer_uuid', $pageUuids);
-        $cards     = Counts::by($cardQuery, 'pricing_customer_uuid');
+        $rateListQuery = RateList::ofCompany($this->company);
+        $rateListQuery->getQuery()->whereIn('pricing_customer_uuid', $pageUuids);
+        $rateLists     = Counts::by($rateListQuery, 'pricing_customer_uuid');
 
         return [
             'customers' => array_map(fn (Customer $customer): array => [
-                'uuid'            => $customer->uuid,
-                'customer_uuid'   => $customer->customer_uuid,
-                'name'            => $names[$customer->customer_uuid] ?? '',
-                'overrides'       => count($customer->overrides ?? []),
-                'cards'           => $cards[$customer->uuid] ?? 0,
-                'checked_version' => $customer->checked_version,
-                'problems'        => $customer->problems,
+                'uuid'                  => $customer->uuid,
+                'customer_uuid'         => $customer->customer_uuid,
+                'name'                  => $names[$customer->customer_uuid] ?? '',
+                'overrides'             => count($customer->overrides ?? []),
+                'rate_lists'            => $rateLists[$customer->uuid] ?? 0,
+                'checked_version'       => $customer->checked_version,
+                'problems'              => $customer->problems,
             ], $customers),
             'total'     => $total,
             'page'      => $page,
@@ -131,7 +131,7 @@ final class Customers
         $profile = Profile::firstOf(Profile::ofCompany($this->company)->where('key', $profileKey))
             ?? throw AdminRefused::notFound();
         try {
-            $customer = (new RateStore($this->context))->saveCustomer(
+            $customer = (new RateListStore($this->context))->saveCustomer(
                 $customerUuid,
                 $profile,
                 $overrides,
@@ -180,12 +180,12 @@ final class Customers
                 'default' => $state->globalValue($path),
                 'change'  => $state->changeInEffect($path),
             ], $paths),
-            'cards'           => $this->cards($customer),
+            'rate_lists'           => $this->rateLists($customer),
         ];
     }
 
     /**
-     * Each rate table's column types, so the console shows money columns in the profile's
+     * Each rate structure's column types, so the console shows money columns in the profile's
      * currency.
      *
      * @param array<string, mixed> $normalized
@@ -195,7 +195,7 @@ final class Customers
     private static function columns(array $normalized): array
     {
         $tables = [];
-        foreach (is_array($normalized['rate_tables'] ?? null) ? $normalized['rate_tables'] : [] as $table) {
+        foreach (is_array($normalized['rate_structures'] ?? null) ? $normalized['rate_structures'] : [] as $table) {
             if (is_array($table) === false || is_string($table['key'] ?? null) === false) {
                 continue;
             }
@@ -212,7 +212,7 @@ final class Customers
     }
 
     /**
-     * Each rate table's layout, for the grid: its columns in order and its row key.
+     * Each rate structure's layout, for the grid: its columns in order and its row key.
      *
      * @param array<string, mixed> $normalized
      *
@@ -221,7 +221,7 @@ final class Customers
     private static function tables(array $normalized): array
     {
         $tables = [];
-        foreach (is_array($normalized['rate_tables'] ?? null) ? $normalized['rate_tables'] : [] as $table) {
+        foreach (is_array($normalized['rate_structures'] ?? null) ? $normalized['rate_structures'] : [] as $table) {
             if (is_array($table) === false || is_string($table['key'] ?? null) === false) {
                 continue;
             }
@@ -245,36 +245,36 @@ final class Customers
     /**
      * @return list<array<string, mixed>>
      */
-    private function cards(Customer $customer): array
+    private function rateLists(Customer $customer): array
     {
-        $query = RateCard::ofCompany($this->company)->where('pricing_customer_uuid', $customer->uuid);
+        $query = RateList::ofCompany($this->company)->where('pricing_customer_uuid', $customer->uuid);
         $query->getQuery()->orderBy('label');
-        $cards     = RateCard::listOf($query);
-        $rows      = [];
-        $query     = RateCardRow::ofCompany($this->company);
-        $cardUuids = array_map(static fn (RateCard $card): string => $card->uuid, $cards);
-        $query->getQuery()->whereIn('rate_card_uuid', $cardUuids);
-        foreach (RateCardRow::listOf($query) as $row) {
-            $rows[$row->rate_card_uuid][] = $row;
+        $rateLists      = RateList::listOf($query);
+        $rows           = [];
+        $query          = RateListRow::ofCompany($this->company);
+        $rateListUuids  = array_map(static fn (RateList $rateList): string => $rateList->uuid, $rateLists);
+        $query->getQuery()->whereIn('rate_list_uuid', $rateListUuids);
+        foreach (RateListRow::listOf($query) as $row) {
+            $rows[$row->rate_list_uuid][] = $row;
         }
 
-        return array_map(static function (RateCard $card) use ($rows): array {
-            $own    = $rows[$card->uuid] ?? [];
+        return array_map(static function (RateList $rateList) use ($rows): array {
+            $own    = $rows[$rateList->uuid] ?? [];
             $tokens = [];
             foreach ($own as $row) {
                 $tokens[$row->table_key][] = $row;
             }
-            usort($own, static fn (RateCardRow $left, RateCardRow $right): int => [
+            usort($own, static fn (RateListRow $left, RateListRow $right): int => [
                 $left->table_key,
                 json_encode($left->key_values),
             ] <=> [$right->table_key, json_encode($right->key_values)]);
 
             return [
-                'uuid'   => $card->uuid,
-                'label'  => $card->label,
+                'uuid'   => $rateList->uuid,
+                'label'  => $rateList->label,
                 // What a grid sends back with a replace, so it can't delete rows it never saw.
-                'tokens' => array_map(RateGrid::token(...), $tokens),
-                'rows'   => array_map(static fn (RateCardRow $row): array => [
+                'tokens' => array_map(RateListGrid::token(...), $tokens),
+                'rows'   => array_map(static fn (RateListRow $row): array => [
                     'uuid'            => $row->uuid,
                     'table_key'       => $row->table_key,
                     'key_values'      => $row->key_values,
@@ -283,6 +283,6 @@ final class Customers
                     'problems'        => $row->problems,
                 ], $own),
             ];
-        }, $cards);
+        }, $rateLists);
     }
 }

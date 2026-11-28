@@ -6,7 +6,7 @@ use Fleetbase\EnhancedPricing\Profile\ProfileReferences as R;
 use Fleetbase\EnhancedPricing\Profile\Schema;
 
 /**
- * A service rate's billing code, read from a text column of its rate card row. The engine and the
+ * A service rate's billing code, read from a text column of its rate list row. The engine and the
  * row check judge a code by these rules, so a row that saves is a row that prices: the code is
  * there, is written like a product code, and isn't another product's code, or the code of a fee, a
  * subtotal fee or a manual charge, in any case, so a route's revenue never lands on a fee's code.
@@ -58,7 +58,7 @@ final class BillingCode
         $rates = [];
         foreach (R::items($profile['service_rates'] ?? []) as $rate) {
             $column = $rate['billing_code_column'] ?? null;
-            $usable = ($rate['rate_table'] ?? null) === $table && ($rate['enabled'] ?? true) !== false;
+            $usable = ($rate['rate_structure'] ?? null) === $table && ($rate['enabled'] ?? true) !== false;
             if (is_string($column) && $usable) {
                 $rates[$column][] = $rate;
             }

@@ -3,11 +3,11 @@
 Enhanced Pricing is a [Fleetbase](https://www.fleetbase.io) extension that
 prices Fleet-Ops orders from pricing profiles. A profile describes a
 business's products, service rates, fees, subtotal fees and manual charges as
-configuration. Each customer can have their own rate cards and overrides, and
+configuration. Each customer can have their own rate lists and overrides, and
 any global value can change on a date set ahead of time.
 
-The extension names no business's products. Every product, rate and fee is
-configuration, so the same code prices a courier, a moving company or a
+The extension names no business's products. Every product, service rate and fee
+is configuration, so the same code prices a courier, a moving company or a
 rental business.
 
 ## Requirements
@@ -44,13 +44,13 @@ The rest of setup, including the permissions, is in
 - The profile format and its checks: every problem is found before a profile
   is saved, with the path of the value and a translated message.
 - The pricing engine: a plain PHP class that prices one order from a profile,
-  a customer's overrides, the dated changes in effect and the chosen rate card
+  a customer's overrides, the dated changes in effect and the chosen rate list
   row, in exact arithmetic, into invoice lines with quantities and unit
   amounts.
-- The tables that store profiles and their versions, customers, rate cards and
+- The tables that store profiles and their versions, customers, rate lists and
   dated changes, and the console's **Pricing** page: profiles and their
   versions, the profile editor, subtotal fees and their dated changes, each
-  customer's overrides (read-only) and rate cards (rows can be edited, imported
+  customer's overrides (read-only) and rate lists (rows can be edited, imported
   and exported), and a quote preview.
 - Tests for every rule, and the worked examples priced end to end.
 

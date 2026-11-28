@@ -17,7 +17,7 @@
                         </button>
                     </th>
                     <th class="px-3 py-2 text-right">{{t "enhanced-pricing.console.customers.overrides"}}</th>
-                    <th class="px-3 py-2 text-right">{{t "enhanced-pricing.console.customers.cards"}}</th>
+                    <th class="px-3 py-2 text-right">{{t "enhanced-pricing.console.customers.rate-lists"}}</th>
                     <th class="px-3 py-2 text-left">{{t "enhanced-pricing.console.customers.checked"}}</th>
                 </tr>
             </thead>
@@ -30,7 +30,7 @@
                             </button>
                         </td>
                         <td class="px-3 py-2 text-right" data-test-overrides>{{customer.overrides}}</td>
-                        <td class="px-3 py-2 text-right" data-test-cards>{{customer.cards}}</td>
+                        <td class="px-3 py-2 text-right" data-test-rate-lists>{{customer.rate_lists}}</td>
                         <td class="px-3 py-2">
                             {{t "enhanced-pricing.console.customers.checked-version" number=customer.checked_version}}
                             {{#if customer.problems}}

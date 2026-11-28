@@ -7,15 +7,15 @@ use Fleetbase\EnhancedPricing\Models\DatedChange;
 use Fleetbase\EnhancedPricing\Models\ManualCharge;
 use Fleetbase\EnhancedPricing\Models\Profile;
 use Fleetbase\EnhancedPricing\Models\ProfileVersion;
-use Fleetbase\EnhancedPricing\Models\RateCard;
-use Fleetbase\EnhancedPricing\Models\RateCardRow;
+use Fleetbase\EnhancedPricing\Models\RateList;
+use Fleetbase\EnhancedPricing\Models\RateListRow;
 
 /**
  * Every write of one company's pricing data goes through here, so every check runs whichever way
  * the data arrives: the loader, the console or the API. Each write that depends on the profile's
  * version takes the profile row's lock and reads the current version under it.
  *
- * Profiles and versions are in VersionStore, customers and rate cards in RateStore, dated changes
+ * Profiles and versions are in VersionStore, customers and rate lists in RateListStore, dated changes
  * in ChangeStore and manual charges in ChargeStore. This class is the one entry point. Each method
  * throws StoreRefused, with the problems, when a check fails, and CrossCompanyReference when it is
  * handed another company's record.
@@ -72,7 +72,7 @@ final class PricingStore
         ?array $meta = null,
         bool $acceptLargeChange = false,
     ): Customer {
-        return (new RateStore($this->context))->saveCustomer(
+        return (new RateListStore($this->context))->saveCustomer(
             $customerUuid,
             $profile,
             $overrides,
@@ -89,25 +89,25 @@ final class PricingStore
      */
     public function customersWithOverride(Profile $profile, string $path): array
     {
-        return (new RateStore($this->context))->withOverride($profile, $path);
+        return (new RateListStore($this->context))->withOverride($profile, $path);
     }
 
     /**
      * @param array<mixed>|null $meta
      */
-    public function saveCard(Customer $customer, string $label, ?array $meta = null): RateCard
+    public function saveRateList(Customer $customer, string $label, ?array $meta = null): RateList
     {
-        return (new RateStore($this->context))->saveCard($customer, $label, $meta);
+        return (new RateListStore($this->context))->saveRateList($customer, $label, $meta);
     }
 
     /**
      * @param list<array{values: array<mixed>, meta?: array<mixed>|null}> $rows
      *
-     * @return list<RateCardRow>
+     * @return list<RateListRow>
      */
-    public function saveRows(RateCard $card, string $tableKey, array $rows, bool $replace = false): array
+    public function saveRows(RateList $rateList, string $tableKey, array $rows, bool $replace = false): array
     {
-        return (new RateStore($this->context))->saveRows($card, $tableKey, $rows, $replace);
+        return (new RateListStore($this->context))->saveRows($rateList, $tableKey, $rows, $replace);
     }
 
     /**

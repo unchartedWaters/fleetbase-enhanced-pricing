@@ -26,8 +26,8 @@ export default {
                 "max": 20
             },
             {
-                "key": "rate_tables",
-                "kind": "rate_table",
+                "key": "rate_structures",
+                "kind": "rate_structure",
                 "list": true,
                 "max": 10
             },
@@ -215,7 +215,7 @@ export default {
                     }
                 ]
             },
-            "rate_table": {
+            "rate_structure": {
                 "fields": [
                     {
                         "name": "key",
@@ -278,9 +278,9 @@ export default {
                         "ref": "products"
                     },
                     {
-                        "name": "rate_table",
+                        "name": "rate_structure",
                         "type": "ref",
-                        "ref": "rate_tables",
+                        "ref": "rate_structures",
                         "nullable": true,
                         "optional": true,
                         "default": null
@@ -533,7 +533,7 @@ export default {
                                 "column": {
                                     "type": "ref",
                                     "ref": "money_columns",
-                                    "with": "rate_table"
+                                    "with": "rate_structure"
                                 }
                             },
                             "when": {
@@ -730,7 +730,7 @@ export default {
                                 "column": {
                                     "type": "ref",
                                     "ref": "money_columns",
-                                    "with": "rate_table"
+                                    "with": "rate_structure"
                                 }
                             },
                             "when": {
@@ -930,7 +930,7 @@ export default {
                                 "column": {
                                     "type": "ref",
                                     "ref": "money_columns",
-                                    "with": "rate_table"
+                                    "with": "rate_structure"
                                 }
                             },
                             "optional": true,
@@ -1176,7 +1176,7 @@ export default {
                     }
                 ],
                 "default_entity_type": "standard",
-                "rate_tables": [
+                "rate_structures": [
                     {
                         "key": "rows",
                         "columns": [
@@ -1216,7 +1216,7 @@ export default {
                         "key": "tiered",
                         "name": "Tiered delivery",
                         "product": "TIERED",
-                        "rate_table": "rows",
+                        "rate_structure": "rows",
                         "line_name": {
                             "text": "Tiered delivery"
                         },
@@ -1252,7 +1252,7 @@ export default {
                         "key": "distance",
                         "name": "Distance delivery",
                         "product": "DISTANCE",
-                        "rate_table": null,
+                        "rate_structure": null,
                         "line_name": {
                             "text": "Distance"
                         },
@@ -1554,7 +1554,7 @@ export default {
                 "customer_uuid": "00000000-0000-4000-8000-000000000004",
                 "name": "Customer a 1",
                 "overrides": 2,
-                "cards": 1,
+                "rate_lists": 1,
                 "checked_version": 2,
                 "problems": null
             },
@@ -1563,7 +1563,7 @@ export default {
                 "customer_uuid": "00000000-0000-4000-8000-000000000006",
                 "name": "Customer a 2",
                 "overrides": 0,
-                "cards": 0,
+                "rate_lists": 0,
                 "checked_version": 2,
                 "problems": null
             }
@@ -1647,7 +1647,7 @@ export default {
                 "change": null
             }
         ],
-        "cards": [
+        "rate_lists": [
             {
                 "uuid": "00000000-0000-4000-8000-000000000007",
                 "label": "Main",
@@ -1806,7 +1806,7 @@ export default {
             "key": "enhanced-pricing.pricing.no-entities",
             "params": {
                 "customer": "Customer a 1",
-                "card": "Main",
+                "rate_list": "Main",
                 "row": "R1"
             }
         },

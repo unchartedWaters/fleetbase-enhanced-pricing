@@ -152,7 +152,7 @@ final class Profiles
 
     /**
      * The stale entries, each named so a person can tell which it is: a customer by name, a dated
-     * change by its path and date, a row by its customer, card and key.
+     * change by its path and date, a row by its customer, rate list and key.
      *
      * @param list<array{kind: string, uuid: string, problems: list<\Fleetbase\EnhancedPricing\Profile\Problem>}> $stale
      *

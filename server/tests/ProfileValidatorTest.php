@@ -55,9 +55,9 @@ test('an entity type with own_price null counts in the tiers', function () {
         ->and((new ProfileValidator())->normalize($profile)['entity_types'][1]['own_price'])->toBeNull();
 });
 
-test('a tiered service rate needs no rate table when no entity type has its own price', function () {
+test('a tiered service rate needs no rate structure when no entity type has its own price', function () {
     $profile = Profiles::set(Profiles::example(), 'entity_types', [['key' => 'standard', 'name' => 'Standard']]);
-    $profile = Profiles::set($profile, 'service_rates.0.rate_table', null);
+    $profile = Profiles::set($profile, 'service_rates.0.rate_structure', null);
     $profile = Profiles::set($profile, 'service_rates.0.line_name', ['text' => 'Tiered delivery']);
     $profile = Profiles::set($profile, 'service_rates.0.tiers', [['up_to' => null, 'price' => ['value' => 2700]]]);
 
@@ -214,43 +214,43 @@ test('a problem in one part of the profile', function (string $path, mixed $valu
         'entity_types.1.column',
         'unknown-field',
     ],
-    // Rate tables.
+    // Rate structures.
     'row key not a column'         => [
-        'rate_tables.0.row_key',
+        'rate_structures.0.row_key',
         ['nope'],
-        'rate_tables.0.row_key.0',
+        'rate_structures.0.row_key.0',
         'unknown-reference',
     ],
     'row key not required'         => [
-        'rate_tables.0.row_key',
+        'rate_structures.0.row_key',
         ['separate_price'],
-        'rate_tables.0.row_key.0',
+        'rate_structures.0.row_key.0',
         'row-key-not-required',
     ],
     'column type'                  => [
-        'rate_tables.0.columns.0.type',
+        'rate_structures.0.columns.0.type',
         'date',
-        'rate_tables.0.columns.0.type',
+        'rate_structures.0.columns.0.type',
         'not-one-of',
     ],
     'duplicate column'             => [
-        'rate_tables.0.columns.1.key',
+        'rate_structures.0.columns.1.key',
         'code',
-        'rate_tables.0.columns.1.key',
+        'rate_structures.0.columns.1.key',
         'duplicate',
     ],
     // Service rates.
     'unknown method'               => ['service_rates.0.method', 'per_stop', 'service_rates.0.method', 'not-one-of'],
     'tiers without a table'        => [
-        'service_rates.0.rate_table',
+        'service_rates.0.rate_structure',
         null,
-        'service_rates.0.rate_table',
-        'tiers-need-rate-table',
+        'service_rates.0.rate_structure',
+        'tiers-need-rate-structure',
     ],
-    'unknown rate table'           => [
-        'service_rates.0.rate_table',
+    'unknown rate structure'           => [
+        'service_rates.0.rate_structure',
         'nope',
-        'service_rates.0.rate_table',
+        'service_rates.0.rate_structure',
         'unknown-reference',
     ],
     'unknown service product'      => ['service_rates.0.product', 'NOPE', 'service_rates.0.product', 'unknown-product'],
@@ -307,7 +307,7 @@ test('a problem in one part of the profile', function (string $path, mixed $valu
         'service_rates.1.line_name',
         ['column' => 'code'],
         'service_rates.1.line_name.column',
-        'column-needs-rate-table',
+        'column-needs-rate-structure',
     ],
     'per meter no maximum'         => [
         'service_rates.1.per_meter.maximum_distance',

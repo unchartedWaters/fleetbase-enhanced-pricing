@@ -5,39 +5,44 @@ import { inject as service } from '@ember/service';
 import { formatMoney, formatValue } from '../../utils/money';
 
 // One customer of a profile. Overrides are read-only (they change only through a loader); each is
-// shown in its unit next to the profile's own value and the dated change in effect. Each card's
-// rows are shown with money columns in the profile's currency, and edited in a grid per rate table.
+// shown in its unit next to the profile's own value and the dated change in effect. Each rate list's
+// rows are shown with money columns in the profile's currency, and edited in a grid per rate structure.
 export default class PricingCustomerDetailsComponent extends Component {
     @service pricingApi;
 
-    @tracked newCard = '';
-    @tracked cardProblems = [];
-    @tracked cardRefusal = null;
+    @tracked newRateList = '';
+    @tracked rateListProblems = [];
+    @tracked rateListRefusal = null;
 
     get tables() {
         return this.args.customer?.profile?.tables ?? [];
     }
 
-    // A card is made by saving its first table with no rows; the grids then fill it.
-    @action async addCard() {
-        const label = this.newCard.trim();
+    // A rate list is made by saving its first table with no rows; the grids then fill it.
+    @action async addRateList() {
+        const label = this.newRateList.trim();
         if (label === '' || this.tables.length === 0) {
             return;
         }
-        this.cardProblems = [];
-        this.cardRefusal = null;
+        this.rateListProblems = [];
+        this.rateListRefusal = null;
         try {
-            await this.pricingApi.put(`admin/rate-cards/${this.pricingApi.segment(this.args.customer.uuid)}/rows`, { card: label, table: this.tables[0].key, rows: [], replace: true });
-            this.newCard = '';
+            await this.pricingApi.put(`admin/rate-lists/${this.pricingApi.segment(this.args.customer.uuid)}/rows`, {
+                rate_list: label,
+                table: this.tables[0].key,
+                rows: [],
+                replace: true,
+            });
+            this.newRateList = '';
             await this.args.onChanged?.();
         } catch (refusal) {
-            this.cardProblems = refusal.problems ?? [];
-            this.cardRefusal = refusal.problems?.length ? null : refusal;
+            this.rateListProblems = refusal.problems ?? [];
+            this.rateListRefusal = refusal.problems?.length ? null : refusal;
         }
     }
 
-    @action typeCard(event) {
-        this.newCard = event.target.value;
+    @action typeRateList(event) {
+        this.newRateList = event.target.value;
     }
 
     get currency() {
@@ -53,13 +58,13 @@ export default class PricingCustomerDetailsComponent extends Component {
         }));
     }
 
-    get cards() {
+    get rateLists() {
         const columns = this.args.customer?.profile?.columns ?? {};
         const names = Object.fromEntries(this.tables.flatMap((table) => table.columns.filter((column) => column.name).map((column) => [`${table.key}.${column.key}`, column.name])));
 
-        return (this.args.customer?.cards ?? []).map((card) => ({
-            ...card,
-            rows: card.rows.map((row) => ({
+        return (this.args.customer?.rate_lists ?? []).map((rateList) => ({
+            ...rateList,
+            rows: rateList.rows.map((row) => ({
                 ...row,
                 key: row.key_values.join(' · '),
                 cells: Object.entries(row.values ?? {}).map(([column, value]) => ({

@@ -4,8 +4,8 @@ import Service from '@ember/service';
 import { hbs } from 'ember-cli-htmlbars';
 import { setupEngineRenderingTest, fixture } from 'dummy/tests/helpers/engine';
 
-// The rate table grid: edit like a spreadsheet, save the table's rows, upload and download.
-module('Integration | Component | pricing/rate-grid', (hooks) => {
+// The rate structure grid: edit like a spreadsheet, save the table's rows, upload and download.
+module('Integration | Component | pricing/rate-list-grid', (hooks) => {
     setupEngineRenderingTest(hooks);
 
     const table = {
@@ -49,8 +49,8 @@ module('Integration | Component | pricing/rate-grid', (hooks) => {
 
             return answer;
         };
-        this.card = fixture('customer').cards[0];
-        this.card.tokens = { rows: 'tok' };
+        this.rateList = fixture('customer').rate_lists[0];
+        this.rateList.tokens = { rows: 'tok' };
         this.table = table;
         this.changed = 0;
         this.onChanged = () => this.changed++;
@@ -68,12 +68,12 @@ module('Integration | Component | pricing/rate-grid', (hooks) => {
     }
 
     async function open() {
-        await render(hbs`<Pricing::RateGrid @customer="cust" @card={{this.card}} @table={{this.table}} @currency="USD" @onChanged={{this.onChanged}} />`);
+        await render(hbs`<Pricing::RateListGrid @customer="cust" @rateList={{this.rateList}} @table={{this.table}} @currency="USD" @onChanged={{this.onChanged}} />`);
         await click('[data-test-grid-toggle]');
     }
 
     test('the grid is closed until opened, and shows the saved rows with money as decimals', async function (assert) {
-        await render(hbs`<Pricing::RateGrid @customer="cust" @card={{this.card}} @table={{this.table}} @currency="USD" />`);
+        await render(hbs`<Pricing::RateListGrid @customer="cust" @rateList={{this.rateList}} @table={{this.table}} @currency="USD" />`);
 
         assert.dom('[data-test-grid-table]').doesNotExist();
         assert.dom('[data-test-grid-toggle]').includesText('2 rows');
@@ -98,9 +98,9 @@ module('Integration | Component | pricing/rate-grid', (hooks) => {
 
         assert.deepEqual(this.calls[0], {
             method: 'put',
-            path: 'admin/rate-cards/cust/rows',
+            path: 'admin/rate-lists/cust/rows',
             data: {
-                card: 'Main',
+                rate_list: 'Main',
                 table: 'rows',
                 replace: true,
                 token: 'tok',
@@ -241,8 +241,8 @@ module('Integration | Component | pricing/rate-grid', (hooks) => {
 
             assert.deepEqual(this.calls[0], {
                 method: 'post',
-                path: 'admin/rate-cards/cust/import',
-                data: { card: 'Main', table: 'rows', filename: 'rows.csv', content: btoa('code,first\nR1,1\n'), replace: false, token: 'tok' },
+                path: 'admin/rate-lists/cust/import',
+                data: { rate_list: 'Main', table: 'rows', filename: 'rows.csv', content: btoa('code,first\nR1,1\n'), replace: false, token: 'tok' },
             });
             assert.true(this.calls[1].data.replace);
             assert.strictEqual(this.calls[1].data.token, 'next', 'the token of the save before');
@@ -326,12 +326,12 @@ module('Integration | Component | pricing/rate-grid', (hooks) => {
         assert.dom('[data-test-problems]').includesText('too large');
     });
 
-    test('downloads ask for the saved card and table in the chosen format', async function (assert) {
+    test('downloads ask for the saved rate list and table in the chosen format', async function (assert) {
         this.reply = () => ({ filename: 'rows-Main.csv', mime: 'text/csv', content: btoa('a') });
         await open();
 
         await click('[data-test-download-csv]');
 
-        assert.deepEqual(this.calls[0], { method: 'get', path: 'admin/rate-cards/cust/export', data: { card: this.card.uuid, table: 'rows', format: 'csv' } });
+        assert.deepEqual(this.calls[0], { method: 'get', path: 'admin/rate-lists/cust/export', data: { rate_list: this.rateList.uuid, table: 'rows', format: 'csv' } });
     });
 });

@@ -12,7 +12,7 @@ test('the permission schema makes the four permissions', function () {
     $schema = new EnhancedPricing();
 
     expect($schema->name)->toBe('enhanced-pricing')
-        ->and($schema->permissions)->toBe(['manage pricing-profile', 'manage rate-card', 'manage manual-charge'])
+        ->and($schema->permissions)->toBe(['manage pricing-profile', 'manage rate-list', 'manage manual-charge'])
         ->and($schema->resources)->toBe([])
         ->and($schema->guards)->toBe(['sanctum']);
     foreach ($schema->policies as $policy) {
@@ -20,7 +20,7 @@ test('the permission schema makes the four permissions', function () {
             expect(count(explode(' ', "enhanced-pricing $permission")))->toBe(3);
         }
     }
-    expect(array_column($schema->policies, 'name'))->toBe(['EnhancedPricingManager', 'EnhancedPricingRateCards']);
+    expect(array_column($schema->policies, 'name'))->toBe(['EnhancedPricingManager', 'EnhancedPricingRateLists']);
 });
 
 test('the authorizer decides by user type and held permissions', function (
@@ -40,11 +40,11 @@ test('the authorizer decides by user type and held permissions', function (
     'the wildcard'                    => ['user', ['enhanced-pricing *'], [Authorizer::PROFILES], true],
     'one of the needed'               => [
         'user',
-        ['enhanced-pricing manage rate-card'],
-        [Authorizer::PROFILES, Authorizer::RATE_CARDS],
+        ['enhanced-pricing manage rate-list'],
+        [Authorizer::PROFILES, Authorizer::RATE_LISTS],
         true,
     ],
-    'a manage permission implies see' => ['user', ['enhanced-pricing manage rate-card'], [Authorizer::SEE], true],
+    'a manage permission implies see' => ['user', ['enhanced-pricing manage rate-list'], [Authorizer::SEE], true],
     'manual charges is not profiles'  => [
         'user',
         ['enhanced-pricing manage manual-charge'],
@@ -54,7 +54,7 @@ test('the authorizer decides by user type and held permissions', function (
     'manual charges cannot read customers' => [
         'user',
         ['enhanced-pricing manage manual-charge'],
-        [Authorizer::PROFILES, Authorizer::RATE_CARDS],
+        [Authorizer::PROFILES, Authorizer::RATE_LISTS],
         false,
     ],
     'another extension\'s wildcard'   => ['user', ['fleet-ops *'], [Authorizer::SEE], false],

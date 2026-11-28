@@ -4,20 +4,20 @@ namespace Fleetbase\EnhancedPricing\Http\Controllers\Internal\v1;
 
 use Fleetbase\EnhancedPricing\Admin\AdminRefused;
 use Fleetbase\EnhancedPricing\Admin\Customers;
-use Fleetbase\EnhancedPricing\Admin\RateGrid;
+use Fleetbase\EnhancedPricing\Admin\RateListGrid;
 use Fleetbase\EnhancedPricing\Support\Authorizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * The admin page's customers, with their overrides, cards and rows, and the rate table grid's save,
+ * The admin page's customers, with their overrides, rate lists and rows, and the rate structure grid's save,
  * import and export.
  */
 class CustomerController extends ConsoleController
 {
     public function index(Request $request): JsonResponse
     {
-        $refused = Authorizer::refusal($request, Authorizer::PROFILES, Authorizer::RATE_CARDS);
+        $refused = Authorizer::refusal($request, Authorizer::PROFILES, Authorizer::RATE_LISTS);
         if ($refused !== null) {
             return $refused;
         }
@@ -35,7 +35,7 @@ class CustomerController extends ConsoleController
 
     public function show(Request $request, string $uuid): JsonResponse
     {
-        $refused = Authorizer::refusal($request, Authorizer::PROFILES, Authorizer::RATE_CARDS);
+        $refused = Authorizer::refusal($request, Authorizer::PROFILES, Authorizer::RATE_LISTS);
         if ($refused !== null) {
             return $refused;
         }
@@ -49,7 +49,7 @@ class CustomerController extends ConsoleController
      */
     public function save(Request $request, string $customer): JsonResponse
     {
-        $refused = Authorizer::refusal($request, Authorizer::RATE_CARDS);
+        $refused = Authorizer::refusal($request, Authorizer::RATE_LISTS);
         if ($refused !== null) {
             return $refused;
         }
@@ -64,15 +64,15 @@ class CustomerController extends ConsoleController
 
     public function saveRows(Request $request, string $uuid): JsonResponse
     {
-        $refused = Authorizer::refusal($request, Authorizer::RATE_CARDS);
+        $refused = Authorizer::refusal($request, Authorizer::RATE_LISTS);
         if ($refused !== null) {
             return $refused;
         }
         $token = $request->input('token');
 
-        return $this->respond(fn () => (new RateGrid($this->company()))->save(
+        return $this->respond(fn () => (new RateListGrid($this->company()))->save(
             $uuid,
-            self::text($request, 'card'),
+            self::text($request, 'rate_list'),
             self::text($request, 'table'),
             self::list($request, 'rows'),
             $request->boolean('replace'),
@@ -82,15 +82,15 @@ class CustomerController extends ConsoleController
 
     public function importRows(Request $request, string $uuid): JsonResponse
     {
-        $refused = Authorizer::refusal($request, Authorizer::RATE_CARDS);
+        $refused = Authorizer::refusal($request, Authorizer::RATE_LISTS);
         if ($refused !== null) {
             return $refused;
         }
         $token = $request->input('token');
 
-        return $this->respond(fn () => (new RateGrid($this->company()))->import(
+        return $this->respond(fn () => (new RateListGrid($this->company()))->import(
             $uuid,
-            self::text($request, 'card'),
+            self::text($request, 'rate_list'),
             self::text($request, 'table'),
             self::text($request, 'filename'),
             self::text($request, 'content'),
@@ -101,14 +101,14 @@ class CustomerController extends ConsoleController
 
     public function exportRows(Request $request, string $uuid): JsonResponse
     {
-        $refused = Authorizer::refusal($request, Authorizer::PROFILES, Authorizer::RATE_CARDS);
+        $refused = Authorizer::refusal($request, Authorizer::PROFILES, Authorizer::RATE_LISTS);
         if ($refused !== null) {
             return $refused;
         }
 
-        return $this->respond(fn () => (new RateGrid($this->company()))->export(
+        return $this->respond(fn () => (new RateListGrid($this->company()))->export(
             $uuid,
-            self::query($request, 'card'),
+            self::query($request, 'rate_list'),
             self::query($request, 'table'),
             self::query($request, 'format'),
         ));

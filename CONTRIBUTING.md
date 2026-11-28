@@ -2,7 +2,7 @@
 
 This package prices Fleet-Ops orders from pricing profiles: the profile
 checks, the pricing engine, the tables that store profiles, customers and
-rate cards, and the console's Pricing page. The order form fields and the
+rate lists, and the console's Pricing page. The order form fields and the
 order details panel come in later releases.
 
 ## Setup

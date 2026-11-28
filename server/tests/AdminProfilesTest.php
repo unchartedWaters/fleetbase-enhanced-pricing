@@ -157,10 +157,10 @@ test('a key or name that is not valid is refused as a translated problem', funct
 });
 
 test('a save that leaves stored entries stale lists them by name, and is saved once all are accepted', function () {
-    $profile  = Stores::profile('a');
-    $customer = Stores::customer('a', $profile, ['fees.heavy.minimum' => 500]);
-    $card     = Stores::card('a', $customer, 'North');
-    Stores::for('a')->saveRows($card, 'rows', [['values' => Stores::row('R1')]]);
+    $profile       = Stores::profile('a');
+    $customer      = Stores::customer('a', $profile, ['fees.heavy.minimum' => 500]);
+    $rateList      = Stores::rateList('a', $customer, 'North');
+    Stores::for('a')->saveRows($rateList, 'rows', [['values' => Stores::row('R1')]]);
     $without  = Stores::withoutFee('heavy');
 
     $body = adminRefusal(fn () => adminProfiles()->save('main', $without, 1, [], null));
@@ -189,11 +189,11 @@ test('accepting only some stale entries saves nothing and lists them again', fun
         ->and(adminProfiles()->show('main')['current_version'])->toBe(1);
 });
 
-test('a stale row is named by its card and key', function () {
-    $profile = Stores::profile('a');
-    $card    = Stores::card('a', Stores::customer('a', $profile), 'North');
-    Stores::for('a')->saveRows($card, 'rows', [['values' => Stores::row('R1', ['separate_price' => 300])]]);
-    $changed = ExampleProfiles::set(ExampleProfiles::example(), 'rate_tables.0.columns.4.type', 'text');
+test('a stale row is named by its rate list and key', function () {
+    $profile      = Stores::profile('a');
+    $rateList     = Stores::rateList('a', Stores::customer('a', $profile), 'North');
+    Stores::for('a')->saveRows($rateList, 'rows', [['values' => Stores::row('R1', ['separate_price' => 300])]]);
+    $changed = ExampleProfiles::set(ExampleProfiles::example(), 'rate_structures.0.columns.4.type', 'text');
     $changed = ExampleProfiles::remove($changed, 'entity_types.1');
 
     $body = adminRefusal(fn () => adminProfiles()->save('main', $changed, 1, [], null));

@@ -6,11 +6,11 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
     /**
-     * A customer's rate cards, for example one per branch.
+     * A customer's rate lists, for example one per branch.
      */
     public function up(): void
     {
-        Schema::create('enhanced_pricing_rate_cards', function (Blueprint $table) {
+        Schema::create('enhanced_pricing_rate_lists', function (Blueprint $table) {
             $table->uuid('uuid')->primary();
             $table->char('company_uuid', 36);
             $table->char('pricing_customer_uuid', 36);
@@ -18,16 +18,16 @@ return new class extends Migration {
             $table->json('meta')->nullable();
             $table->timestamps();
 
-            $table->foreign('company_uuid', 'ep_cards_company_fk')
+            $table->foreign('company_uuid', 'ep_rate_lists_company_fk')
                 ->references('uuid')->on('companies')->cascadeOnDelete();
-            $table->foreign('pricing_customer_uuid', 'ep_cards_customer_fk')
+            $table->foreign('pricing_customer_uuid', 'ep_rate_lists_customer_fk')
                 ->references('uuid')->on('enhanced_pricing_customers')->cascadeOnDelete();
-            $table->unique(['pricing_customer_uuid', 'label'], 'ep_cards_customer_label_unique');
+            $table->unique(['pricing_customer_uuid', 'label'], 'ep_rate_lists_customer_label_unique');
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('enhanced_pricing_rate_cards');
+        Schema::dropIfExists('enhanced_pricing_rate_lists');
     }
 };

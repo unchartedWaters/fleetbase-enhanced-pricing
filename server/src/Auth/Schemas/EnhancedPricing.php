@@ -17,12 +17,12 @@ class EnhancedPricing
     public array $guards = ['sanctum'];
 
     /**
-     * "manage pricing-profile": the profile editor and dated changes. "manage rate-card":
-     * customers, overrides, cards and rows. "manage manual-charge": charges on orders.
+     * "manage pricing-profile": the profile editor and dated changes. "manage rate-list":
+     * customers, overrides, rate lists and rows. "manage manual-charge": charges on orders.
      *
      * @var list<string>
      */
-    public array $permissions = ['manage pricing-profile', 'manage rate-card', 'manage manual-charge'];
+    public array $permissions = ['manage pricing-profile', 'manage rate-list', 'manage manual-charge'];
 
     /** @var list<array<string, mixed>> */
     public array $resources = [];
@@ -31,13 +31,13 @@ class EnhancedPricing
     public array $policies = [
         [
             'name'        => 'EnhancedPricingManager',
-            'description' => 'Manage pricing profiles, rate cards and manual charges.',
-            'permissions' => ['see extension', 'manage pricing-profile', 'manage rate-card', 'manage manual-charge'],
+            'description' => 'Manage pricing profiles, rate lists and manual charges.',
+            'permissions' => ['see extension', 'manage pricing-profile', 'manage rate-list', 'manage manual-charge'],
         ],
         [
-            'name'        => 'EnhancedPricingRateCards',
-            'description' => 'See pricing profiles and manage customers\' rate cards.',
-            'permissions' => ['see extension', 'manage rate-card'],
+            'name'        => 'EnhancedPricingRateLists',
+            'description' => 'See pricing profiles and manage customers\' rate lists.',
+            'permissions' => ['see extension', 'manage rate-list'],
         ],
     ];
 }

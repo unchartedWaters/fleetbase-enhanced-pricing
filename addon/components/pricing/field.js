@@ -83,13 +83,13 @@ export default class PricingFieldComponent extends Component {
         return this.chosen ? this.field.choices[this.chosen] : null;
     }
 
-    // A column is chosen after the rate table it is in, which sits beside it (the spec's `with`).
+    // A column is chosen after the rate structure it is in, which sits beside it (the spec's `with`).
     get withName() {
         return this.chosenSpec?.with ?? null;
     }
 
     get withOptions() {
-        return refOptions('rate_tables', this.env.definition);
+        return refOptions('rate_structures', this.env.definition);
     }
 
     get chosenContext() {

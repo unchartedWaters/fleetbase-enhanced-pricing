@@ -29,7 +29,7 @@ final class ServiceFee
     }
 
     /**
-     * Checks a rate card row against its rate table: known columns, required ones present, and
+     * Checks a rate list row against its rate structure: known columns, required ones present, and
      * every value of its column's type.
      *
      * @param array<string, mixed> $table
@@ -275,14 +275,14 @@ final class ServiceFee
     }
 
     /**
-     * A column of the service rate's rate table, for messages.
+     * A column of the service rate's rate structure, for messages.
      *
      * @return array{column: string, column_key: string}
      */
     private function columnParams(string $column): array
     {
-        $table = $this->rate['rate_table'] ?? null;
-        foreach (R::items($this->order->profile['rate_tables']) as $definition) {
+        $table = $this->rate['rate_structure'] ?? null;
+        foreach (R::items($this->order->profile['rate_structures']) as $definition) {
             if ($definition['key'] !== $table) {
                 continue;
             }
@@ -297,7 +297,7 @@ final class ServiceFee
     }
 
     /**
-     * A column for messages: its name when the rate table gives one, else its key, and the key.
+     * A column for messages: its name when the rate structure gives one, else its key, and the key.
      *
      * @param array<string, mixed>|null $definition
      *

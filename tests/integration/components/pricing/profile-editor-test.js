@@ -39,7 +39,7 @@ module('Integration | Component | pricing/profile-editor', (hooks) => {
 
         assert.deepEqual(
             findAll('[data-test-section]').map((element) => element.dataset.testSection),
-            ['general', 'products', 'attributes', 'entity_types', 'rate_tables', 'service_rates', 'fees', 'holiday_lists']
+            ['general', 'products', 'attributes', 'entity_types', 'rate_structures', 'service_rates', 'fees', 'holiday_lists']
         );
         await click('[data-test-section="fees"]');
 
@@ -160,7 +160,7 @@ module('Integration | Component | pricing/profile-editor', (hooks) => {
         assert.strictEqual(fees[2].kind, 'additional');
     });
 
-    test('a fee amount is a value, or a column chosen after its rate table, never typed', async function (assert) {
+    test('a fee amount is a value, or a column chosen after its rate structure, never typed', async function (assert) {
         await render(editor);
         await click('[data-test-section="fees"]');
         const field = '[data-test-field="fees.0.amount"]';
@@ -178,7 +178,7 @@ module('Integration | Component | pricing/profile-editor', (hooks) => {
 
         await select(`${field} select[data-test-choice-value]`, 'second');
         await click('[data-test-save]');
-        assert.deepEqual(this.saved[0].definition.fees[0].amount, { column: 'second', rate_table: 'rows' });
+        assert.deepEqual(this.saved[0].definition.fees[0].amount, { column: 'second', rate_structure: 'rows' });
     });
 
     test('a peak hours fee can charge a percentage instead of an amount', async function (assert) {
