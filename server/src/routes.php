@@ -17,6 +17,7 @@ Route::prefix('enhanced-pricing/int/v1')
         $router->post('admin/profiles', 'ProfileController@store');
         $router->get('admin/profiles/{key}', 'ProfileController@show');
         $router->put('admin/profiles/{key}', 'ProfileController@update');
+        $router->put('admin/customers/{customer}', 'CustomerController@save');
         $router->get('admin/rate-cards', 'CustomerController@index');
         $router->get('admin/rate-cards/{uuid}', 'CustomerController@show');
         $router->put('admin/rate-cards/{uuid}/rows', 'CustomerController@saveRows');

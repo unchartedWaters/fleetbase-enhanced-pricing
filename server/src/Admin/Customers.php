@@ -6,12 +6,15 @@ use Fleetbase\EnhancedPricing\Models\Customer;
 use Fleetbase\EnhancedPricing\Models\Profile;
 use Fleetbase\EnhancedPricing\Models\RateCard;
 use Fleetbase\EnhancedPricing\Models\RateCardRow;
+use Fleetbase\EnhancedPricing\Store\RateStore;
 use Fleetbase\EnhancedPricing\Store\StoreContext;
+use Fleetbase\EnhancedPricing\Store\StoreRefused;
 
 /**
  * The admin page's customers of a profile, and one customer's overrides next to the global values,
- * its stale marks, and its cards and rows. Read-only: overrides and cards change through a loader
- * (plan, Console changes in the order form).
+ * its stale marks, and its cards and rows. The page only reads them. A loader saves a customer's
+ * profile and overrides here, then its cards' rows through RateGrid (plan, Console changes in the
+ * order form).
  */
 final class Customers
 {
@@ -79,6 +82,35 @@ final class Customers
             'page'      => $page,
             'per_page'  => $perPage,
         ];
+    }
+
+    /**
+     * Puts a Fleet-Ops customer (a contact of type customer, of this company) on a profile, or
+     * updates its overrides: null keeps the stored ones, [] clears them. A money or percent
+     * override ten or more times away from the global value is refused as a likely unit slip,
+     * unless $acceptLargeChange.
+     *
+     * @param array<string, mixed>|null $overrides
+     *
+     * @return array<string, mixed> the customer, as show() returns it
+     */
+    public function save(string $customerUuid, string $profileKey, ?array $overrides, bool $acceptLargeChange = false): array
+    {
+        $profile = Profile::firstOf(Profile::ofCompany($this->company)->where('key', $profileKey))
+            ?? throw AdminRefused::notFound();
+        try {
+            $customer = (new RateStore($this->context))->saveCustomer(
+                $customerUuid,
+                $profile,
+                $overrides,
+                null,
+                $acceptLargeChange,
+            );
+        } catch (StoreRefused $refused) {
+            throw AdminRefused::fromStore($refused);
+        }
+
+        return $this->show($customer->uuid);
     }
 
     /**

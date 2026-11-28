@@ -2,6 +2,7 @@
 
 use Fleetbase\EnhancedPricing\Admin\AdminRefused;
 use Fleetbase\EnhancedPricing\Admin\Customers;
+use Fleetbase\EnhancedPricing\Models\Customer;
 use Fleetbase\EnhancedPricing\Tests\Support\Database;
 use Fleetbase\EnhancedPricing\Tests\Support\Stores;
 
@@ -130,4 +131,64 @@ test('another company\'s profile or customer is not found', function () {
             expect($refused->status)->toBe(404);
         }
     }
+});
+
+test('saving a customer puts a Fleet-Ops customer on the profile with its overrides, and a rerun updates it', function () {
+    $profile = Stores::profile('a');
+    $contact = Database::customer('a', 2);
+
+    $saved = adminCustomers()->save($contact, 'main', ['fees.heavy.minimum' => 500]);
+    $again = adminCustomers()->save($contact, 'main', ['fees.heavy.minimum' => 600]);
+
+    expect($saved)->toMatchArray(['customer_uuid' => $contact, 'name' => 'Customer a 2'])
+        ->and($saved['overrides'])->toHaveCount(1)
+        ->and($again['uuid'])->toBe($saved['uuid'])
+        ->and($again['overrides'][0]['value'])->toBe(600)
+        ->and(Customer::ofCompany(Database::company('a'))->where('profile_uuid', $profile->uuid)->count())->toBe(1);
+});
+
+test('saving a customer without overrides keeps the stored ones', function () {
+    Stores::profile('a');
+    $contact = Database::customer('a', 2);
+    adminCustomers()->save($contact, 'main', ['fees.heavy.minimum' => 500]);
+
+    $kept = adminCustomers()->save($contact, 'main', null);
+
+    expect($kept['overrides'])->toHaveCount(1);
+});
+
+test('saving a customer refuses an unknown profile, a contact that is not a customer and another company\'s', function () {
+    Stores::profile('a');
+    Stores::profile('b');
+    $cases = [
+        [fn () => adminCustomers()->save(Database::customer('a'), 'missing', []), 404, null],
+        [fn () => adminCustomers()->save(Database::contact('a'), 'main', []), 422, 'customer_uuid'],
+        [fn () => adminCustomers()->save(Database::customer('b'), 'main', []), 422, 'customer_uuid'],
+    ];
+
+    foreach ($cases as [$call, $status, $path]) {
+        try {
+            $call();
+            $this->fail('not refused');
+        } catch (AdminRefused $refused) {
+            expect($refused->status)->toBe($status)
+                ->and($refused->body['problems'][0]['path'] ?? null)->toBe($path);
+        }
+    }
+});
+
+test('saving a customer refuses an override a slip from the global value unless it is confirmed', function () {
+    Stores::profile('a');
+    $contact = Database::customer('a');
+
+    try {
+        adminCustomers()->save($contact, 'main', ['subtotal_fees.percent.percentage' => 11]);
+        $this->fail('not refused');
+    } catch (AdminRefused $refused) {
+        expect($refused->body['refused'])->toBe('large-change');
+    }
+
+    $saved = adminCustomers()->save($contact, 'main', ['subtotal_fees.percent.percentage' => 11], true);
+
+    expect($saved['overrides'][0]['value'])->toBe(11);
 });

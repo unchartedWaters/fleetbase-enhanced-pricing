@@ -81,6 +81,26 @@ It also makes two policies: `EnhancedPricingManager`, with all of them, and
 Administrators have every permission. Drivers, customers and contacts are
 refused on every Pricing endpoint, whatever they hold.
 
+## Loading customers, overrides and rate cards
+
+The Pricing page shows customers, their overrides and their rate cards but
+does not create them. A loader does, through the console endpoints, signed in
+as a user with `enhanced-pricing manage rate-card` (and, for the profile,
+`manage pricing-profile`). Sign in at `POST /int/v1/auth/login` for a bearer
+token, then:
+
+| Request | Body | Does |
+| --- | --- | --- |
+| `POST /enhanced-pricing/int/v1/admin/profiles` | `key`, `name`, `definition` | saves a profile |
+| `PUT /enhanced-pricing/int/v1/admin/customers/{customer}` | `profile`, optional `overrides`, optional `accept_large_change` | puts a Fleet-Ops customer (the contact's uuid) on the profile with those overrides; leave `overrides` out to keep the stored ones, send `{}` to clear them; refuses a money or percent override ten times away from the global value unless `accept_large_change` is true |
+| `POST /enhanced-pricing/int/v1/admin/rate-cards/{uuid}/import` | `card`, `table`, `filename`, `content` (the file's bytes, base64), `replace` | saves a rate table's rows on the customer's card, creating the card; `{uuid}` is the `uuid` the customer request returned |
+
+Every request is idempotent: saving the same customer, card or rows again
+changes nothing. A card exists only once it has a row, so a card with no rows
+can't be loaded. Fleetbase may throttle the console API (HTTP 429): wait and
+retry. A worked loader is `courierstars-fleetbase load` in
+[watersAbove/courierstars](https://github.com/watersAbove/courierstars).
+
 ## Invoices and tax
 
 Prices from the engine are before tax, and the engine adds no tax lines.

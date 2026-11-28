@@ -39,6 +39,25 @@ class CustomerController extends ConsoleController
         return $this->respond(fn () => (new Customers($this->company()))->show($uuid));
     }
 
+    /**
+     * Puts a Fleet-Ops customer on a profile with its overrides. overrides is an object of path to
+     * value; leave it out to keep the stored ones.
+     */
+    public function save(Request $request, string $customer): JsonResponse
+    {
+        $refused = Authorizer::refusal($request, Authorizer::RATE_CARDS);
+        if ($refused !== null) {
+            return $refused;
+        }
+
+        return $this->respond(fn () => (new Customers($this->company()))->save(
+            $customer,
+            self::text($request, 'profile'),
+            $request->has('overrides') ? self::object($request, 'overrides') : null,
+            $request->boolean('accept_large_change'),
+        ));
+    }
+
     public function saveRows(Request $request, string $uuid): JsonResponse
     {
         $refused = Authorizer::refusal($request, Authorizer::RATE_CARDS);
