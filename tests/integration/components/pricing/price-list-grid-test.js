@@ -49,8 +49,8 @@ module('Integration | Component | pricing/price-list-grid', (hooks) => {
 
             return answer;
         };
-        this.card = fixture('customer').cards[0];
-        this.card.tokens = { rows: 'tok' };
+        this.priceList = fixture('customer').price_lists[0];
+        this.priceList.tokens = { rows: 'tok' };
         this.table = table;
         this.changed = 0;
         this.onChanged = () => this.changed++;
@@ -68,12 +68,12 @@ module('Integration | Component | pricing/price-list-grid', (hooks) => {
     }
 
     async function open() {
-        await render(hbs`<Pricing::PriceListGrid @customer="cust" @card={{this.card}} @table={{this.table}} @currency="USD" @onChanged={{this.onChanged}} />`);
+        await render(hbs`<Pricing::PriceListGrid @customer="cust" @priceList={{this.priceList}} @table={{this.table}} @currency="USD" @onChanged={{this.onChanged}} />`);
         await click('[data-test-grid-toggle]');
     }
 
     test('the grid is closed until opened, and shows the saved rows with money as decimals', async function (assert) {
-        await render(hbs`<Pricing::PriceListGrid @customer="cust" @card={{this.card}} @table={{this.table}} @currency="USD" />`);
+        await render(hbs`<Pricing::PriceListGrid @customer="cust" @priceList={{this.priceList}} @table={{this.table}} @currency="USD" />`);
 
         assert.dom('[data-test-grid-table]').doesNotExist();
         assert.dom('[data-test-grid-toggle]').includesText('2 rows');
@@ -100,7 +100,7 @@ module('Integration | Component | pricing/price-list-grid', (hooks) => {
             method: 'put',
             path: 'admin/price-lists/cust/rows',
             data: {
-                card: 'Main',
+                price_list: 'Main',
                 table: 'rows',
                 replace: true,
                 token: 'tok',
@@ -242,7 +242,7 @@ module('Integration | Component | pricing/price-list-grid', (hooks) => {
             assert.deepEqual(this.calls[0], {
                 method: 'post',
                 path: 'admin/price-lists/cust/import',
-                data: { card: 'Main', table: 'rows', filename: 'rows.csv', content: btoa('code,first\nR1,1\n'), replace: false, token: 'tok' },
+                data: { price_list: 'Main', table: 'rows', filename: 'rows.csv', content: btoa('code,first\nR1,1\n'), replace: false, token: 'tok' },
             });
             assert.true(this.calls[1].data.replace);
             assert.strictEqual(this.calls[1].data.token, 'next', 'the token of the save before');
@@ -326,12 +326,12 @@ module('Integration | Component | pricing/price-list-grid', (hooks) => {
         assert.dom('[data-test-problems]').includesText('too large');
     });
 
-    test('downloads ask for the saved card and table in the chosen format', async function (assert) {
+    test('downloads ask for the saved price list and table in the chosen format', async function (assert) {
         this.reply = () => ({ filename: 'rows-Main.csv', mime: 'text/csv', content: btoa('a') });
         await open();
 
         await click('[data-test-download-csv]');
 
-        assert.deepEqual(this.calls[0], { method: 'get', path: 'admin/price-lists/cust/export', data: { card: this.card.uuid, table: 'rows', format: 'csv' } });
+        assert.deepEqual(this.calls[0], { method: 'get', path: 'admin/price-lists/cust/export', data: { price_list: this.priceList.uuid, table: 'rows', format: 'csv' } });
     });
 });

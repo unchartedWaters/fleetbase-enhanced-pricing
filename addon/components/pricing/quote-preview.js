@@ -137,8 +137,8 @@ export default class PricingQuotePreviewComponent extends Component {
             return [];
         }
 
-        return this.customerDetails.cards.flatMap((card) =>
-            card.rows.filter((row) => row.table_key === table).map((row) => ({ value: row.uuid, label: `${card.label} · ${row.key_values.join(' · ')}`, problems: row.problems }))
+        return this.customerDetails.price_lists.flatMap((priceList) =>
+            priceList.rows.filter((row) => row.table_key === table).map((row) => ({ value: row.uuid, label: `${priceList.label} · ${row.key_values.join(' · ')}`, problems: row.problems }))
         );
     }
 

@@ -12,7 +12,7 @@ export default class ApplicationController extends Controller {
                 description: this.intl.t('enhanced-pricing.console.nav.profiles-help'),
                 icon: 'tags',
                 route: route('profiles.index'),
-                keywords: ['pricing', 'rates', 'versions', 'customers', 'subtotal fees'],
+                keywords: ['pricing', 'price lists', 'versions', 'customers', 'subtotal fees'],
             },
             {
                 label: this.intl.t('enhanced-pricing.console.nav.preview'),

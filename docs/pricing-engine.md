@@ -83,7 +83,7 @@ try {
 }
 ```
 
-The 7 km is raised to the rate's 10 km minimum: 10 × $2.10 plus the $14.00
+The 7 km is raised to the service rate's 10 km minimum: 10 × $2.10 plus the $14.00
 base fee is $35.00. The parcel fee charges $0.40 for each of the 12 kg over
 30 kg. The percentage subtotal fee is 11% of the lines for the products it
 names, which leave out distance, so it is 11% of the parcel fee's $4.80:
@@ -107,7 +107,7 @@ skipped for distance orders, and the other requires the additional fee.
 | `manualCharges` | a list of `ManualChargeInput` |
 | `overrides` | the customer's overrides, by path |
 | `datedChanges` | dated changes: `path`, `value`, `effective_from` |
-| `labels` | `customer`, `card` and `row` names, all three used in messages |
+| `labels` | `customer`, `price_list` and `row` names, all three used in messages |
 
 An `EntityInput` has a `type` (an entity type key, or `null` for the
 profile's default), `weight` with `weightUnit`, `length`, `width` and
@@ -191,7 +191,7 @@ quote, it lets a price be explained later.
 `PricingFailed` has a `key` under `enhanced-pricing.pricing` and `params`
 that name what was wrong. A rule, charge, service rate or attribute is named
 by its `name`, with `rule_key` beside it where the key is needed. Errors
-raised while reading the order also carry the `customer`, `card` and `row`
+raised while reading the order also carry the `customer`, `price_list` and `row`
 labels, and the messages use them. The English text for each key is in
 [`translations/en-us.yaml`](../translations/en-us.yaml), with `{name}`
 standing for each parameter.

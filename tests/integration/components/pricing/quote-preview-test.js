@@ -26,7 +26,7 @@ module('Integration | Component | pricing/quote-preview', (hooks) => {
     async function fillOrder(context) {
         await select('[data-test-customer-select]', context.customers[0].uuid);
         await select('[data-test-service-rate]', 'tiered');
-        await select('[data-test-row-select]', fixture('customer').cards[0].rows[0].uuid);
+        await select('[data-test-row-select]', fixture('customer').price_lists[0].rows[0].uuid);
         await fillIn('[data-test-pickup-date]', '2027-03-06');
         await fillIn('[data-test-pickup-time]', '11:00');
         await click('[data-test-attribute="extra"] input');
@@ -47,7 +47,7 @@ module('Integration | Component | pricing/quote-preview', (hooks) => {
         assert.strictEqual(sent.customer, this.customers[0].uuid);
         assert.strictEqual(sent.profile, undefined, "a customer's profile is its own");
         assert.strictEqual(sent.service_rate, 'tiered');
-        assert.strictEqual(sent.row, fixture('customer').cards[0].rows[0].uuid);
+        assert.strictEqual(sent.row, fixture('customer').price_lists[0].rows[0].uuid);
         assert.strictEqual(sent.pickup_at, '2027-03-06T11:00', 'as typed, read by the server in the timezone');
         assert.strictEqual(sent.timezone, 'UTC');
         assert.deepEqual(sent.attributes, { extra: true });

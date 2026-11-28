@@ -6,7 +6,7 @@ import { setupEngineRenderingTest, fixture } from 'dummy/tests/helpers/engine';
 module('Integration | Component | pricing/customers-list', (hooks) => {
     setupEngineRenderingTest(hooks);
 
-    test('each customer shows its overrides, cards and whether it is stale', async function (assert) {
+    test('each customer shows its overrides, price lists and whether it is stale', async function (assert) {
         this.page = fixture('customers');
         this.page.customers[1].problems = [{ path: 'fees.heavy.minimum', key: 'enhanced-pricing.profile.unknown-override', params: { path: 'fees.heavy.minimum' } }];
         this.opened = [];
@@ -17,7 +17,7 @@ module('Integration | Component | pricing/customers-list', (hooks) => {
         const [first, second] = this.page.customers;
         assert.dom(`[data-test-customer="${first.uuid}"]`).includesText('Customer a 1');
         assert.dom(`[data-test-customer="${first.uuid}"] [data-test-overrides]`).hasText('2');
-        assert.dom(`[data-test-customer="${first.uuid}"] [data-test-cards]`).hasText('1');
+        assert.dom(`[data-test-customer="${first.uuid}"] [data-test-price-lists]`).hasText('1');
         assert.dom(`[data-test-customer="${first.uuid}"] [data-test-stale]`).doesNotExist();
         assert.dom(`[data-test-customer="${second.uuid}"] [data-test-stale]`).hasText('Needs attention');
 

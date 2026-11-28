@@ -3,10 +3,10 @@
 Enhanced Pricing prices Fleet-Ops orders from pricing profiles. This release
 contains the profile checks, the pricing engine, the tables that store
 profiles, customers, price lists and dated changes, and the console's
-**Pricing** page: profiles and their versions, the profile editor, subtotal
-fees and their dated changes, each customer's overrides (read-only) and rate
-cards (rows can be edited, imported and exported), and a quote preview. The
-order form fields and the order details panel come in a later release.
+**Pricing** page: profiles and their versions, the profile editor, subtotal fees
+and their dated changes, each customer's overrides (read-only) and price lists
+(rows can be edited, imported and exported), and a quote preview. The order form
+fields and the order details panel come in a later release.
 
 The package lives in
 [unchartedWaters/fleetbase-enhanced-pricing](https://github.com/unchartedWaters/fleetbase-enhanced-pricing),
@@ -97,12 +97,12 @@ token, then:
 | `POST /enhanced-pricing/int/v1/admin/profiles` | `key`, `name`, `definition` | saves a profile; the key is 1 to 64 lowercase letters, digits, `_` or `-`, starting with a letter or digit, and the name 1 to 255 characters |
 | `PUT /enhanced-pricing/int/v1/admin/profiles/{key}` | `definition`, `built_on` (required: the version number the definition was built on), optional `accept_stale` | saves a new version; a definition equal to the current one saves nothing and returns the current version |
 | `PUT /enhanced-pricing/int/v1/admin/customers/{customer}` | `profile`, optional `overrides`, optional `accept_large_change` | puts a Fleet-Ops customer (the contact's uuid) on the profile with those overrides; leave `overrides` out to keep the stored ones, send `{}` to clear them; refuses a money or percent override ten times away from the global value unless `accept_large_change` is true |
-| `POST /enhanced-pricing/int/v1/admin/price-lists/{uuid}/import` | `card`, `table`, `filename`, `content` (the file's bytes, base64), `replace`, optional `token` | saves a price table's rows on the customer's card, creating the card; `{uuid}` is the `uuid` the customer request returned; with `replace` and a `token` (the table's value in the card's `tokens`) it is refused with 409 `rows-changed` if the rows changed since, and without one it replaces unchecked |
+| `POST /enhanced-pricing/int/v1/admin/price-lists/{uuid}/import` | `price_list`, `table`, `filename`, `content` (the file's bytes, base64), `replace`, optional `token` | saves a price table's rows on the customer's price list, creating the price list; `{uuid}` is the `uuid` the customer request returned; with `replace` and a `token` (the table's value in the price list's `tokens`) it is refused with 409 `rows-changed` if the rows changed since, and without one it replaces unchecked |
 
-Every request is idempotent: saving the same customer, card or rows again
-changes nothing. A card exists only once it has a row, so a card with no rows
-can't be loaded. Fleetbase may throttle the console API (HTTP 429): wait and
-retry. A worked loader is `courierstars-fleetbase load` in
+Every request is idempotent: saving the same customer, price list or rows again
+changes nothing. A price list exists only once it has a row, so a price list
+with no rows can't be loaded. Fleetbase may throttle the console API (HTTP 429):
+wait and retry. A worked loader is `courierstars-fleetbase load` in
 [watersAbove/courierstars](https://github.com/watersAbove/courierstars).
 
 ### Console endpoints

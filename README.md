@@ -6,8 +6,8 @@ business's products, service rates, fees, subtotal fees and manual charges as
 configuration. Each customer can have their own price lists and overrides, and
 any global value can change on a date set ahead of time.
 
-The extension names no business's products. Every product, rate and fee is
-configuration, so the same code prices a courier, a moving company or a
+The extension names no business's products. Every product, service rate and fee
+is configuration, so the same code prices a courier, a moving company or a
 rental business.
 
 ## Requirements

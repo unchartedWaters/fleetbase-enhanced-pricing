@@ -6,7 +6,7 @@ import { cancel, debounce } from '@ember/runloop';
 // How long typing must stop before the search applies.
 const SEARCH_DELAY = 300;
 
-// The customers of a profile, a page at a time, each with its override and card counts and
+// The customers of a profile, a page at a time, each with its override and price list counts and
 // whether it still fits the profile's current version.
 export default class PricingCustomersListComponent extends Component {
     @tracked text = this.args.query ?? '';

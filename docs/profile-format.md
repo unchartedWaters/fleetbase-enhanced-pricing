@@ -4,12 +4,12 @@ A pricing profile describes everything an organization charges for: its
 products, the kinds of shipment it offers, the fees it adds and the charges
 staff can add by hand. Its values are the global defaults for every customer
 of the organization. A customer can override some of those values, and its
-price lists hold its own rates.
+price lists hold its own prices.
 
 The extension uses Fleet-Ops' own pricing words: service rate, tiers, per
 meter, fixed rate, base fee, entity and entity type, parcel fee, peak hours
 fee, additional fee and subtotal fee. A profile names no business's products:
-every product, rate and fee is configuration.
+every product, service rate and fee is configuration.
 
 This document is the reference for the profile's JSON. The engine that prices
 an order from it is described in [Pricing engine](pricing-engine.md), and a
@@ -96,7 +96,7 @@ line name are shown with up to 3 decimals, for example `Parcel fee (1.751 kg)`.
 | --- | --- |
 | `currency` | ISO 4217 code, three capital letters |
 | `scheduling_timezone` | IANA name; see below |
-| `distance_unit` | `km` or `mi`, for per-meter rates |
+| `distance_unit` | `km` or `mi`, for per-meter service rates |
 | `products` | at least one product |
 | `attributes` | optional, default `[]` |
 | `entity_types` | at least one entity type |
@@ -120,8 +120,8 @@ to the engine. Peak hours and rule dates follow that timezone too.
 ```
 
 Every invoice line carries one product, and the line's billing code is that
-product's code, unless a service rate takes it from the price list row (see
-[Billing codes from the price list row](#billing-codes-from-the-price-list-row)).
+product's code, unless a service rate takes it from the price list row (see [Billing codes from the price
+list row](#billing-codes-from-the-price-list-row)).
 Codes are unique. Each service rate, each entity type with its own price,
 each fee, subtotal fee and manual charge names its product. Several rules may
 share a product.
@@ -222,7 +222,7 @@ optional, default `false`. A column may also have a `name`, optional, default
 in place of the key. `row_key` lists 1 to 5 columns that are required. A
 row must have every required column, and every value must match its column's
 type. A blank value in a column that is not required is a missing amount:
-pricing stops when a rule needs it, with a message naming the customer, card,
+pricing stops when a rule needs it, with a message naming the customer, price list,
 row and rule.
 
 ### Editing rows
@@ -230,7 +230,7 @@ row and rule.
 A customer's rows are edited in the console, on the customer's screen: each price list has a grid
 for each price table, with the table's columns in order. Type in a cell or paste a block copied from
 Excel; money is typed in the profile's currency (`12.50`, or `500` in yen), not in minor units.
-Saving replaces the table's rows on that card with the grid's, using the same checks as any other
+Saving replaces the table's rows on that price list with the grid's, using the same checks as any other
 save, so one bad row refuses the save and names its row. A save from a grid that another person
 has changed since it was opened is refused rather than deleting their rows.
 
@@ -240,7 +240,7 @@ is refused, money must be written without a symbol or grouping and with no more 
 currency has, and a file with a problem is refused whole. A file adds and updates rows by their
 key, or replaces the table's rows when asked, but never replaces them with nothing. A file with a
 non-blank row after line 2,002 is refused, however many blank lines come first. A file that replaces
-may send the token of the rows it was based on (the card's `tokens`, as a grid save does); if
+may send the token of the rows it was based on (the price list's `tokens`, as a grid save does); if
 the rows have changed since, it is refused (`rows-changed`, HTTP 409), and without a token it
 replaces as before. The saved rows
 can be downloaded as CSV or XLSX and uploaded again unchanged; text that a spreadsheet could run as
@@ -274,7 +274,7 @@ Every order has one service rate. It decides the service fee.
 | Field | Meaning |
 | --- | --- |
 | `key`, `product` | as for every rule |
-| `name` | label in the order form's rate picker and in messages |
+| `name` | label in the order form's service rate picker and in messages |
 | `price_table` | optional, default `null`: table whose row the order picks |
 | `line_name` | `{ "text": name }`, `{ "column": key }` of a text column, or both |
 | `billing_code_column` | optional, default `null`: a text column; see below |
@@ -282,8 +282,8 @@ Every order has one service rate. It decides the service fee.
 | `minimum` | optional, default `null`: money, the lowest service fee |
 | `enabled` | optional, default `true`; `false` refuses orders using it |
 
-A service rate with a `price_table` needs a row from one of the customer's rate
-cards; one without needs none. A `{ "column": ... }` reference needs a
+A service rate with a `price_table` needs a row from one of the customer's price
+lists; one without needs none. A `{ "column": ... }` reference needs a
 `price_table` that has that column. Only the field for the `method` is allowed:
 `tiers`, `per_meter` or `fixed_rate`.
 
@@ -312,7 +312,7 @@ checked when it is saved, against every enabled service rate that reads a
 billing code from it: without a usable billing code it is refused. A new
 profile version that starts reading billing codes lists the rows without one
 as stale, as for any row that no longer fits. If such a row is still used,
-pricing stops with a message naming the customer, card, row and rule, so no
+pricing stops with a message naming the customer, price list, row and rule, so no
 line is billed under the wrong code.
 
 Anyone who may manage price lists can set a row's billing code.
@@ -348,8 +348,8 @@ named with the type's name.
 
 ### Per meter
 
-Fleet-Ops calls a distance rate "per meter" whatever its unit. Here the rate is
-per `distance_unit`, a kilometre or a mile.
+Fleet-Ops calls distance pricing "per meter" whatever its unit. Here the price
+is per `distance_unit`, a kilometre or a mile.
 
 ```json
 {
@@ -844,13 +844,13 @@ effect before its date, else the profile's value. Values of 0, lists such as
 override checks run first, so a save that has both an invalid override and a
 large change is refused for the invalid override.
 
-A customer's price lists are not overrides: they are the customer's own rates,
+A customer's price lists are not overrides: they are the customer's own prices,
 rows of the profile's price tables.
 
 ## Dated changes
 
 A dated change gives one of the profile's global values a new value from a
-date, so a rate can be raised ahead of time and earlier orders keep the old
+date, so a price can be raised ahead of time and earlier orders keep the old
 one.
 
 ```json
@@ -862,7 +862,7 @@ one.
 ```
 
 Only these values can change this way, with the override paths above:
-amounts, rates, percentages, base fees, minimum distances, minimums,
+amounts, per-distance prices, percentages, base fees, minimum distances, minimums,
 maximums, `thresholds` and `tiers` (each a whole list).
 
 The value used on an order is, in this order: the customer's override, if it
@@ -926,7 +926,7 @@ same changes and still stops, as above, for data stored some other way.
 | Entities in one order | 1,000 |
 | Manual charges on one order | 20 |
 | An entity's weight or a dimension | 1,000,000 in its unit |
-| A per-meter rate's maximum distance | 20,000 in the distance unit |
+| A per-meter service rate's maximum distance | 20,000 in the distance unit |
 | Text | 255 characters |
 | Profile | 64 KB as saved, in UTF-8 JSON |
 | Money in the profile | up to 100,000,000 minor units |
@@ -948,7 +948,7 @@ under `enhanced-pricing.types`, and a `kind` parameter is what was looked up
 Pricing errors and notes use keys under `enhanced-pricing.pricing`. They name
 rules, charges and service rates by their names, columns by their `name` (with
 the key as `column_key`), entities by the label the caller gives or else their
-position, and the customer, card and row by the labels the caller gives. Money
+position, and the customer, price list and row by the labels the caller gives. Money
 is given as an amount in the currency's own decimals, such as `150.00` in USD
 or `15000` in JPY, with a `currency` parameter, not in minor units. A path in a pricing error uses rule keys, as overrides do (for example
 `fees.heavy.minimum`).

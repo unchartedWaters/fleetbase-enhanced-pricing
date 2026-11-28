@@ -75,7 +75,7 @@
                     <input type="checkbox" checked={{this.replace}} data-test-replace {{on "change" this.toggleReplace}} />
                     {{t "enhanced-pricing.console.grid.replace"}}
                 </label>
-                {{#if @card.uuid}}
+                {{#if @priceList.uuid}}
                     <Button @size="xs" @text="CSV" @icon="download" @disabled={{this.busy}} @onClick={{fn this.download "csv"}} data-test-download-csv />
                     <Button @size="xs" @text="XLSX" @icon="download" @disabled={{this.busy}} @onClick={{fn this.download "xlsx"}} data-test-download-xlsx />
                 {{/if}}
