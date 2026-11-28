@@ -9,12 +9,13 @@ use Fleetbase\EnhancedPricing\Models\RateCardRow;
 use Fleetbase\EnhancedPricing\Store\RateStore;
 use Fleetbase\EnhancedPricing\Store\StoreContext;
 use Fleetbase\EnhancedPricing\Store\StoreRefused;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The admin page's customers of a profile, and one customer's overrides next to the global values,
- * its stale marks, and its cards and rows. The page only reads them. A loader saves a customer's
- * profile and overrides here, then its cards' rows through RateGrid (plan, Console changes in the
- * order form).
+ * its stale marks, and its cards and rows. The page shows overrides read-only and edits a card's rows
+ * through RateGrid. A loader saves a customer's profile and overrides here, then its cards' rows
+ * through RateGrid (plan, Console changes in the order form).
  */
 final class Customers
 {
@@ -34,35 +35,36 @@ final class Customers
     }
 
     /**
+     * One page of the profile's customers. $query keeps those whose name contains it (any case),
+     * $stale only those with problems, and $sort is "name" or "-name". total counts the customers
+     * kept. A page past the last is the last.
+     *
      * @return array{customers: list<array<string, mixed>>, total: int, page: int, per_page: int}
      */
-    public function list(string $profileKey, int $page = 1, int $perPage = self::PER_PAGE): array
-    {
+    public function list(
+        string $profileKey,
+        int $page = 1,
+        int $perPage = self::PER_PAGE,
+        string $query = '',
+        bool $stale = false,
+        string $sort = 'name',
+    ): array {
         $profile = Profile::firstOf(Profile::ofCompany($this->company)->where('key', $profileKey))
             ?? throw AdminRefused::notFound();
-        $page    = max(1, $page);
         $perPage = max(1, min(self::PER_PAGE, $perPage));
-        $query   = Customer::ofCompany($this->company)->where('profile_uuid', $profile->uuid);
-        $total   = (clone $query)->count();
-        // Sorted by the Fleet-Ops name, which lives in another table: read the names of all of the
-        // profile's customers (uuids only), sort, then load one page.
-        $uuids   = [];
-        foreach ((clone $query)->getQuery()->get(['uuid', 'customer_uuid']) as $row) {
-            if (is_string($row->uuid ?? null) && is_string($row->customer_uuid ?? null)) {
-                $uuids[$row->uuid] = $row->customer_uuid;
-            }
+        $found   = Customer::ofCompany($this->company)->where('profile_uuid', $profile->uuid);
+        if ($stale) {
+            $found->whereNotNull('problems');
         }
-        $names   = $this->names->customers(array_values($uuids));
-        $order   = [];
-        foreach ($uuids as $uuid => $contact) {
-            $order[$uuid] = mb_strtolower($names[$contact] ?? '') . "\0" . $uuid;
-        }
-        asort($order);
-        $pageUuids = array_slice(array_keys($order), ($page - 1) * $perPage, $perPage);
-        $customers = Customer::listOf(Customer::ofCompany($this->company)->whereKey($pageUuids));
+        [$order, $names] = $this->ordered($found, trim($query), $sort === '-name');
+        $total           = count($order);
+        $page            = max(1, min($page, intdiv($total + $perPage - 1, $perPage)));
+        $pageUuids       = array_slice(array_keys($order), ($page - 1) * $perPage, $perPage);
+        $customers       = Customer::listOf(Customer::ofCompany($this->company)->whereKey($pageUuids));
+        $position        = array_flip($pageUuids);
         usort(
             $customers,
-            static fn (Customer $left, Customer $right): int => $order[$left->uuid] <=> $order[$right->uuid],
+            static fn (Customer $left, Customer $right): int => $position[$left->uuid] <=> $position[$right->uuid],
         );
         $cardQuery = RateCard::ofCompany($this->company);
         $cardQuery->getQuery()->whereIn('pricing_customer_uuid', $pageUuids);
@@ -82,6 +84,36 @@ final class Customers
             'page'      => $page,
             'per_page'  => $perPage,
         ];
+    }
+
+    /**
+     * The customers' uuids in name order, each with a sort key, and the names of their contacts.
+     * The name lives in Fleet-Ops' table, so all of the profile's customers (uuids only) are read,
+     * named, filtered and sorted before one page is loaded.
+     *
+     * @param Builder<Customer> $found
+     *
+     * @return array{0: array<string, string>, 1: array<string, string>}
+     */
+    private function ordered(Builder $found, string $contains, bool $descending): array
+    {
+        $uuids = [];
+        foreach ($found->getQuery()->get(['uuid', 'customer_uuid']) as $row) {
+            if (is_string($row->uuid ?? null) && is_string($row->customer_uuid ?? null)) {
+                $uuids[$row->uuid] = $row->customer_uuid;
+            }
+        }
+        $names = $this->names->customers(array_values($uuids));
+        $order = [];
+        foreach ($uuids as $uuid => $contact) {
+            $name = $names[$contact] ?? '';
+            if ($contains === '' || mb_stripos($name, $contains) !== false) {
+                $order[$uuid] = mb_strtolower($name) . "\0" . $uuid;
+            }
+        }
+        $descending ? arsort($order) : asort($order);
+
+        return [$order, $names];
     }
 
     /**

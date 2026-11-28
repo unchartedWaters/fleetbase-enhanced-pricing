@@ -4,9 +4,9 @@ Enhanced Pricing prices Fleet-Ops orders from pricing profiles. This release
 contains the profile checks, the pricing engine, the tables that store
 profiles, customers, rate cards and dated changes, and the console's
 **Pricing** page: profiles and their versions, the profile editor, subtotal
-fees and their dated changes, each customer's overrides and rate cards
-(read-only), and a quote preview. The order form fields and the order details
-panel come in a later release.
+fees and their dated changes, each customer's overrides (read-only) and rate
+cards (rows can be edited, imported and exported), and a quote preview. The
+order form fields and the order details panel come in a later release.
 
 The package lives in
 [unchartedWaters/fleetbase-enhanced-pricing](https://github.com/unchartedWaters/fleetbase-enhanced-pricing),
@@ -69,12 +69,14 @@ in the console's IAM settings:
 
 | Permission | Allows |
 | --- | --- |
-| `enhanced-pricing see extension` | the Pricing item in the console header |
-| `enhanced-pricing manage pricing-profile` | reading and saving profiles, their versions and dated changes; reading customers and previewing quotes |
-| `enhanced-pricing manage rate-card` | reading profiles, customers' overrides and rate cards; previewing quotes |
+| `enhanced-pricing see extension` | the Pricing item in the console header, the profile editor's field list and the holiday calendars (bundled data, no customer's) |
+| `enhanced-pricing manage pricing-profile` | reading and saving profiles, their versions and dated changes; reading customers, their overrides and rate cards, and exporting rows; previewing quotes |
+| `enhanced-pricing manage rate-card` | reading profiles, customers' overrides and rate cards; putting a customer on a profile with its overrides; saving, importing and exporting rate card rows; previewing quotes |
 | `enhanced-pricing manage manual-charge` | manual charges on orders (a later release) |
 
-Any of the three `manage` permissions also counts as `see extension`.
+Any of the three `manage` permissions also counts as `see extension`, but
+`manage manual-charge` alone opens nothing that reads customers: the quote
+preview needs `manage pricing-profile` or `manage rate-card`.
 
 It also makes two policies: `EnhancedPricingManager`, with all of them, and
 `EnhancedPricingRateCards`, with the Pricing page and rate cards.
@@ -83,15 +85,17 @@ refused on every Pricing endpoint, whatever they hold.
 
 ## Loading customers, overrides and rate cards
 
-The Pricing page shows customers, their overrides and their rate cards but
-does not create them. A loader does, through the console endpoints, signed in
+The Pricing page shows customers and their overrides, and edits, imports and
+exports the rows of their rate cards, but it does not create customers or
+overrides. A loader does, through the console endpoints, signed in
 as a user with `enhanced-pricing manage rate-card` (and, for the profile,
 `manage pricing-profile`). Sign in at `POST /int/v1/auth/login` for a bearer
 token, then:
 
 | Request | Body | Does |
 | --- | --- | --- |
-| `POST /enhanced-pricing/int/v1/admin/profiles` | `key`, `name`, `definition` | saves a profile |
+| `POST /enhanced-pricing/int/v1/admin/profiles` | `key`, `name`, `definition` | saves a profile; the key is 1 to 64 lowercase letters, digits, `_` or `-`, starting with a letter or digit, and the name 1 to 255 characters |
+| `PUT /enhanced-pricing/int/v1/admin/profiles/{key}` | `definition`, `built_on` (required: the version number the definition was built on), optional `accept_stale` | saves a new version; a definition equal to the current one saves nothing and returns the current version |
 | `PUT /enhanced-pricing/int/v1/admin/customers/{customer}` | `profile`, optional `overrides`, optional `accept_large_change` | puts a Fleet-Ops customer (the contact's uuid) on the profile with those overrides; leave `overrides` out to keep the stored ones, send `{}` to clear them; refuses a money or percent override ten times away from the global value unless `accept_large_change` is true |
 | `POST /enhanced-pricing/int/v1/admin/rate-cards/{uuid}/import` | `card`, `table`, `filename`, `content` (the file's bytes, base64), `replace`, optional `token` | saves a rate table's rows on the customer's card, creating the card; `{uuid}` is the `uuid` the customer request returned; with `replace` and a `token` (the table's value in the card's `tokens`) it is refused with 409 `rows-changed` if the rows changed since, and without one it replaces unchecked |
 
@@ -100,6 +104,23 @@ changes nothing. A card exists only once it has a row, so a card with no rows
 can't be loaded. Fleetbase may throttle the console API (HTTP 429): wait and
 retry. A worked loader is `courierstars-fleetbase load` in
 [watersAbove/courierstars](https://github.com/watersAbove/courierstars).
+
+### Console endpoints
+
+`GET /enhanced-pricing/int/v1/admin/rate-cards?profile={key}&page={n}` lists a
+profile's customers, 50 to a page, from page 1, with `total` the number of
+customers that match. A `page` past the last gives the last. It takes three
+optional query parameters:
+
+| Parameter | Does |
+| --- | --- |
+| `q` | keeps customers whose name contains the text, in any letter case |
+| `stale` | `1` keeps only customers with problems; any other value keeps all |
+| `sort` | `name` (the default) or `-name` for the reverse |
+
+A write that collides with another made at the same moment answers 409
+`{"refused": "conflict"}`; a failure the server did not expect answers 500
+`{"refused": "error"}`, with the detail in the server log only.
 
 ## Invoices and tax
 

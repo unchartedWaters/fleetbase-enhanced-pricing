@@ -51,6 +51,12 @@ test('the authorizer decides by user type and held permissions', function (
         [Authorizer::PROFILES],
         false,
     ],
+    'manual charges cannot read customers' => [
+        'user',
+        ['enhanced-pricing manage manual-charge'],
+        [Authorizer::PROFILES, Authorizer::RATE_CARDS],
+        false,
+    ],
     'another extension\'s wildcard'   => ['user', ['fleet-ops *'], [Authorizer::SEE], false],
     'a driver'                        => ['driver', ['enhanced-pricing *'], [Authorizer::SEE], false],
     'a contact'                       => ['contact', ['enhanced-pricing *'], [Authorizer::SEE], false],

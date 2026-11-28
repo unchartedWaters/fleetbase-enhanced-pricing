@@ -64,8 +64,8 @@ class ProfileController extends ConsoleController
     }
 
     /**
-     * built_on is the version the editor opened; without it the save replaces the newest version.
-     * accept_stale lists the stale entries the person was shown and accepted.
+     * built_on is the version the editor opened and is required, so a save never overwrites a newer
+     * version blindly. accept_stale lists the stale entries the person was shown and accepted.
      */
     public function update(Request $request, string $key): JsonResponse
     {
@@ -75,10 +75,10 @@ class ProfileController extends ConsoleController
         }
 
         return $this->respond(function () use ($request, $key): array {
-            $builtOn = $request->input('built_on');
+            $builtOn = self::builtOn($request);
             $accept  = $request->input('accept_stale', []);
-            if (($builtOn !== null && is_int($builtOn) === false) || is_array($accept) === false) {
-                throw AdminRefused::invalid('field-invalid', [], is_array($accept) ? 'built_on' : 'accept_stale');
+            if (is_array($accept) === false) {
+                throw AdminRefused::invalid('field-invalid', [], 'accept_stale');
             }
 
             return $this->profiles()->save(
@@ -89,6 +89,16 @@ class ProfileController extends ConsoleController
                 $this->user(),
             );
         });
+    }
+
+    public static function builtOn(Request $request): int
+    {
+        $builtOn = $request->input('built_on');
+        if ($builtOn === null) {
+            throw AdminRefused::invalid('field-required', [], 'built_on');
+        }
+
+        return is_int($builtOn) ? $builtOn : throw AdminRefused::invalid('field-invalid', [], 'built_on');
     }
 
     private function profiles(): Profiles

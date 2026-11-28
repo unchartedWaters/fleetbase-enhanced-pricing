@@ -26,6 +26,10 @@ class CustomerController extends ConsoleController
         return $this->respond(fn () => (new Customers($this->company()))->list(
             self::query($request, 'profile'),
             is_string($page) && ctype_digit($page) ? (int) $page : 1,
+            Customers::PER_PAGE,
+            self::query($request, 'q'),
+            $request->query('stale') === '1',
+            self::query($request, 'sort'),
         ));
     }
 

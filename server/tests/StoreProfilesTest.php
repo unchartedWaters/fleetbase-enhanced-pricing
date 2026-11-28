@@ -33,12 +33,68 @@ test('an invalid profile is refused and nothing is saved', function () {
         ->and(Profile::query()->count())->toBe(0);
 });
 
+test('a profile key is lowercase letters, digits, _ and -, up to 64, and the name 1 to 255 characters', function (
+    string $key,
+    string $name,
+    array $refused,
+) {
+    expect(Stores::refusal(fn () => Stores::for()->createProfile($key, $name, Profiles::example())))->toBe($refused);
+})->with([
+    'a plain key'          => ['std-1_a', 'Standard', []],
+    'the longest key'      => [str_repeat('a', 64), 'Standard', []],
+    'a name of 255'        => ['std', str_repeat('é', 255), []],
+    'an empty key'         => ['', 'Standard', ['key-invalid']],
+    'a slash'              => ['a/b', 'Standard', ['key-invalid']],
+    'an uppercase letter'  => ['Std', 'Standard', ['key-invalid']],
+    'a leading dash'       => ['-std', 'Standard', ['key-invalid']],
+    'a trailing newline'   => ["std\n", 'Standard', ['key-invalid']],
+    'a key of 65'          => [str_repeat('a', 65), 'Standard', ['key-invalid']],
+    'an empty name'        => ['std', '', ['name-invalid']],
+    'a blank name'         => ['std', '   ', ['name-invalid']],
+    'a name of 256'        => ['std', str_repeat('é', 256), ['name-invalid']],
+    'both'                 => ['A', '', ['key-invalid', 'name-invalid']],
+]);
+
+test('a version identical to the current one is not saved again', function () {
+    $profile = Stores::profile();
+    $same    = array_reverse(Profiles::example(), true);
+
+    $version = Stores::for()->addVersion($profile, $same, Database::user('a'), builtOn: 1);
+
+    expect($version->version)->toBe(1)
+        ->and($profile->refresh()->current_version)->toBe(1)
+        ->and(ProfileVersion::query()->count())->toBe(1);
+});
+
+test('an empty list and an empty object are the same definition', function () {
+    $first   = Profiles::set(Profiles::example(), 'holiday_lists', []);
+    $profile = Stores::profile('a', Profiles::example());
+
+    $version = Stores::for()->addVersion($profile, $first);
+
+    expect($version->version)->toBe(1);
+});
+
+test('a changed version is still saved, and a no-op is still checked', function () {
+    $profile = Stores::profile();
+    $store   = Stores::for();
+
+    $changed = $store->addVersion($profile, Profiles::set(Profiles::example(), 'products.0.name', 'Renamed'));
+
+    expect($changed->version)->toBe(2)
+        ->and(Stores::refusal(fn () => $store->addVersion($profile->refresh(), Profiles::set(
+            $changed->definition,
+            'currency',
+            'usd',
+        ))))->not->toBe([]);
+});
+
 test('each new version takes the next number', function () {
     $profile = Stores::profile();
     $store   = Stores::for();
 
-    $second = $store->addVersion($profile, Profiles::example());
-    $third  = $store->addVersion($profile->refresh(), Profiles::example(), builtOn: 2);
+    $second = $store->addVersion($profile, Profiles::variant(2));
+    $third  = $store->addVersion($profile->refresh(), Profiles::variant(3), builtOn: 2);
 
     expect([$second->version, $third->version])->toBe([2, 3])
         ->and($profile->refresh()->current_version)->toBe(3);
@@ -46,9 +102,9 @@ test('each new version takes the next number', function () {
 
 test('a version built on an older one is refused', function () {
     $profile = Stores::profile();
-    Stores::for()->addVersion($profile, Profiles::example());
+    Stores::for()->addVersion($profile, Profiles::variant(2));
 
-    expect(Stores::refusal(fn () => Stores::for()->addVersion($profile->refresh(), Profiles::example(), builtOn: 1)))
+    expect(Stores::refusal(fn () => Stores::for()->addVersion($profile->refresh(), Profiles::variant(3), builtOn: 1)))
         ->toBe(['version-outdated']);
 });
 
@@ -235,8 +291,8 @@ test('another company\'s profile is refused', function () {
 test('versions can be added one after another through the same profile object', function () {
     $profile = Stores::profile();
 
-    Stores::for()->addVersion($profile, Profiles::example());
-    $third = Stores::for()->addVersion($profile, Profiles::example());
+    Stores::for()->addVersion($profile, Profiles::variant(2));
+    $third = Stores::for()->addVersion($profile, Profiles::variant(3));
 
     expect($third->version)->toBe(3)->and($profile->current_version)->toBe(3);
 });
@@ -244,9 +300,9 @@ test('versions can be added one after another through the same profile object', 
 test('a version can be added through a copy of the profile loaded before the last one', function () {
     $profile = Stores::profile();
     $copy    = Profile::query()->findOrFail($profile->uuid);
-    Stores::for()->addVersion($profile, Profiles::example());
+    Stores::for()->addVersion($profile, Profiles::variant(2));
 
-    $third = Stores::for()->addVersion($copy, Profiles::example());
+    $third = Stores::for()->addVersion($copy, Profiles::variant(3));
 
     expect($third->version)->toBe(3)->and($copy->current_version)->toBe(3);
 });

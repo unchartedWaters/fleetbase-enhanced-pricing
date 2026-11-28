@@ -80,6 +80,29 @@ test('every console action asks the authorizer before anything else', function (
     }
 });
 
+// A preview reads any customer's overrides and rate rows, so "see extension" (which a charges-only user
+// holds) is not enough. The form spec and holiday calendars are bundled data with no customer in them.
+test('only reading rights open the preview, and only seeing opens the bundled data', function () {
+    $needs = [
+        'POST /enhanced-pricing/int/v1/admin/preview'                        => 'PROFILES, Authorizer::RATE_CARDS',
+        'GET /enhanced-pricing/int/v1/admin/form'                            => 'SEE',
+        'GET /enhanced-pricing/int/v1/admin/holiday-calendars'               => 'SEE',
+        'GET /enhanced-pricing/int/v1/admin/holiday-calendars/{country}'     => 'SEE',
+    ];
+    foreach (adminRoutes() as $name => $route) {
+        [$class, $method] = explode('@', $route['action']);
+        $reflection       = new ReflectionMethod($class, $method);
+        $lines            = file((string) $reflection->getFileName());
+        $body             = implode('', array_slice($lines, $reflection->getStartLine(), 4));
+
+        if (isset($needs[$name])) {
+            expect($body)->toContain('Authorizer::refusal($request, Authorizer::' . $needs[$name] . ')');
+        } else {
+            expect($body)->not->toContain('Authorizer::SEE');
+        }
+    }
+});
+
 test('the provider loads the routes', function () {
     $source = (string) file_get_contents((new ReflectionClass(EnhancedPricingServiceProvider::class))->getFileName());
 
