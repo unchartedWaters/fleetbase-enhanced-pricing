@@ -1,5 +1,5 @@
 import { module, test } from 'qunit';
-import { parseTsv, cellsToValues, bytesToBase64, base64ToBytes } from '@unchartedwaters/enhanced-pricing-engine/utils/grid';
+import { parseTsv, pastedCell, cellsToValues, bytesToBase64, base64ToBytes } from '@unchartedwaters/enhanced-pricing-engine/utils/grid';
 
 // The grid's pure parts: Excel's clipboard text, a typed row as the server's values, and the
 // base64 that carries a file in JSON.
@@ -46,6 +46,20 @@ module('Unit | Utility | grid', () => {
         assert.strictEqual(cellsToValues(columns, { first: '1.234' }, 'KWD').values.first, 1234);
         assert.ok(cellsToValues(columns, { first: '1.234' }, 'USD').errors.first);
         assert.ok(cellsToValues(columns, { first: '$5' }, 'USD').errors.first);
+    });
+
+    test('a pasted number loses its currency symbol and thousands commas, and nothing ambiguous', (assert) => {
+        const money = { key: 'first', type: 'money' };
+
+        assert.strictEqual(pastedCell(money, '$1,250.00'), '1250.00');
+        assert.strictEqual(pastedCell(money, ' CA$ 1,250 '), '1250');
+        assert.strictEqual(pastedCell(money, '$12.50'), '12.50');
+        assert.strictEqual(pastedCell({ key: 'n', type: 'integer' }, '1,250,000'), '1250000');
+        assert.strictEqual(pastedCell({ key: 'n', type: 'number' }, '1,250.5'), '1250.5');
+        for (const text of ['1.250,00', '12,5', '1,25', '-$5', '$-5', '($5)', '1,2500']) {
+            assert.ok(cellsToValues([money], { first: pastedCell(money, text) }, 'USD').errors.first, text);
+        }
+        assert.strictEqual(pastedCell({ key: 'code', type: 'text' }, '$1,250'), '$1,250', 'text is left alone');
     });
 
     test('a value of the wrong type is an error on its cell', (assert) => {

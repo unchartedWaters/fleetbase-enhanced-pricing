@@ -81,4 +81,30 @@ module('Integration | Component | pricing/customer-details', (hooks) => {
         assert.deepEqual(calls, [{ path: `admin/rate-cards/${this.customer.uuid}/rows`, data: { card: 'North', table: 'rows', rows: [], replace: true } }]);
         assert.strictEqual(this.changed, 1);
     });
+
+    test("a row's cells are headed by the profile's column names, and a refused new card says why", async function (assert) {
+        this.owner.register(
+            'service:pricing-api',
+            class extends Service {
+                segment(value) {
+                    return value;
+                }
+                async put() {
+                    throw { refused: 'forbidden' };
+                }
+            }
+        );
+        this.customer = fixture('customer');
+        this.customer.profile.tables[0].columns[0].name = 'Route code';
+
+        await render(hbs`<Pricing::CustomerDetails @customer={{this.customer}} />`);
+
+        assert.dom('[data-test-row="R1"] [data-test-column="code"]').hasText('R1');
+        assert.dom('[data-test-row="R1"]').includesText('Route code');
+
+        await fillIn('[data-test-new-card]', 'North');
+        await click('[data-test-add-card]');
+
+        assert.dom('[data-test-card-refusal]').includesText("don't have permission");
+    });
 });

@@ -12,6 +12,7 @@ export default class PricingCustomerDetailsComponent extends Component {
 
     @tracked newCard = '';
     @tracked cardProblems = [];
+    @tracked cardRefusal = null;
 
     get tables() {
         return this.args.customer?.profile?.tables ?? [];
@@ -24,12 +25,14 @@ export default class PricingCustomerDetailsComponent extends Component {
             return;
         }
         this.cardProblems = [];
+        this.cardRefusal = null;
         try {
             await this.pricingApi.put(`admin/rate-cards/${this.pricingApi.segment(this.args.customer.uuid)}/rows`, { card: label, table: this.tables[0].key, rows: [], replace: true });
             this.newCard = '';
             await this.args.onChanged?.();
         } catch (refusal) {
             this.cardProblems = refusal.problems ?? [];
+            this.cardRefusal = refusal.problems?.length ? null : refusal;
         }
     }
 
@@ -52,6 +55,7 @@ export default class PricingCustomerDetailsComponent extends Component {
 
     get cards() {
         const columns = this.args.customer?.profile?.columns ?? {};
+        const names = Object.fromEntries(this.tables.flatMap((table) => table.columns.filter((column) => column.name).map((column) => [`${table.key}.${column.key}`, column.name])));
 
         return (this.args.customer?.cards ?? []).map((card) => ({
             ...card,
@@ -60,6 +64,7 @@ export default class PricingCustomerDetailsComponent extends Component {
                 key: row.key_values.join(' · '),
                 cells: Object.entries(row.values ?? {}).map(([column, value]) => ({
                     column,
+                    name: names[`${row.table_key}.${column}`] ?? column,
                     value: columns[row.table_key]?.[column] === 'money' && Number.isInteger(value) ? formatMoney(value, this.currency) : value === null ? '' : String(value),
                 })),
             })),

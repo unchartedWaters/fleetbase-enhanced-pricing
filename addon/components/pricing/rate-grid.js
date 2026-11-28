@@ -1,9 +1,10 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
+import { registerDestructor } from '@ember/destroyable';
 import { inject as service } from '@ember/service';
 import { minorToDecimal, minorUnits } from '../../utils/money';
-import { parseTsv, cellsToValues, bytesToBase64, saveFile } from '../../utils/grid';
+import { parseTsv, pastedCell, cellsToValues, bytesToBase64, saveFile } from '../../utils/grid';
 
 const MAX_ROWS = 2000;
 const MAX_BYTES = 2 * 1024 * 1024;
@@ -16,16 +17,40 @@ const MAX_BYTES = 2 * 1024 * 1024;
 // The server decides what is valid; the grid only reads what was typed (utils/grid.js).
 export default class PricingRateGridComponent extends Component {
     @service pricingApi;
+    @service intl;
 
     @tracked open = false;
     @tracked edited = null;
-    @tracked dirty = false;
+    @tracked unsaved = false;
     @tracked problems = [];
+    @tracked refusal = null;
     @tracked busy = false;
     @tracked replace = false;
     @tracked notice = null;
     @tracked savedToken = null;
     nextId = 1;
+
+    constructor() {
+        super(...arguments);
+        registerDestructor(this, () => (this.dirty = false));
+    }
+
+    // Unsaved edits ask before the tab closes or reloads, and tell the customer page (@onDirty),
+    // whose route asks before leaving. Adding the same listener twice is a no-op.
+    leave = (event) => {
+        event.preventDefault();
+        event.returnValue = '';
+    };
+
+    get dirty() {
+        return this.unsaved;
+    }
+
+    set dirty(value) {
+        this.unsaved = value;
+        window[value ? 'addEventListener' : 'removeEventListener']('beforeunload', this.leave);
+        this.args.onDirty?.(this, value);
+    }
 
     get table() {
         return this.args.table;
@@ -111,6 +136,7 @@ export default class PricingRateGridComponent extends Component {
         this.edited = null;
         this.dirty = false;
         this.problems = [];
+        this.refusal = null;
         this.notice = null;
     }
 
@@ -151,7 +177,7 @@ export default class PricingRateGridComponent extends Component {
             cells.forEach((cell, j) => {
                 const column = this.columns[Number(c) + j];
                 if (column) {
-                    next.cells[column.key] = cell;
+                    next.cells[column.key] = pastedCell(column, cell);
                     next.errors[column.key] = undefined;
                 }
             });
@@ -182,7 +208,12 @@ export default class PricingRateGridComponent extends Component {
     @action async upload(event) {
         const file = event.target.files?.[0];
         event.target.value = '';
+        const replace = this.replace;
+        this.replace = false;
         if (!file) {
+            return;
+        }
+        if (replace && !window.confirm(this.intl.t('enhanced-pricing.console.grid.replace-confirm', { count: this.count, table: this.table.key }))) {
             return;
         }
         if (file.size > MAX_BYTES) {
@@ -191,15 +222,20 @@ export default class PricingRateGridComponent extends Component {
             return;
         }
         const content = bytesToBase64(new Uint8Array(await file.arrayBuffer()));
-        await this.send(() => this.pricingApi.post(this.url('import'), { card: this.args.card.label, table: this.table.key, filename: file.name, content, replace: this.replace }), false);
+        await this.send(
+            () => this.pricingApi.post(this.url('import'), { card: this.args.card.label, table: this.table.key, filename: file.name, content, replace, token: this.token }),
+            false
+        );
     }
 
     @action async download(format) {
         this.busy = true;
+        this.problems = [];
+        this.refusal = null;
         try {
             saveFile(await this.pricingApi.get(this.url('export'), { card: this.args.card.uuid, table: this.table.key, format }));
         } catch (refusal) {
-            this.problems = refusal.problems ?? [];
+            this.apply(refusal, false);
         } finally {
             this.busy = false;
         }
@@ -218,6 +254,7 @@ export default class PricingRateGridComponent extends Component {
     async send(call, keepRows) {
         this.busy = true;
         this.problems = [];
+        this.refusal = null;
         try {
             const result = await call();
             this.savedToken = result.token;
@@ -248,6 +285,7 @@ export default class PricingRateGridComponent extends Component {
         if (inGrid && this.edited) {
             this.edited = this.edited.map((row, index) => ({ ...row, errors: { ...cells[index] } }));
         }
-        this.problems = refusal.problems ? general : [{ path: '', key: 'enhanced-pricing.console.grid.failed', params: {} }];
+        this.problems = general;
+        this.refusal = refusal.problems?.length ? null : refusal;
     }
 }

@@ -52,6 +52,20 @@ export function parseTsv(text) {
     return rows;
 }
 
+// A pasted cell of a number column, as Excel formats it: "$1,250.00" or "CA$1,250" is read as
+// 1250.00 and 1250. Only a leading currency symbol and comma thousands groups are removed;
+// anything else ("1.250,00", "12,5", "-$5") stays as it is and is refused when it is saved.
+export function pastedCell(column, text) {
+    if (!['money', 'integer', 'number'].includes(column.type)) {
+        return text;
+    }
+    const plain = String(text)
+        .trim()
+        .replace(/^(?:CA\$|[$€£¥])\s*/, '');
+
+    return /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(plain) ? plain.replaceAll(',', '') : plain;
+}
+
 // One row's typed cells (column key => text) as values for the server, and an error for each cell
 // that isn't a value of its column's type. A blank cell is left out: a missing amount.
 export function cellsToValues(columns, cells, currency) {
