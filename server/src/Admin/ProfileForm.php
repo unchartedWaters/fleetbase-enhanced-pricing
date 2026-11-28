@@ -225,10 +225,12 @@ final class ProfileForm
                     self::enum('unit', array_merge(ProfileShapes::WEIGHT_UNITS, ProfileShapes::VOLUME_UNITS)),
                     self::enum('scope', ['entity', 'order']),
                     self::field('thresholds', 'list', ['of' => 'threshold', 'min' => 1, 'max' => 10]),
+                    self::optional(self::enum('if_missing', ['stop', 'skip']), 'stop'),
                 ],
                 'distance'   => [
                     self::enum('charge', ['per_order', 'per_unit']),
                     self::field('thresholds', 'list', ['of' => 'threshold', 'min' => 1, 'max' => 10]),
+                    self::optional(self::enum('if_missing', ['stop', 'skip']), 'stop'),
                 ],
                 'additional' => array_merge([self::enum('charge', ['per_entity', 'per_order', 'per_unit'])], $amount, [
                     self::field('attribute', 'ref', ['ref' => 'attributes']),

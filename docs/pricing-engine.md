@@ -99,11 +99,11 @@ skipped for distance orders, and the other requires the additional fee.
 | `profile` | the profile as saved, decoded from JSON |
 | `serviceRate` | the key of the service rate the order uses |
 | `pickupAt` | the pickup time, in any timezone |
-| `timezone` | the pickup place's IANA timezone, such as `America/Toronto` |
+| `timezone` | the pickup place's IANA timezone, such as `America/Toronto`; `EST` or `+05:00` stops pricing |
 | `entities` | a list of `EntityInput`, in the order's order |
 | `attributes` | the order's attribute values, by attribute key |
 | `row` | the chosen rate card row, by column key, or `null` |
-| `distanceMeters` | the driving distance in meters, or `null` |
+| `distanceMeters` | the driving distance in meters (0 is a distance), or `null` |
 | `manualCharges` | a list of `ManualChargeInput` |
 | `overrides` | the customer's overrides, by path |
 | `datedChanges` | dated changes: `path`, `value`, `effective_from` |
@@ -177,8 +177,9 @@ code, except on the service fee lines of a service rate with a
 Fees match lines by product, never by billing code.
 
 `notes` lists what the engine could not check without stopping, such as
-entities with no weight for a weight fee: one note per fee, listing the
-entities. Each note has a translation `key` and its `params`.
+entities with no weight for a weight fee with `if_missing: "skip"`: one note
+per fee, listing the entities. Each note has a translation `key` and its
+`params`.
 
 `meta` records what the order was priced with: the `timezone`, the
 `pricing_date`, the `service_rate`, the `overrides` given, and `changes`,

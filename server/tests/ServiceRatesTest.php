@@ -38,6 +38,30 @@ test('tiers can take their limit and price from row columns', function () {
     ]);
 });
 
+test('a blank tier limit stops pricing only when the order reaches that tier', function (int $entities, ?string $stops) {
+    $profile = Profiles::append($this->profile, 'rate_tables.0.columns', [
+        'key'      => 'included',
+        'type'     => 'integer',
+        'required' => false,
+    ]);
+    $profile = Profiles::set($profile, 'service_rates.0.tiers', [
+        ['up_to' => ['value' => 2], 'price' => ['column' => 'first']],
+        ['up_to' => ['column' => 'included'], 'price' => ['column' => 'second']],
+        ['up_to' => null, 'price' => ['column' => 'third']],
+    ]);
+    $price = fn () => Orders::price(['profile' => $profile, 'entities' => array_fill(0, $entities, Orders::entity(5))]);
+
+    if ($stops === null) {
+        expect(Orders::lines($price()))->toBe([['TIERED', 'Tiered delivery', $entities, 2700, 2700 * $entities]]);
+    } else {
+        expect($price)->toThrow(PricingFailed::class, $stops);
+    }
+})->with([
+    'one entity'   => [1, null],
+    'two entities' => [2, null],
+    'three'        => [3, 'enhanced-pricing.pricing.missing-tier-limit'],
+]);
+
 test('a tier that covers no entities makes no line', function () {
     $quote = Orders::price(['profile' => $this->profile, 'entities' => [Orders::entity(5), Orders::entity(5)]]);
 
@@ -156,7 +180,7 @@ test('a per-meter rate in miles converts the driving distance', function () {
     expect(Orders::lines($quote))->toBe([['DISTANCE', 'Distance (11 mi)', 1, 3710, 3710]]);
 });
 
-test('a per-meter rate refuses a missing, zero or too long distance', function (?int $meters, string $key) {
+test('a per-meter rate refuses a missing or too long distance', function (?int $meters, string $key) {
     expect(fn () => Orders::price([
         'profile'         => $this->profile,
         'service_rate'    => 'distance',
@@ -166,9 +190,19 @@ test('a per-meter rate refuses a missing, zero or too long distance', function (
         ->toThrow(PricingFailed::class, $key);
 })->with([
     'missing'  => [null, 'enhanced-pricing.pricing.distance-required'],
-    'zero'     => [0, 'enhanced-pricing.pricing.distance-required'],
     'too long' => [1000001, 'enhanced-pricing.pricing.distance-too-long'],
 ]);
+
+test('a per-meter rate prices a distance of zero at its minimum distance and base fee', function () {
+    $quote = Orders::price([
+        'profile'         => $this->profile,
+        'service_rate'    => 'distance',
+        'row'             => null,
+        'distance_meters' => 0,
+    ]);
+
+    expect(Orders::lines($quote))->toBe([['DISTANCE', 'Distance (10 km)', 1, 3500, 3500]]);
+});
 
 test('a fixed rate from a value or a column', function (array $amount, int $cents) {
     $profile = Profiles::set($this->profile, 'service_rates.0', [

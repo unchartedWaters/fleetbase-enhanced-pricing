@@ -8,6 +8,7 @@ use Fleetbase\EnhancedPricing\Profile\OverridePaths;
 use Fleetbase\EnhancedPricing\Profile\OverrideValidator;
 use Fleetbase\EnhancedPricing\Profile\ProfileResolver;
 use Fleetbase\EnhancedPricing\Profile\ProfileValidator;
+use Fleetbase\EnhancedPricing\Profile\Schema;
 
 /**
  * Checks a pricing request's profile, overrides, dated changes and timezone, then resolves the
@@ -79,8 +80,12 @@ final class RequestResolver
             throw PricingFailed::because('changes-invalid', ['path' => $path]);
         }
         try {
+            if (Schema::isTimezone($request->timezone) === false) {
+                throw new \InvalidArgumentException('Not an IANA timezone');
+            }
+
             return [$profile, $request->pickupAt->setTimezone(new \DateTimeZone($request->timezone))];
-        } catch (\Exception) {
+        } catch (\Throwable) {
             throw PricingFailed::because('timezone-invalid', ['timezone' => $request->timezone]);
         }
     }

@@ -93,6 +93,7 @@ test('a billing code that is not a code stops pricing', function (string $code) 
     'leading dash'  => ['-NORTH'],
     'too long'      => [str_repeat('A', 65)],
     'markup'        => ['<b>R</b>'],
+    'newline'       => ["R-NORTH\n"],
 ])->throws(PricingFailed::class, 'enhanced-pricing.pricing.billing-code-invalid');
 
 test('a billing code that is another product\'s code stops pricing, whatever its case', function (string $code) {

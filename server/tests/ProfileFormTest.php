@@ -107,11 +107,13 @@ function formSamples(): array
             'unit'       => 'kg',
             'scope'      => 'entity',
             'thresholds' => [['over' => '30', 'amount' => 40]],
+            'if_missing' => 'stop',
         ]),
         'distance fee'          => $sample('fees', 'fee', 'distance', $fee + [
             'kind'       => 'distance',
             'charge'     => 'per_unit',
             'thresholds' => [['over' => '50', 'amount' => 40]],
+            'if_missing' => 'stop',
         ]),
         'additional fee'        => $sample('fees', 'fee', 'additional', $fee + [
             'kind'       => 'additional',

@@ -194,8 +194,20 @@ test('parcel fee on the order total', function (string $charge, array $line) {
     'per unit over'  => ['per_unit', ['PARCEL', 'Parcel fee (5 kg)', 1, 200, 200]],
 ]);
 
-test('an entity with no weight is not checked, and the quote says so', function () {
-    $profile = ($this->fee)($this->profile, 1, []);
+test('an entity with no weight stops pricing, unless the fee says to skip it', function (array $fields) {
+    $profile = ($this->fee)($this->profile, 1, $fields);
+
+    expect(fn () => Orders::price(['profile' => $profile, 'entities' => [Orders::entity(5), Orders::entity(null)]]))
+        ->toThrow(PricingFailed::class, 'enhanced-pricing.pricing.measure-required');
+})->with([
+    'by default'    => [[]],
+    'stop'          => [['if_missing' => 'stop']],
+    'order scope'   => [['scope' => 'order', 'charge' => 'per_order']],
+    'volume basis'  => [['basis' => 'volume', 'measure' => null, 'unit' => 'm3']],
+]);
+
+test('an entity with no weight is not checked with if_missing skip, and the quote says so', function () {
+    $profile = ($this->fee)($this->profile, 1, ['if_missing' => 'skip']);
 
     $quote = Orders::price(['profile' => $profile, 'entities' => [Orders::entity(null)]]);
 

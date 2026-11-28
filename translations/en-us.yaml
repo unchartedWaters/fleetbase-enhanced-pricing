@@ -70,6 +70,7 @@ enhanced-pricing:
     manual-charge-product-unknown: "{charge} is billed as {product}, which isn't one of the profile's products."
     manual-charge-quantity-invalid: "The quantity for {charge} must be in steps of {step}, up to {maximum}."
     manual-charge-takes-no-quantity: "{charge} doesn't take a quantity."
+    measure-required: "{rule} needs a weight or size for every entity it charges, and these have none: {entities}."
     missing-amount: "{customer} has no amount set for {rule}."
     missing-billing-code: "{rule} has no billing code in {column}, row {row} of {customer}'s card {card}."
     missing-row-amount: "{rule} has no amount in {column}, row {row} of {customer}'s card {card}."

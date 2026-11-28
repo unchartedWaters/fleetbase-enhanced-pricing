@@ -254,8 +254,8 @@ final class ProfileShapes
             $fields['mode']       = S::optional(S::enum(['flat', 'percentage']), 'flat');
             $fields['amount']     = S::optional(S::nullable(S::type('amount')));
             $fields['percentage'] = S::optional(S::nullable(S::type('percent')));
-            $fields['if_missing'] = S::optional(S::enum(['stop', 'skip']), 'stop');
         }
+        $fields['if_missing'] = S::optional(S::enum(['stop', 'skip']), 'stop');
 
         return $fields + match ($kind) {
             'peak_hours' => [

@@ -16,7 +16,7 @@ final class Exact
      * Up to 7 digits before the point and 6 after it, with no exponent, so a value can never be
      * large enough to slow arithmetic down.
      */
-    private const NUMBER = '/^-?\d{1,7}(\.\d{1,6})?$/';
+    private const NUMBER = '/^-?\d{1,7}(\.\d{1,6})?\z/';
 
     /**
      * Rounded values are held to this, far above every cap, so a huge measurement still gives an

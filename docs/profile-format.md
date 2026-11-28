@@ -322,7 +322,9 @@ per entity:
   It counts entities from the start of the order, so tiers of 2, 5 and `null`
   price entities 1 to 2, 3 to 5, and 6 onward. Each `up_to` must be at least
   1 and more than the one before. Only the last tier may be `null`. Limits from
-  columns are checked when the order is priced.
+  columns are checked when the order is priced, and only for the tiers the
+  order reaches: once every entity has a tier, a later tier's blank or wrong
+  limit does not stop pricing.
 - `price`: `{ "value": amount }` or a money column.
 
 Entities whose type has no `own_price` are counted. When the last tier has a
@@ -368,8 +370,10 @@ per `distance_unit`, a kilometre or a mile.
 
 The driving distance is converted to the unit. A distance above
 `maximum_distance`, before rounding, stops pricing, so a bad distance lookup
-can't produce an absurd charge, and so does a distance of 0 or none at all.
-The distance is then rounded and raised to `minimum_distance`. `nearest` can
+can't produce an absurd charge, and so does no distance at all (`null`). A
+distance of 0, such as an order from and to the same address, is a distance:
+it is raised to `minimum_distance` and charged the `base_fee`. The distance is
+then rounded and raised to `minimum_distance`. `nearest` can
 round a short distance down to 0, leaving only `base_fee`; set a
 `minimum_distance` to charge at least that far. The line is
 `base_fee + rate × distance`, quantity 1, named with `line_name` and the
@@ -544,8 +548,9 @@ place's timezone, so daylight saving is handled.
 | `scope` | `entity` (each entity) or `order` (counted entities together) |
 | `thresholds` | 1 to 10 `{ "over", "amount" }`, `over` increasing |
 | `charge` | entity: `per_entity`, `per_unit`; order: `per_order`, `per_unit` |
+| `if_missing` | optional, default `stop`; `skip` leaves out entities with no measurement |
 
-A parcel fee has no `amount` or `if_missing`: its amounts are its thresholds'.
+A parcel fee has no `amount`: its amounts are its thresholds'.
 
 Dimensional weight is length × width × height ÷ `divisor`, with the volume in
 cm³ and the result in kg. A divisor written in in³ per lb converts with
@@ -565,7 +570,11 @@ A measurement must be strictly over a threshold's `over` to match it.
 
 Weights and dimensions use Fleet-Ops' units (`g`, `oz`, `lb`, `kg`; `mm`, `cm`,
 `m`, `in`, `ft`, `yd`). An entity with no weight, or no dimensions when they
-are needed, is not checked, and the quote notes it.
+are needed, can't be measured. With `if_missing: "stop"` pricing stops with a
+message naming the entities, so an order is not undercharged, most of all with
+`scope: "order"`, where the unmeasured entities would add nothing to the total.
+With `if_missing: "skip"` those entities are left out, and the quote notes
+them.
 
 ### Mileage premium (distance fee)
 
@@ -585,12 +594,15 @@ are needed, is not checked, and the quote notes it.
 | --- | --- |
 | `charge` | `per_order` or `per_unit` |
 | `thresholds` | 1 to 10 `{ "over", "amount" }`, `over` increasing |
+| `if_missing` | optional, default `stop`; `skip` leaves the fee off when there is no distance |
 
 It applies when the order already has a line of more than $0 for one of
 `applies_to`, and it needs the order's driving distance: pricing stops with a
-message when there is none. The distance is not rounded, and must be strictly
-over a threshold's `over` to match it. `over` is in the profile's
-`distance_unit`.
+message when there is none (`null`), or, with `if_missing: "skip"`, the fee is
+left off, so a failed routing lookup does not block an order the fee may not
+apply to. A distance of 0 is a distance and makes no line. The distance is not
+rounded, and must be strictly over a threshold's `over` to match it. `over` is
+in the profile's `distance_unit`.
 
 - `per_order`: the amount of the highest threshold the distance is over, once.
 - `per_unit`: each distance unit over the first threshold is charged in bands,

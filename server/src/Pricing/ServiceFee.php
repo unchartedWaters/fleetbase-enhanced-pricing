@@ -102,6 +102,9 @@ final class ServiceFee
         $start   = 0;
         $name    = $this->lineName();
         foreach ($tiers as $tier) {
+            if ($start >= $counted) {
+                break; // every entity has a tier: a later tier's limit is not read
+            }
             $limit = $tier['up_to'] === null ? null : $this->tierLimit(R::map($tier['up_to']), $start);
             $end   = $limit === null ? $counted : min($counted, $limit);
             if ($end > $start) {
@@ -186,7 +189,7 @@ final class ServiceFee
     {
         $settings = R::map($this->rate['per_meter']);
         $unit     = R::text($this->order->profile['distance_unit']);
-        if ($this->distanceMeters === null || $this->distanceMeters <= 0) {
+        if ($this->distanceMeters === null || $this->distanceMeters < 0) {
             throw $this->order->fail('distance-required', ['service_rate' => $this->ruleName()]);
         }
         $distance = Units::distance($this->distanceMeters, $unit);

@@ -660,6 +660,16 @@ export default {
                             "of": "threshold",
                             "min": 1,
                             "max": 10
+                        },
+                        {
+                            "name": "if_missing",
+                            "type": "enum",
+                            "options": [
+                                "stop",
+                                "skip"
+                            ],
+                            "optional": true,
+                            "default": "stop"
                         }
                     ],
                     "distance": [
@@ -677,6 +687,16 @@ export default {
                             "of": "threshold",
                             "min": 1,
                             "max": 10
+                        },
+                        {
+                            "name": "if_missing",
+                            "type": "enum",
+                            "options": [
+                                "stop",
+                                "skip"
+                            ],
+                            "optional": true,
+                            "default": "stop"
                         }
                     ],
                     "additional": [

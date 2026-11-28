@@ -28,6 +28,7 @@ final class Orders
     /**
      * @param array<string, mixed> $options profile, overrides, changes, service_rate, row, entities,
      *                                      attributes, pickup (local), pickup_utc, timezone,
+     *                                      request_timezone (sent as is, unchecked),
      *                                      distance_meters, manual, labels
      */
     public static function request(array $options = []): PricingRequest
@@ -60,7 +61,7 @@ final class Orders
             profile: $profile,
             serviceRate: is_string($options['service_rate'] ?? null) ? $options['service_rate'] : 'tiered',
             pickupAt: $pickup->setTimezone(new \DateTimeZone('UTC')),
-            timezone: $timezone,
+            timezone: is_string($options['request_timezone'] ?? null) ? $options['request_timezone'] : $timezone,
             entities: $entities,
             attributes: $attributes,
             row: $row,
