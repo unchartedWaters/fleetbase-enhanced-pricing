@@ -302,7 +302,7 @@ module('Integration | Component | pricing/profile-editor', (hooks) => {
         await render(editor);
         await click('[data-test-save]');
 
-        assert.dom('[data-test-outdated]').includesText('Version 2');
+        assert.dom('[data-test-outdated]').includesText('Version 5');
         assert.dom('[data-test-outdated]').includesText('User a');
         await click('[data-test-open-newer]');
         await click('[data-test-confirm-open-newer]');
