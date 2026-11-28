@@ -3,6 +3,7 @@ import { inject as service } from '@ember/service';
 
 // The quote preview for one profile (?profile, the first one by default), with its customers to
 // choose from: the first page of them, and the one asked for (?customer) when it is further on.
+// Others are found by searching.
 export default class PreviewRoute extends Route {
     @service pricingApi;
 
@@ -24,6 +25,6 @@ export default class PreviewRoute extends Route {
             }
         }
 
-        return { profiles, key, profile: shown, customers, customer: customers.some((item) => item.uuid === customer) ? customer : null, more: page.total > customers.length };
+        return { profiles, key, profile: shown, customers, customer: customers.some((item) => item.uuid === customer) ? customer : null };
     }
 }
