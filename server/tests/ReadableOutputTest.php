@@ -113,11 +113,10 @@ test('an entity is named by its label when the caller gives one', function () {
 });
 
 test('entities a fee could not measure are noted once per fee', function () {
-    $quote = Orders::price(['profile' => Profiles::set(Profiles::example(), 'fees.1.if_missing', 'skip'), 'entities' => [
-        new EntityInput(label: 'PKG-1'),
-        Orders::entity(5),
-        new EntityInput(label: 'PKG-3'),
-    ]]);
+    $quote = Orders::price([
+        'profile'  => Profiles::set(Profiles::example(), 'fees.1.if_missing', 'skip'),
+        'entities' => [new EntityInput(label: 'PKG-1'), Orders::entity(5), new EntityInput(label: 'PKG-3')],
+    ]);
     $notes = array_map(static fn (array $note) => Messages::english($note['key'], $note['params']), $quote->notes);
 
     expect($notes)->toBe(["Parcel fee wasn't charged for entities with no weight or size: PKG-1, PKG-3."]);

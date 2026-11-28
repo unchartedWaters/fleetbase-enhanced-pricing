@@ -49,7 +49,8 @@ test('a blank tier limit stops pricing only when the order reaches that tier', f
         ['up_to' => ['column' => 'included'], 'price' => ['column' => 'second']],
         ['up_to' => null, 'price' => ['column' => 'third']],
     ]);
-    $price = fn () => Orders::price(['profile' => $profile, 'entities' => array_fill(0, $entities, Orders::entity(5))]);
+    $order = ['profile' => $profile, 'entities' => array_fill(0, $entities, Orders::entity(5))];
+    $price = fn () => Orders::price($order);
 
     if ($stops === null) {
         expect(Orders::lines($price()))->toBe([['TIERED', 'Tiered delivery', $entities, 2700, 2700 * $entities]]);
