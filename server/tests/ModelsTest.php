@@ -83,7 +83,7 @@ test('a record cannot point at another company\'s parent', function (string $cla
 })->with([
     'customer to profile' => ['customer', 'profile_uuid', 'profile'],
     'card to customer'    => ['card', 'pricing_customer_uuid', 'customer'],
-    'row to card'         => ['row', 'rate_card_uuid', 'card'],
+    'row to card'         => ['row', 'price_list_uuid', 'card'],
     'change to profile'   => ['change', 'profile_uuid', 'profile'],
 ]);
 
@@ -163,16 +163,16 @@ test('unique keys hold in the database', function (string $table, array $duplica
         'customer_uuid' => ['customer', 'customer_uuid'],
         'profile_uuid'  => ['profile', 'uuid'],
     ]],
-    'card label per customer' => ['enhanced_pricing_rate_cards', [
+    'card label per customer' => ['enhanced_pricing_price_lists', [
         'uuid'                  => 'k2',
         'company_uuid'          => ['card', 'company_uuid'],
         'pricing_customer_uuid' => ['customer', 'uuid'],
         'label'                 => 'Main branch',
     ]],
-    'row key per card and table' => ['enhanced_pricing_rate_card_rows', [
+    'row key per card and table' => ['enhanced_pricing_price_list_rows', [
         'uuid'           => 'r2',
         'company_uuid'   => ['row', 'company_uuid'],
-        'rate_card_uuid' => ['card', 'uuid'],
+        'price_list_uuid' => ['card', 'uuid'],
         'table_key'      => 'rows',
         'row_key'        => ['row', 'row_key'],
     ]],

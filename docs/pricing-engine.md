@@ -102,7 +102,7 @@ skipped for distance orders, and the other requires the additional fee.
 | `timezone` | the pickup place's IANA timezone, such as `America/Toronto`; `EST` or `+05:00` stops pricing |
 | `entities` | a list of `EntityInput`, in the order's order |
 | `attributes` | the order's attribute values, by attribute key |
-| `row` | the chosen rate card row, by column key, or `null` |
+| `row` | the chosen price list row, by column key, or `null` |
 | `distanceMeters` | the driving distance in meters (0 is a distance), or `null` |
 | `manualCharges` | a list of `ManualChargeInput` |
 | `overrides` | the customer's overrides, by path |
@@ -151,7 +151,7 @@ In this order, the engine:
    and checks the result again;
 5. finds the service rate, which must be enabled and, when the customer has
    `allowed_service_rates`, one of them;
-6. checks the row against the service rate's rate table;
+6. checks the row against the service rate's price table;
 7. checks the order's attributes and entities.
 
 The first problem stops pricing with a `PricingFailed`. When the overrides or
@@ -172,8 +172,8 @@ so an invoice can show the line as it is.
 
 The billing code is the code the line is billed under. It is the product's
 code, except on the service fee lines of a service rate with a
-`billing_code_column`, which take the route's own code from the rate card row
-(see [Profile format](profile-format.md#billing-codes-from-the-rate-card-row)).
+`billing_code_column`, which take the route's own code from the price list row
+(see [Profile format](profile-format.md#billing-codes-from-the-price-list-row)).
 Fees match lines by product, never by billing code.
 
 `notes` lists what the engine could not check without stopping, such as

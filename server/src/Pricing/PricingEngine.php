@@ -6,7 +6,7 @@ use Fleetbase\EnhancedPricing\Profile\ProfileReferences as R;
 
 /**
  * Prices one order from its customer's profile, overrides, the dated changes in effect and the
- * chosen rate card row. It reads nothing from the database and saves nothing, so the preview and
+ * chosen price list row. It reads nothing from the database and saves nothing, so the preview and
  * the pricing job get the same lines from the same request. docs/pricing-engine.md describes it.
  */
 final class PricingEngine
@@ -71,14 +71,14 @@ final class PricingEngine
 
     private function checkRow(OrderContext $order, PricingRequest $request): void
     {
-        $table = $order->serviceRate['rate_table'];
+        $table = $order->serviceRate['price_table'];
         if (is_string($table) === false) {
             return;
         }
         if ($request->row === null) {
             throw $order->fail('row-required', ['service_rate' => R::text($order->serviceRate['name'])]);
         }
-        foreach (R::items($order->profile['rate_tables']) as $definition) {
+        foreach (R::items($order->profile['price_tables']) as $definition) {
             if ($definition['key'] === $table) {
                 ServiceFee::checkRow($order, $definition, $request->row);
             }

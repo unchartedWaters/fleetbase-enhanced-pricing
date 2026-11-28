@@ -6,11 +6,11 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
     /**
-     * A customer's rate cards, for example one per branch.
+     * A customer's price lists, for example one per branch.
      */
     public function up(): void
     {
-        Schema::create('enhanced_pricing_rate_cards', function (Blueprint $table) {
+        Schema::create('enhanced_pricing_price_lists', function (Blueprint $table) {
             $table->uuid('uuid')->primary();
             $table->char('company_uuid', 36);
             $table->char('pricing_customer_uuid', 36);
@@ -28,6 +28,6 @@ return new class extends Migration {
 
     public function down(): void
     {
-        Schema::dropIfExists('enhanced_pricing_rate_cards');
+        Schema::dropIfExists('enhanced_pricing_price_lists');
     }
 };

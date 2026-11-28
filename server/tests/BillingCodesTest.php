@@ -1,6 +1,6 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Models\RateCardRow;
+use Fleetbase\EnhancedPricing\Models\PriceListRow;
 use Fleetbase\EnhancedPricing\Pricing\PricingFailed;
 use Fleetbase\EnhancedPricing\Profile\ProfileValidator;
 use Fleetbase\EnhancedPricing\Tests\Support\BillingProfiles;
@@ -152,10 +152,10 @@ test('the billing code column must be a text column of the service rate\'s table
     'unknown column' => [0, 'nope', 'unknown-reference'],
     'money column'   => [0, 'first', 'column-wrong-type'],
     'not a key'      => [0, 'Billing Code', 'wrong-type'],
-    'no rate table'  => [1, 'code', 'column-needs-rate-table'],
+    'no price table'  => [1, 'code', 'column-needs-price-table'],
 ]);
 
-// Rate card rows.
+// Price list rows.
 
 test('a route row is refused without a usable billing code', function (array $changes, string $key) {
     Database::fresh();
@@ -210,7 +210,7 @@ test('a version adding a product with a route\'s billing code marks the route st
 
     Stores::for()->addVersion($profile->refresh(), $next, acceptStale: true);
 
-    expect(RateCardRow::query()->find($row->uuid)?->problems[0]['key'] ?? null)
+    expect(PriceListRow::query()->find($row->uuid)?->problems[0]['key'] ?? null)
         ->toBe('enhanced-pricing.store.row-billing-code-is-product');
 });
 
@@ -237,6 +237,6 @@ test('a version that starts reading billing codes marks routes without one stale
 
     Stores::for()->addVersion($profile->refresh(), BillingProfiles::profile(), acceptStale: true);
 
-    expect(RateCardRow::query()->find($row->uuid)?->problems[0]['key'] ?? null)
+    expect(PriceListRow::query()->find($row->uuid)?->problems[0]['key'] ?? null)
         ->toBe('enhanced-pricing.store.row-missing-value');
 });

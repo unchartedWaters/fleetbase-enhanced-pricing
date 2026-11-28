@@ -189,7 +189,7 @@ function keyed(items) {
 
 const COLUMN_TYPES = { text_columns: 'text', money_columns: 'money', integer_columns: 'integer' };
 
-// What a reference may name. Columns come from the element's own rate table: a rate table's
+// What a reference may name. Columns come from the element's own price table: a price table's
 // row key from its own columns, a service rate's from the table it names. Anything else (an entity
 // type's own price) may use a column of any table. An additional fee's choice comes from its
 // own attribute.
@@ -200,7 +200,7 @@ export function refOptions(ref, definition, context) {
                 .filter((product) => product && typeof product.code === 'string')
                 .map((product) => ({ value: product.code, label: product.name ? `${product.code} · ${product.name}` : product.code }));
         case 'entity_types':
-        case 'rate_tables':
+        case 'price_tables':
         case 'attributes':
         case 'service_rates':
             return keyed(definition?.[ref]);
@@ -218,9 +218,9 @@ export function refOptions(ref, definition, context) {
             if (!type) {
                 return [];
             }
-            let tables = list(definition?.rate_tables);
-            if (context && 'rate_table' in context) {
-                tables = tables.filter((table) => table?.key === context.rate_table);
+            let tables = list(definition?.price_tables);
+            if (context && 'price_table' in context) {
+                tables = tables.filter((table) => table?.key === context.price_table);
             }
             const seen = new Set();
 

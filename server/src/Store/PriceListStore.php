@@ -5,17 +5,17 @@ namespace Fleetbase\EnhancedPricing\Store;
 use Fleetbase\EnhancedPricing\Models\CrossCompanyReference;
 use Fleetbase\EnhancedPricing\Models\Customer;
 use Fleetbase\EnhancedPricing\Models\Profile;
-use Fleetbase\EnhancedPricing\Models\RateCard;
-use Fleetbase\EnhancedPricing\Models\RateCardRow;
+use Fleetbase\EnhancedPricing\Models\PriceList;
+use Fleetbase\EnhancedPricing\Models\PriceListRow;
 use Fleetbase\EnhancedPricing\Profile\Problem;
 use Illuminate\Support\Str;
 
 /**
- * Customers, their overrides, rate cards and rows, for PricingStore. A customer's overrides are
+ * Customers, their overrides, price lists and rows, for PricingStore. A customer's overrides are
  * checked by the Customer model when they or its profile change; rows are checked here, every row
  * before any is written.
  */
-final class RateStore
+final class PriceListStore
 {
     public const MAX_ROWS_PER_CARD = 2000;
 
@@ -105,15 +105,15 @@ final class RateStore
      *
      * @throws StoreRefused
      */
-    public function saveCard(Customer $customer, string $label, ?array $meta): RateCard
+    public function saveCard(Customer $customer, string $label, ?array $meta): PriceList
     {
         $this->context->own($customer);
         $this->context->checkMeta($meta);
 
-        $card = RateCard::firstOf(
-            RateCard::ofCompany($this->context->company)
+        $card = PriceList::firstOf(
+            PriceList::ofCompany($this->context->company)
                 ->where('pricing_customer_uuid', $customer->uuid)->where('label', $label),
-        ) ?? new RateCard([
+        ) ?? new PriceList([
             'company_uuid'          => $this->context->company,
             'pricing_customer_uuid' => $customer->uuid,
             'label'                 => $label,
@@ -127,30 +127,30 @@ final class RateStore
     }
 
     /**
-     * Upserts rows of one rate table on a card, on their keys. Every row is checked against the
+     * Upserts rows of one price table on a card, on their keys. Every row is checked against the
      * current version first; one bad row refuses the whole call and nothing is written. An existing
      * row keeps its uuid and key. With $replace the table's other rows on the card are deleted in
      * the same transaction, so the call leaves exactly the rows sent.
      *
      * @param list<array{values: array<mixed>, meta?: array<mixed>|null}> $rows
      *
-     * @return list<RateCardRow>
+     * @return list<PriceListRow>
      *
      * @throws StoreRefused
      */
-    public function saveRows(RateCard $card, string $tableKey, array $rows, bool $replace = false): array
+    public function saveRows(PriceList $card, string $tableKey, array $rows, bool $replace = false): array
     {
         $this->context->own($card);
         if (count($rows) > self::MAX_ROWS_PER_CALL) {
             throw StoreRefused::refuse('too-many-rows', ['max' => self::MAX_ROWS_PER_CALL]);
         }
         // Rows are inserted without the model's check, so the card is read back as the company's.
-        $card     = RateCard::firstOf(RateCard::ofCompany($this->context->company)->whereKey($card->uuid))
-            ?? throw new CrossCompanyReference(RateCard::class, 'uuid');
+        $card     = PriceList::firstOf(PriceList::ofCompany($this->context->company)->whereKey($card->uuid))
+            ?? throw new CrossCompanyReference(PriceList::class, 'uuid');
         $customer = $card->customer();
         $profile  = $customer?->profile();
         if ($customer === null || $profile === null) {
-            throw new CrossCompanyReference(RateCard::class, 'pricing_customer_uuid');
+            throw new CrossCompanyReference(PriceList::class, 'pricing_customer_uuid');
         }
 
         return $this->context->transaction(function () use ($card, $tableKey, $rows, $profile, $replace): array {
@@ -162,7 +162,7 @@ final class RateStore
             $checked  = $this->check($table, $rows, $current['normalized']);
             $existing = $this->existing($card, $tableKey);
             $kept     = $replace ? array_intersect_key($existing, $checked) : $existing;
-            $total    = RateCardRow::ofCompany($this->context->company)->where('rate_card_uuid', $card->uuid)->count()
+            $total    = PriceListRow::ofCompany($this->context->company)->where('price_list_uuid', $card->uuid)->count()
                 - count($existing) + count($kept) + count(array_diff_key($checked, $existing));
             if ($total > self::MAX_ROWS_PER_CARD) {
                 throw StoreRefused::refuse('too-many-rows-on-card', ['max' => self::MAX_ROWS_PER_CARD]);
@@ -179,28 +179,28 @@ final class RateStore
     }
 
     /**
-     * @param array<string, RateCardRow> $rows
+     * @param array<string, PriceListRow> $rows
      */
     private function remove(array $rows): void
     {
-        $uuids = array_map(static fn (RateCardRow $row): string => $row->uuid, array_values($rows));
+        $uuids = array_map(static fn (PriceListRow $row): string => $row->uuid, array_values($rows));
         foreach (array_chunk($uuids, self::INSERT_CHUNK) as $chunk) {
-            RateCardRow::ofCompany($this->context->company)->whereIn('uuid', $chunk)->delete();
+            PriceListRow::ofCompany($this->context->company)->whereIn('uuid', $chunk)->delete();
         }
     }
 
     /**
      * The card's rows of one table, by row key.
      *
-     * @return array<string, RateCardRow>
+     * @return array<string, PriceListRow>
      */
-    private function existing(RateCard $card, string $tableKey): array
+    private function existing(PriceList $card, string $tableKey): array
     {
-        $query = RateCardRow::ofCompany($this->context->company)
-            ->where('rate_card_uuid', $card->uuid)
+        $query = PriceListRow::ofCompany($this->context->company)
+            ->where('price_list_uuid', $card->uuid)
             ->where('table_key', $tableKey);
         $rows = [];
-        foreach (RateCardRow::listOf($query) as $row) {
+        foreach (PriceListRow::listOf($query) as $row) {
             $rows[$row->row_key] = $row;
         }
 
@@ -213,11 +213,11 @@ final class RateStore
      * when something changed, and keeps its uuid, key and key values.
      *
      * @param array<string, array{key: list<mixed>, values: array<mixed>, meta?: array<mixed>|null}> $checked
-     * @param array<string, RateCardRow>                                                             $existing
+     * @param array<string, PriceListRow>                                                             $existing
      */
-    private function write(RateCard $card, string $tableKey, array $checked, array $existing, int $version): void
+    private function write(PriceList $card, string $tableKey, array $checked, array $existing, int $version): void
     {
-        $now    = (new RateCardRow())->freshTimestampString();
+        $now    = (new PriceListRow())->freshTimestampString();
         $insert = [];
         foreach ($checked as $key => $row) {
             $model = $existing[$key] ?? null;
@@ -225,7 +225,7 @@ final class RateStore
                 $insert[] = [
                     'uuid'            => (string) Str::uuid(),
                     'company_uuid'    => $this->context->company,
-                    'rate_card_uuid'  => $card->uuid,
+                    'price_list_uuid'  => $card->uuid,
                     'table_key'       => $tableKey,
                     'row_key'         => $key,
                     'key_values'      => json_encode($row['key']),
@@ -250,7 +250,7 @@ final class RateStore
             $model->save();
         }
         foreach (array_chunk($insert, self::INSERT_CHUNK) as $chunk) {
-            RateCardRow::query()->insert($chunk);
+            PriceListRow::query()->insert($chunk);
         }
     }
 
@@ -260,7 +260,7 @@ final class RateStore
      *
      * @param array{key: list<mixed>, values: array<mixed>, meta?: array<mixed>|null} $row
      */
-    private function unchanged(RateCardRow $model, array $row, int $version): bool
+    private function unchanged(PriceListRow $model, array $row, int $version): bool
     {
         $meta = array_key_exists('meta', $row) === false
             || Canonical::json($model->meta) === Canonical::json($row['meta']);

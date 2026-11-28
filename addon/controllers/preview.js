@@ -15,11 +15,11 @@ export default class PreviewController extends Controller {
     }
 
     @action loadCustomer(uuid) {
-        return this.pricingApi.get(`admin/rate-cards/${this.pricingApi.segment(uuid)}`);
+        return this.pricingApi.get(`admin/price-lists/${this.pricingApi.segment(uuid)}`);
     }
 
     @action searchCustomers(profile, q) {
-        return this.pricingApi.get('admin/rate-cards', { profile, q, page: 1 });
+        return this.pricingApi.get('admin/price-lists', { profile, q, page: 1 });
     }
 
     @action price(input) {

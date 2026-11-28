@@ -51,7 +51,7 @@ module('Integration | Component | pricing/customer-details', (hooks) => {
         assert.dom('[data-test-row="R2"] [data-test-problems]').includesText('The row needs a value for first.');
     });
 
-    test('each card has a grid for each rate table, and a card is added by name', async function (assert) {
+    test('each card has a grid for each price table, and a card is added by name', async function (assert) {
         const calls = [];
         this.owner.register(
             'service:pricing-api',
@@ -78,7 +78,7 @@ module('Integration | Component | pricing/customer-details', (hooks) => {
         await fillIn('[data-test-new-card]', ' North ');
         await click('[data-test-add-card]');
 
-        assert.deepEqual(calls, [{ path: `admin/rate-cards/${this.customer.uuid}/rows`, data: { card: 'North', table: 'rows', rows: [], replace: true } }]);
+        assert.deepEqual(calls, [{ path: `admin/price-lists/${this.customer.uuid}/rows`, data: { card: 'North', table: 'rows', rows: [], replace: true } }]);
         assert.strictEqual(this.changed, 1);
     });
 

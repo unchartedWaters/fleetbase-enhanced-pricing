@@ -5,7 +5,7 @@ import { localPickup, distanceToMeters, defaultWeightUnit, WEIGHT_UNITS } from '
 import { cancel, debounce } from '@ember/runloop';
 
 // The quote preview: a sample order priced by the real engine (POST admin/preview), for a
-// customer with its overrides, rate card row and dated changes, or for the profile's own values.
+// customer with its overrides, price list row and dated changes, or for the profile's own values.
 // Nothing is saved. The pickup is typed in the order's timezone, the profile's scheduling
 // timezone unless changed, and the distance in the profile's unit.
 // How many customers the picker lists, and how long typing must stop before a search is asked.
@@ -132,7 +132,7 @@ export default class PricingQuotePreviewComponent extends Component {
     }
 
     get rows() {
-        const table = this.chosenRate?.rate_table;
+        const table = this.chosenRate?.price_table;
         if (!this.customerDetails || !table) {
             return [];
         }
@@ -143,7 +143,7 @@ export default class PricingQuotePreviewComponent extends Component {
     }
 
     get showRows() {
-        return this.customer !== '' && Boolean(this.chosenRate?.rate_table);
+        return this.customer !== '' && Boolean(this.chosenRate?.price_table);
     }
 
     get orderAttributes() {

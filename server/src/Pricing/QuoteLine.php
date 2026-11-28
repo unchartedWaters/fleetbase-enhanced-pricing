@@ -5,7 +5,7 @@ namespace Fleetbase\EnhancedPricing\Pricing;
 /**
  * One invoice line: its product code, name, billing code, quantity and unit amount in minor units.
  * The billing code is the code the line is billed under: the product's code, or a route's own code
- * when its service rate reads one from the rate card row. The amount is always quantity × unit
+ * when its service rate reads one from the price list row. The amount is always quantity × unit
  * amount. Sources name the rules that made it, such as "fee:heavy".
  */
 final class QuoteLine

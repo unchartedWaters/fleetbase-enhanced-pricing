@@ -4,8 +4,8 @@ namespace Fleetbase\EnhancedPricing\Admin;
 
 use Fleetbase\EnhancedPricing\Models\Customer;
 use Fleetbase\EnhancedPricing\Models\DatedChange;
-use Fleetbase\EnhancedPricing\Models\RateCard;
-use Fleetbase\EnhancedPricing\Models\RateCardRow;
+use Fleetbase\EnhancedPricing\Models\PriceList;
+use Fleetbase\EnhancedPricing\Models\PriceListRow;
 
 /**
  * A readable name for each stale entry a new version would leave: the store lists only kinds and
@@ -34,13 +34,13 @@ final class StaleLabels
         foreach ($changes as $change) {
             $labels[$change->uuid] = $change->path . ' · ' . $change->effective_from;
         }
-        $rows      = RateCardRow::listOf(RateCardRow::ofCompany($this->company)->whereKey($uuids['row'] ?? []));
-        $cards     = RateCard::listOf(RateCard::ofCompany($this->company)->whereKey(
-            array_map(static fn (RateCardRow $row): string => $row->rate_card_uuid, $rows),
+        $rows      = PriceListRow::listOf(PriceListRow::ofCompany($this->company)->whereKey($uuids['row'] ?? []));
+        $cards     = PriceList::listOf(PriceList::ofCompany($this->company)->whereKey(
+            array_map(static fn (PriceListRow $row): string => $row->price_list_uuid, $rows),
         ));
         $customers = Customer::listOf(Customer::ofCompany($this->company)->whereKey(array_merge(
             $uuids['customer'] ?? [],
-            array_map(static fn (RateCard $card): string => $card->pricing_customer_uuid, $cards),
+            array_map(static fn (PriceList $card): string => $card->pricing_customer_uuid, $cards),
         )));
         $names     = $this->names->customers(
             array_map(static fn (Customer $customer) => $customer->customer_uuid, $customers),
@@ -59,7 +59,7 @@ final class StaleLabels
                 static fn (mixed $value): string => is_scalar($value) ? (string) $value : '',
                 $row->key_values ?? [],
             ));
-            $labels[$row->uuid] = ($cardLabels[$row->rate_card_uuid] ?? '') . ' · ' . $key;
+            $labels[$row->uuid] = ($cardLabels[$row->price_list_uuid] ?? '') . ' · ' . $key;
         }
 
         return $labels;

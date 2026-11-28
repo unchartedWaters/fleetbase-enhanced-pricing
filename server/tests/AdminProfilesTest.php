@@ -193,7 +193,7 @@ test('a stale row is named by its card and key', function () {
     $profile = Stores::profile('a');
     $card    = Stores::card('a', Stores::customer('a', $profile), 'North');
     Stores::for('a')->saveRows($card, 'rows', [['values' => Stores::row('R1', ['separate_price' => 300])]]);
-    $changed = ExampleProfiles::set(ExampleProfiles::example(), 'rate_tables.0.columns.4.type', 'text');
+    $changed = ExampleProfiles::set(ExampleProfiles::example(), 'price_tables.0.columns.4.type', 'text');
     $changed = ExampleProfiles::remove($changed, 'entity_types.1');
 
     $body = adminRefusal(fn () => adminProfiles()->save('main', $changed, 1, [], null));

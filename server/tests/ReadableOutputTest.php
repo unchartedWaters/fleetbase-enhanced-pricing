@@ -96,8 +96,8 @@ test('a field that can never be overridden keeps its own message', function () {
         ->toBe(["service_rates.distance.per_meter.maximum_distance isn't a value that can be overridden."]);
 });
 
-test('a rate table column can have a name, which messages use', function () {
-    $profile = Profiles::set(Profiles::example(), 'rate_tables.0.columns.4.name', 'Separate price');
+test('a price table column can have a name, which messages use', function () {
+    $profile = Profiles::set(Profiles::example(), 'price_tables.0.columns.4.name', 'Separate price');
 
     expect((new ProfileValidator())->check($profile))->toBe([])
         ->and(($this->failure)([

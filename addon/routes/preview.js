@@ -16,10 +16,10 @@ export default class PreviewRoute extends Route {
             return { profiles, key: null };
         }
         const segment = this.pricingApi.segment(key);
-        const [shown, page] = await Promise.all([this.pricingApi.get(`admin/profiles/${segment}`), this.pricingApi.get('admin/rate-cards', { profile: key, page: 1 })]);
+        const [shown, page] = await Promise.all([this.pricingApi.get(`admin/profiles/${segment}`), this.pricingApi.get('admin/price-lists', { profile: key, page: 1 })]);
         const customers = [...page.customers];
         if (customer && !customers.some((item) => item.uuid === customer)) {
-            const details = await this.pricingApi.get(`admin/rate-cards/${this.pricingApi.segment(customer)}`);
+            const details = await this.pricingApi.get(`admin/price-lists/${this.pricingApi.segment(customer)}`);
             if (details.profile.key === key) {
                 customers.unshift({ uuid: details.uuid, name: details.name });
             }

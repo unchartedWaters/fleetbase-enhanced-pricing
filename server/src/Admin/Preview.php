@@ -4,8 +4,8 @@ namespace Fleetbase\EnhancedPricing\Admin;
 
 use Fleetbase\EnhancedPricing\Models\Customer;
 use Fleetbase\EnhancedPricing\Models\Profile;
-use Fleetbase\EnhancedPricing\Models\RateCard;
-use Fleetbase\EnhancedPricing\Models\RateCardRow;
+use Fleetbase\EnhancedPricing\Models\PriceList;
+use Fleetbase\EnhancedPricing\Models\PriceListRow;
 use Fleetbase\EnhancedPricing\Pricing\PricingEngine;
 use Fleetbase\EnhancedPricing\Pricing\PricingFailed;
 use Fleetbase\EnhancedPricing\Pricing\PricingRequest;
@@ -130,14 +130,14 @@ final class Preview
         if ($uuid === null) {
             return [null, $labels];
         }
-        $row   = RateCardRow::firstOf(RateCardRow::ofCompany($this->company)->whereKey($uuid));
+        $row   = PriceListRow::firstOf(PriceListRow::ofCompany($this->company)->whereKey($uuid));
         $card  = $row === null
             ? null
-            : RateCard::firstOf(RateCard::ofCompany($this->company)->whereKey($row->rate_card_uuid));
+            : PriceList::firstOf(PriceList::ofCompany($this->company)->whereKey($row->price_list_uuid));
         $table = null;
         foreach (R::items($state->normalized['service_rates']) as $rate) {
             if ($rate['key'] === $serviceRate) {
-                $table = $rate['rate_table'];
+                $table = $rate['price_table'];
             }
         }
         $fits = $row !== null && $card !== null && $customer !== null
@@ -147,8 +147,8 @@ final class Preview
         if ($fits === false) {
             throw AdminRefused::invalid('row-not-usable', [], 'row');
         }
-        /** @var RateCard $card */
-        /** @var RateCardRow $row */
+        /** @var PriceList $card */
+        /** @var PriceListRow $row */
         $key = implode(' ', array_map(
             static fn (mixed $value): string => is_scalar($value) ? (string) $value : '',
             $row->key_values ?? [],

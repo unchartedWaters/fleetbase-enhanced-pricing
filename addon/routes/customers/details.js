@@ -8,7 +8,7 @@ export default class CustomersDetailsRoute extends Route {
     @service intl;
 
     model({ uuid }) {
-        return this.pricingApi.get(`admin/rate-cards/${this.pricingApi.segment(uuid)}`);
+        return this.pricingApi.get(`admin/price-lists/${this.pricingApi.segment(uuid)}`);
     }
 
     // Leaving with edited grid cells asks first. A refresh of this same customer (after a save)

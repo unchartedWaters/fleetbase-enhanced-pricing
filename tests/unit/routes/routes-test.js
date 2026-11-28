@@ -35,7 +35,7 @@ module('Unit | Route | console routes', (hooks) => {
         api(this.owner, {
             'admin/profiles': fixture('profiles'),
             'admin/profiles/main': fixture('profile'),
-            'admin/rate-cards': fixture('customers'),
+            'admin/price-lists': fixture('customers'),
         });
         this.owner.register('route:test-preview', PreviewRoute);
 
@@ -51,8 +51,8 @@ module('Unit | Route | console routes', (hooks) => {
         api(this.owner, {
             'admin/profiles': fixture('profiles'),
             'admin/profiles/main': fixture('profile'),
-            'admin/rate-cards': { ...fixture('customers'), total: 80 },
-            'admin/rate-cards/later': customer,
+            'admin/price-lists': { ...fixture('customers'), total: 80 },
+            'admin/price-lists/later': customer,
         });
         this.owner.register('route:test-preview', PreviewRoute);
 

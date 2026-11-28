@@ -125,7 +125,7 @@ module('Integration | Component | pricing/quote-preview', (hooks) => {
         assert.strictEqual(this.sent[0].profile, 'main');
         assert.strictEqual(this.sent[0].customer, undefined);
         assert.strictEqual(this.sent[0].distance_meters, 12500, 'km in meters');
-        assert.dom('[data-test-row-select]').doesNotExist('no rate card without a customer');
+        assert.dom('[data-test-row-select]').doesNotExist('no price list without a customer');
     });
 
     test('a pricing failure is shown in words', async function (assert) {

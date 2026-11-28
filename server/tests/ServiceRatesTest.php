@@ -16,7 +16,7 @@ beforeEach(function () {
 });
 
 test('tiers can take their limit and price from row columns', function () {
-    $profile = Profiles::append($this->profile, 'rate_tables.0.columns', [
+    $profile = Profiles::append($this->profile, 'price_tables.0.columns', [
         'key'      => 'included',
         'type'     => 'integer',
         'required' => true,
@@ -39,7 +39,7 @@ test('tiers can take their limit and price from row columns', function () {
 });
 
 test('a blank tier limit stops pricing only when the order reaches it', function (int $entities, ?string $stops) {
-    $profile = Profiles::append($this->profile, 'rate_tables.0.columns', [
+    $profile = Profiles::append($this->profile, 'price_tables.0.columns', [
         'key'      => 'included',
         'type'     => 'integer',
         'required' => false,
@@ -210,7 +210,7 @@ test('a fixed rate from a value or a column', function (array $amount, int $cent
         'key'        => 'tiered',
         'name'       => 'Fixed',
         'product'    => 'TIERED',
-        'rate_table' => 'rows',
+        'price_table' => 'rows',
         'line_name'  => ['text' => 'Fixed'],
         'method'     => 'fixed_rate',
         'fixed_rate' => ['amount' => $amount],
@@ -258,7 +258,7 @@ test('the maximum distance is checked before rounding', function () {
     Orders::price(['profile' => $profile, 'service_rate' => 'distance', 'row' => null, 'distance_meters' => 1000400]);
 })->throws(PricingFailed::class, 'enhanced-pricing.pricing.distance-too-long');
 
-test('a service rate with a rate table needs a row', function () {
+test('a service rate with a price table needs a row', function () {
     Orders::price(['profile' => $this->profile, 'row' => null]);
 })->throws(PricingFailed::class, 'enhanced-pricing.pricing.row-required');
 

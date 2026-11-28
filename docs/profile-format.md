@@ -4,7 +4,7 @@ A pricing profile describes everything an organization charges for: its
 products, the kinds of shipment it offers, the fees it adds and the charges
 staff can add by hand. Its values are the global defaults for every customer
 of the organization. A customer can override some of those values, and its
-rate cards hold its own rates.
+price lists hold its own rates.
 
 The extension uses Fleet-Ops' own pricing words: service rate, tiers, per
 meter, fixed rate, base fee, entity and entity type, parcel fee, peak hours
@@ -83,7 +83,7 @@ line name are shown with up to 3 decimals, for example `Parcel fee (1.751 kg)`.
   "attributes": [],
   "entity_types": [],
   "default_entity_type": "standard",
-  "rate_tables": [],
+  "price_tables": [],
   "service_rates": [],
   "fees": [],
   "subtotal_fees": [],
@@ -101,7 +101,7 @@ line name are shown with up to 3 decimals, for example `Parcel fee (1.751 kg)`.
 | `attributes` | optional, default `[]` |
 | `entity_types` | at least one entity type |
 | `default_entity_type` | key of the type for entities with none |
-| `rate_tables` | optional, default `[]` |
+| `price_tables` | optional, default `[]` |
 | `service_rates` | at least one service rate |
 | `fees` | optional, default `[]` |
 | `subtotal_fees` | optional, default `[]` |
@@ -120,8 +120,8 @@ to the engine. Peak hours and rule dates follow that timezone too.
 ```
 
 Every invoice line carries one product, and the line's billing code is that
-product's code, unless a service rate takes it from the rate card row (see
-[Billing codes from the rate card row](#billing-codes-from-the-rate-card-row)).
+product's code, unless a service rate takes it from the price list row (see
+[Billing codes from the price list row](#billing-codes-from-the-price-list-row)).
 Codes are unique. Each service rate, each entity type with its own price,
 each fee, subtotal fee and manual charge names its product. Several rules may
 share a product.
@@ -183,13 +183,13 @@ service fee prices it.
 - Without `own_price`, the entity counts in the service rate's tiers and is
   billed under the service rate's product.
 - With `own_price`, on a service rate priced in tiers, the entity is not
-  counted in the tiers. It is billed on its own line, at the rate card row's
+  counted in the tiers. It is billed on its own line, at the price list row's
   value in `column`, under `product`. On a per-meter or fixed-rate service
   rate, `own_price` is not used: the entity is billed under the service rate's
   product.
 
 When any entity type has `own_price`, every service rate priced in tiers must
-have a rate table, and each `own_price.column` must be a money column of that
+have a price table, and each `own_price.column` must be a money column of that
 table. `default_entity_type`
 is used for entities that have no type. An entity with a type the profile does
 not know stops pricing.
@@ -198,9 +198,9 @@ Each entity is billed under one product: its *billing product*. Fees that count
 entities count those whose billing product is in their `applies_to`, and only
 when the order has a line of more than $0 for that product.
 
-## Rate tables
+## Price tables
 
-A rate table is the layout of a customer's rate card rows: typed columns and
+A price table is the layout of a customer's price list rows: typed columns and
 the columns that form a row's key.
 
 ```json
@@ -227,8 +227,8 @@ row and rule.
 
 ### Editing rows
 
-A customer's rows are edited in the console, on the customer's screen: each rate card has a grid
-for each rate table, with the table's columns in order. Type in a cell or paste a block copied from
+A customer's rows are edited in the console, on the customer's screen: each price list has a grid
+for each price table, with the table's columns in order. Type in a cell or paste a block copied from
 Excel; money is typed in the profile's currency (`12.50`, or `500` in yen), not in minor units.
 Saving replaces the table's rows on that card with the grid's, using the same checks as any other
 save, so one bad row refuses the save and names its row. A save from a grid that another person
@@ -246,7 +246,7 @@ replaces as before. The saved rows
 can be downloaded as CSV or XLSX and uploaded again unchanged; text that a spreadsheet could run as
 a formula is quoted in a CSV and written as plain text in an XLSX.
 
-Saving and uploading need the `manage rate-card` permission; downloading needs it or
+Saving and uploading need the `manage price-list` permission; downloading needs it or
 `manage pricing-profile`.
 
 ## Service rates
@@ -258,7 +258,7 @@ Every order has one service rate. It decides the service fee.
   "key": "route",
   "name": "Route delivery",
   "product": "ROUTE",
-  "rate_table": "routes",
+  "price_table": "routes",
   "line_name": { "column": "code" },
   "billing_code_column": null,
   "method": "tiers",
@@ -275,26 +275,26 @@ Every order has one service rate. It decides the service fee.
 | --- | --- |
 | `key`, `product` | as for every rule |
 | `name` | label in the order form's rate picker and in messages |
-| `rate_table` | optional, default `null`: table whose row the order picks |
+| `price_table` | optional, default `null`: table whose row the order picks |
 | `line_name` | `{ "text": name }`, `{ "column": key }` of a text column, or both |
 | `billing_code_column` | optional, default `null`: a text column; see below |
 | `method` | `tiers`, `per_meter` or `fixed_rate` |
 | `minimum` | optional, default `null`: money, the lowest service fee |
 | `enabled` | optional, default `true`; `false` refuses orders using it |
 
-A service rate with a `rate_table` needs a row from one of the customer's rate
+A service rate with a `price_table` needs a row from one of the customer's rate
 cards; one without needs none. A `{ "column": ... }` reference needs a
-`rate_table` that has that column. Only the field for the `method` is allowed:
+`price_table` that has that column. Only the field for the `method` is allowed:
 `tiers`, `per_meter` or `fixed_rate`.
 
-### Billing codes from the rate card row
+### Billing codes from the price list row
 
 Each invoice line has a billing code: the code it is billed under, which
 Ledger and accounting can map. A line's billing code is its product's code,
 except when a service rate names a `billing_code_column`. Then its service
 fee lines, including a service fee raised to its minimum, are billed under the
-code in that column of the order's rate card row. Each route on a customer's
-rate card can then bill under its own code, such as `4010-NORTH`, without a
+code in that column of the order's price list row. Each route on a customer's
+price list can then bill under its own code, such as `4010-NORTH`, without a
 new product in the profile for each route. The column may be the row's own
 key column, such as `code`, or a column of its own.
 
@@ -315,7 +315,7 @@ as stale, as for any row that no longer fits. If such a row is still used,
 pricing stops with a message naming the customer, card, row and rule, so no
 line is billed under the wrong code.
 
-Anyone who may manage rate cards can set a row's billing code.
+Anyone who may manage price lists can set a row's billing code.
 
 ### Tiers
 
@@ -469,9 +469,9 @@ left off.
 
 An `amount` (on a peak hours fee, an additional fee or a flat subtotal fee) is
 a number of minor units, written as the number or as `{ "value": 2200 }`, or a
-money column of a rate table: `{ "column": "second", "rate_table": "rows" }`.
+money column of a price table: `{ "column": "second", "price_table": "rows" }`.
 Both tables and columns are chosen from lists in the console. The column is
-read from the order's rate card row, so the order's service rate must use that
+read from the order's price list row, so the order's service rate must use that
 table; otherwise pricing stops, because there is no row of the table to read. A
 blank cell stops pricing too. With `if_missing: "skip"` the fee is left off
 instead, in both cases. The profile is refused when the table does not exist or
@@ -823,7 +823,7 @@ override can't set one the profile leaves `null` or clear one it sets: that
 would turn a flat charge into an entered one, or an hourly one into a flat one.
 
 The structure can't be overridden: products, service rates, entity types,
-attributes, rate tables, the kind of each fee, each charge's mode and how it is
+attributes, price tables, the kind of each fee, each charge's mode and how it is
 charged (including whether a manual charge is flat, entered or by quantity),
 the distance unit and maximum distance, and rule dates. An override is
 checked when it is loaded: its path must name a rule the profile has and a
@@ -844,8 +844,8 @@ effect before its date, else the profile's value. Values of 0, lists such as
 override checks run first, so a save that has both an invalid override and a
 large change is refused for the invalid override.
 
-A customer's rate cards are not overrides: they are the customer's own rates,
-rows of the profile's rate tables.
+A customer's price lists are not overrides: they are the customer's own rates,
+rows of the profile's price tables.
 
 ## Dated changes
 
@@ -916,8 +916,8 @@ same changes and still stops, as above, for data stored some other way.
 | --- | --- |
 | Products, fees and subtotal fees | 50 each |
 | Service rates, entity types, attributes, manual charges | 20 each |
-| Rate tables, holiday lists | 10 each |
-| Columns in a rate table | 30 |
+| Price tables, holiday lists | 10 each |
+| Columns in a price table | 30 |
 | Tiers or thresholds in one rule | 10 |
 | Choices in one attribute | 50 |
 | Dates in one holiday list | 400 |

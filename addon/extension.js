@@ -16,7 +16,7 @@ export default {
                 route: 'console.enhanced-pricing',
                 icon: 'tags',
                 priority: 5,
-                description: 'Pricing profiles, customer rate cards and overrides, subtotal fees and quote previews.',
+                description: 'Pricing profiles, customer price lists and overrides, subtotal fees and quote previews.',
                 shortcuts: [
                     { id: 'enhanced-pricing-profiles', title: 'Pricing profiles', icon: 'tags', route: 'console.enhanced-pricing.profiles' },
                     { id: 'enhanced-pricing-preview', title: 'Quote preview', icon: 'calculator', route: 'console.enhanced-pricing.preview' },

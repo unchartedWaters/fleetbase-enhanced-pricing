@@ -9,13 +9,13 @@ import { parseTsv, pastedCell, cellsToValues, bytesToBase64, saveFile } from '..
 const MAX_ROWS = 2000;
 const MAX_BYTES = 2 * 1024 * 1024;
 
-// One customer's rows of one rate table on one card, as a grid like a spreadsheet: type in a cell,
+// One customer's rows of one price table on one card, as a grid like a spreadsheet: type in a cell,
 // Enter and the arrow keys move between rows, a block copied from Excel pastes across cells and
 // rows, rows are added and deleted. Save replaces the table's rows with the grid's; the server
 // checks every row with pricing's own rules and refuses the save with a message at the cell. A file
 // can be uploaded (added to the rows, or replacing them) and the saved rows downloaded.
 // The server decides what is valid; the grid only reads what was typed (utils/grid.js).
-export default class PricingRateGridComponent extends Component {
+export default class PricingPriceListGridComponent extends Component {
     @service pricingApi;
     @service intl;
 
@@ -246,7 +246,7 @@ export default class PricingRateGridComponent extends Component {
     }
 
     url(action) {
-        return `admin/rate-cards/${this.pricingApi.segment(this.args.customer)}/${action}`;
+        return `admin/price-lists/${this.pricingApi.segment(this.args.customer)}/${action}`;
     }
 
     // Sends a save or an import. A save keeps the grid as typed; an import shows the file's rows,

@@ -26,8 +26,8 @@ export default {
                 "max": 20
             },
             {
-                "key": "rate_tables",
-                "kind": "rate_table",
+                "key": "price_tables",
+                "kind": "price_table",
                 "list": true,
                 "max": 10
             },
@@ -215,7 +215,7 @@ export default {
                     }
                 ]
             },
-            "rate_table": {
+            "price_table": {
                 "fields": [
                     {
                         "name": "key",
@@ -278,9 +278,9 @@ export default {
                         "ref": "products"
                     },
                     {
-                        "name": "rate_table",
+                        "name": "price_table",
                         "type": "ref",
-                        "ref": "rate_tables",
+                        "ref": "price_tables",
                         "nullable": true,
                         "optional": true,
                         "default": null
@@ -533,7 +533,7 @@ export default {
                                 "column": {
                                     "type": "ref",
                                     "ref": "money_columns",
-                                    "with": "rate_table"
+                                    "with": "price_table"
                                 }
                             },
                             "when": {
@@ -730,7 +730,7 @@ export default {
                                 "column": {
                                     "type": "ref",
                                     "ref": "money_columns",
-                                    "with": "rate_table"
+                                    "with": "price_table"
                                 }
                             },
                             "when": {
@@ -930,7 +930,7 @@ export default {
                                 "column": {
                                     "type": "ref",
                                     "ref": "money_columns",
-                                    "with": "rate_table"
+                                    "with": "price_table"
                                 }
                             },
                             "optional": true,
@@ -1176,7 +1176,7 @@ export default {
                     }
                 ],
                 "default_entity_type": "standard",
-                "rate_tables": [
+                "price_tables": [
                     {
                         "key": "rows",
                         "columns": [
@@ -1216,7 +1216,7 @@ export default {
                         "key": "tiered",
                         "name": "Tiered delivery",
                         "product": "TIERED",
-                        "rate_table": "rows",
+                        "price_table": "rows",
                         "line_name": {
                             "text": "Tiered delivery"
                         },
@@ -1252,7 +1252,7 @@ export default {
                         "key": "distance",
                         "name": "Distance delivery",
                         "product": "DISTANCE",
-                        "rate_table": null,
+                        "price_table": null,
                         "line_name": {
                             "text": "Distance"
                         },

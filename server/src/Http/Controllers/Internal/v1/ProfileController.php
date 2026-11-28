@@ -26,7 +26,7 @@ class ProfileController extends ConsoleController
 
     public function index(Request $request): JsonResponse
     {
-        $refused = Authorizer::refusal($request, Authorizer::PROFILES, Authorizer::RATE_CARDS);
+        $refused = Authorizer::refusal($request, Authorizer::PROFILES, Authorizer::PRICE_LISTS);
         if ($refused !== null) {
             return $refused;
         }
@@ -36,7 +36,7 @@ class ProfileController extends ConsoleController
 
     public function show(Request $request, string $key): JsonResponse
     {
-        $refused = Authorizer::refusal($request, Authorizer::PROFILES, Authorizer::RATE_CARDS);
+        $refused = Authorizer::refusal($request, Authorizer::PROFILES, Authorizer::PRICE_LISTS);
         if ($refused !== null) {
             return $refused;
         }

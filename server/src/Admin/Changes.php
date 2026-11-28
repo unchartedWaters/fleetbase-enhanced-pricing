@@ -60,7 +60,7 @@ final class Changes
         foreach (R::items($state->normalized['subtotal_fees'] ?? []) as $fee) {
             $field  = $fee['mode'] === 'percentage' ? 'percentage' : 'amount';
             if (is_array($fee[$field])) {
-                continue; // an amount read from a rate table changes with the table's rows
+                continue; // an amount read from a price table changes with the table's rows
             }
             $path   = 'subtotal_fees.' . R::text($fee['key']) . '.' . $field;
             $fees[] = [

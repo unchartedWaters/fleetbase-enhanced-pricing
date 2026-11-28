@@ -18,7 +18,7 @@ export default class ProfilesDetailsCustomersRoute extends Route {
         if (sort === '-name') {
             query.sort = sort;
         }
-        const customers = await this.pricingApi.get('admin/rate-cards', query);
+        const customers = await this.pricingApi.get('admin/price-lists', query);
 
         return { ...parent, customers, q, stale, sort };
     }

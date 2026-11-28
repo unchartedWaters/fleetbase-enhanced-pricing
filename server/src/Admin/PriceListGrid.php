@@ -4,8 +4,8 @@ namespace Fleetbase\EnhancedPricing\Admin;
 
 use Fleetbase\EnhancedPricing\Models\Customer;
 use Fleetbase\EnhancedPricing\Models\Profile;
-use Fleetbase\EnhancedPricing\Models\RateCard;
-use Fleetbase\EnhancedPricing\Models\RateCardRow;
+use Fleetbase\EnhancedPricing\Models\PriceList;
+use Fleetbase\EnhancedPricing\Models\PriceListRow;
 use Fleetbase\EnhancedPricing\Profile\Problem;
 use Fleetbase\EnhancedPricing\Store\PricingStore;
 use Fleetbase\EnhancedPricing\Store\RowCheck;
@@ -14,7 +14,7 @@ use Fleetbase\EnhancedPricing\Store\StoreRefused;
 use Illuminate\Database\UniqueConstraintViolationException;
 
 /**
- * The console's rate table grid: one customer's rows of one rate table, saved from the grid or a
+ * The console's price table grid: one customer's rows of one price table, saved from the grid or a
  * file, and written out as a file. Rows are checked by the store, the same rules pricing uses, so
  * a refused save names the grid or file row at fault and writes nothing.
  *
@@ -26,7 +26,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
  * any other read: two saves made together queue up, and the second sees the first's rows and is
  * refused. A file import with replace checks the token when one is sent; a loader sends none.
  */
-final class RateGrid
+final class PriceListGrid
 {
     public const MAX_LABEL = 100;
 
@@ -47,12 +47,12 @@ final class RateGrid
      * A fingerprint of a table's rows on a card: which rows there are, what each holds and when it
      * last changed. The values are part of it because updated_at has a resolution of one second.
      *
-     * @param list<RateCardRow> $rows
+     * @param list<PriceListRow> $rows
      */
     public static function token(array $rows): string
     {
         $parts = array_map(
-            static fn (RateCardRow $row): string => $row->uuid . '|' . $row->updated_at . '|' . json_encode($row->values),
+            static fn (PriceListRow $row): string => $row->uuid . '|' . $row->updated_at . '|' . json_encode($row->values),
             $rows,
         );
         sort($parts);
@@ -87,7 +87,7 @@ final class RateGrid
             throw AdminRefused::invalid('import-not-text');
         }
         [, $table, $currency] = $this->target($customerUuid, $tableKey);
-        $rows                 = RateSheet::parse($filename, $bytes, $table, $currency);
+        $rows                 = PriceListSheet::parse($filename, $bytes, $table, $currency);
 
         // A file replaces on request only, and never with nothing. It is checked against the grid's
         // token only when one is sent: a loader replaces without one.
@@ -103,14 +103,14 @@ final class RateGrid
             throw AdminRefused::invalid('field-invalid', [], 'format');
         }
         [$customer, $table, $currency] = $this->target($customerUuid, $tableKey);
-        $card                          = RateCard::firstOf(RateCard::ofCompany($this->company)->whereKey($cardUuid));
+        $card                          = PriceList::firstOf(PriceList::ofCompany($this->company)->whereKey($cardUuid));
         if ($card === null || $card->pricing_customer_uuid !== $customer->uuid) {
             throw AdminRefused::notFound();
         }
         $rows = $this->tableRows($card, $tableKey);
-        usort($rows, static fn (RateCardRow $left, RateCardRow $right): int => json_encode($left->key_values) <=> json_encode($right->key_values));
-        $file = RateSheet::render($format, $table, $currency, array_map(
-            static fn (RateCardRow $row): array => $row->values ?? [],
+        usort($rows, static fn (PriceListRow $left, PriceListRow $right): int => json_encode($left->key_values) <=> json_encode($right->key_values));
+        $file = PriceListSheet::render($format, $table, $currency, array_map(
+            static fn (PriceListRow $row): array => $row->values ?? [],
             $rows,
         ));
 
@@ -155,8 +155,8 @@ final class RateGrid
                 // saveRows) is then already held.
                 $this->context->lock($profile);
                 $customer = $this->customer($customerUuid);
-                $card     = RateCard::firstOf(
-                    RateCard::ofCompany($this->company)->where('pricing_customer_uuid', $customer->uuid)->where('label', $label),
+                $card     = PriceList::firstOf(
+                    PriceList::ofCompany($this->company)->where('pricing_customer_uuid', $customer->uuid)->where('label', $label),
                 ) ?? $this->store->saveCard($customer, $label);
                 if ($replace && $checkToken) {
                     $existing = $this->tableRows($card, $tableKey);
@@ -219,7 +219,7 @@ final class RateGrid
     }
 
     /**
-     * @return array{0: Customer, 1: array<string, mixed>, 2: string, 3: Profile} the customer, the rate table of its profile, the profile's currency and the profile
+     * @return array{0: Customer, 1: array<string, mixed>, 2: string, 3: Profile} the customer, the price table of its profile, the profile's currency and the profile
      */
     private function target(string $customerUuid, string $tableKey): array
     {
@@ -234,12 +234,12 @@ final class RateGrid
     }
 
     /**
-     * @return list<RateCardRow>
+     * @return list<PriceListRow>
      */
-    private function tableRows(RateCard $card, string $tableKey): array
+    private function tableRows(PriceList $card, string $tableKey): array
     {
-        return RateCardRow::listOf(
-            RateCardRow::ofCompany($this->company)->where('rate_card_uuid', $card->uuid)->where('table_key', $tableKey),
+        return PriceListRow::listOf(
+            PriceListRow::ofCompany($this->company)->where('price_list_uuid', $card->uuid)->where('table_key', $tableKey),
         );
     }
 }

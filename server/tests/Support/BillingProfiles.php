@@ -6,7 +6,7 @@ use Fleetbase\EnhancedPricing\Pricing\Quote;
 use Fleetbase\EnhancedPricing\Pricing\QuoteLine;
 
 /**
- * The example profile with a `billing_code` column on its rate table, read by the tiered rate.
+ * The example profile with a `billing_code` column on its price table, read by the tiered rate.
  */
 final class BillingProfiles
 {
@@ -17,7 +17,7 @@ final class BillingProfiles
      */
     public static function profile(bool $subtotalFees = false): array
     {
-        $profile = Profiles::append(Profiles::example(), 'rate_tables.0.columns', [
+        $profile = Profiles::append(Profiles::example(), 'price_tables.0.columns', [
             'key'  => 'billing_code',
             'type' => 'text',
         ]);

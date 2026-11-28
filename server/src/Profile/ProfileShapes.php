@@ -38,7 +38,7 @@ final class ProfileShapes
             'attributes'          => S::optional(S::listOf(S::type('raw'), 0, 20), []),
             'entity_types'        => S::listOf(S::type('raw'), 1, 20),
             'default_entity_type' => S::type('key'),
-            'rate_tables'         => S::optional(S::listOf(S::object(self::rateTable()), 0, 10), []),
+            'price_tables'         => S::optional(S::listOf(S::object(self::priceTable()), 0, 10), []),
             'service_rates'       => S::listOf(S::type('raw'), 1, 20),
             'fees'                => S::optional(S::listOf(S::type('raw'), 0, 50), []),
             'subtotal_fees'       => S::optional(S::listOf(S::type('raw'), 0, 50), []),
@@ -111,7 +111,7 @@ final class ProfileShapes
             'key'                 => S::type('key'),
             'name'                => S::type('text'),
             'product'             => S::type('code'),
-            'rate_table'          => S::optional(S::nullable(S::type('key'))),
+            'price_table'          => S::optional(S::nullable(S::type('key'))),
             'line_name'           => S::type('raw'),
             'billing_code_column' => S::optional(S::nullable(S::type('key'))),
             'method'              => S::type('raw'),
@@ -352,7 +352,7 @@ final class ProfileShapes
     /**
      * @return array<string, array<string, mixed>>
      */
-    public static function rateTable(): array
+    public static function priceTable(): array
     {
         return [
             'key'     => S::type('key'),

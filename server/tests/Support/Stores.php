@@ -7,8 +7,8 @@ use Fleetbase\EnhancedPricing\Models\DatedChange;
 use Fleetbase\EnhancedPricing\Models\ManualCharge;
 use Fleetbase\EnhancedPricing\Models\Profile;
 use Fleetbase\EnhancedPricing\Models\ProfileVersion;
-use Fleetbase\EnhancedPricing\Models\RateCard;
-use Fleetbase\EnhancedPricing\Models\RateCardRow;
+use Fleetbase\EnhancedPricing\Models\PriceList;
+use Fleetbase\EnhancedPricing\Models\PriceListRow;
 use Fleetbase\EnhancedPricing\Store\PricingStore;
 use Fleetbase\EnhancedPricing\Store\StoreRefused;
 
@@ -54,7 +54,7 @@ final class Stores
         );
     }
 
-    public static function card(string $company = 'a', ?Customer $customer = null, string $label = 'Main'): RateCard
+    public static function card(string $company = 'a', ?Customer $customer = null, string $label = 'Main'): PriceList
     {
         return self::for($company)->saveCard($customer ?? self::customer($company), $label);
     }
@@ -95,8 +95,8 @@ final class Stores
      *     profile: Profile,
      *     version: ProfileVersion,
      *     customer: Customer,
-     *     card: RateCard,
-     *     row: RateCardRow,
+     *     card: PriceList,
+     *     row: PriceListRow,
      *     change: DatedChange,
      *     charge: ManualCharge,
      * }

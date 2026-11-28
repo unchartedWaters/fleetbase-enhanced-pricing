@@ -35,7 +35,7 @@ final class RuleSupport
     }
 
     /**
-     * The rule's amount: a number, or a money column of the order's rate card row. Null when it is
+     * The rule's amount: a number, or a money column of the order's price list row. Null when it is
      * missing and the rule says skip.
      *
      * @param array<string, mixed> $rule
@@ -87,18 +87,18 @@ final class RuleSupport
 
     /**
      * The value of the reference's column in the order's row. Pricing stops (or the fee is left off,
-     * with if_missing skip) when the order's rate card is not for the table the fee reads.
+     * with if_missing skip) when the order's price list is not for the table the fee reads.
      *
      * @param array<string, mixed> $rule
      * @param array<string, mixed> $reference
      */
     private function cell(array $rule, array $reference): mixed
     {
-        $table  = R::text($reference['rate_table'] ?? '');
+        $table  = R::text($reference['price_table'] ?? '');
         $column = R::text($reference['column'] ?? '');
         $name   = R::text($rule['name']);
         $skip   = ($rule['if_missing'] ?? 'stop') === 'skip';
-        if ($this->order->row === null || ($this->order->serviceRate['rate_table'] ?? null) !== $table) {
+        if ($this->order->row === null || ($this->order->serviceRate['price_table'] ?? null) !== $table) {
             if ($skip) {
                 return null;
             }

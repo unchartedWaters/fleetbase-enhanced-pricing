@@ -48,7 +48,7 @@ final class Customer extends PricingModel
 
     public function hasCards(): bool
     {
-        return RateCard::ofCompany($this->company_uuid)->where('pricing_customer_uuid', $this->uuid)->exists();
+        return PriceList::ofCompany($this->company_uuid)->where('pricing_customer_uuid', $this->uuid)->exists();
     }
 
     protected static function booted(): void

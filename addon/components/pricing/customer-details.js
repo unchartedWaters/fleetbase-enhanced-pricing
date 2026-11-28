@@ -6,7 +6,7 @@ import { formatMoney, formatValue } from '../../utils/money';
 
 // One customer of a profile. Overrides are read-only (they change only through a loader); each is
 // shown in its unit next to the profile's own value and the dated change in effect. Each card's
-// rows are shown with money columns in the profile's currency, and edited in a grid per rate table.
+// rows are shown with money columns in the profile's currency, and edited in a grid per price table.
 export default class PricingCustomerDetailsComponent extends Component {
     @service pricingApi;
 
@@ -27,7 +27,7 @@ export default class PricingCustomerDetailsComponent extends Component {
         this.cardProblems = [];
         this.cardRefusal = null;
         try {
-            await this.pricingApi.put(`admin/rate-cards/${this.pricingApi.segment(this.args.customer.uuid)}/rows`, { card: label, table: this.tables[0].key, rows: [], replace: true });
+            await this.pricingApi.put(`admin/price-lists/${this.pricingApi.segment(this.args.customer.uuid)}/rows`, { card: label, table: this.tables[0].key, rows: [], replace: true });
             this.newCard = '';
             await this.args.onChanged?.();
         } catch (refusal) {

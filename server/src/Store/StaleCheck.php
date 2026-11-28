@@ -6,15 +6,15 @@ use Fleetbase\EnhancedPricing\Models\Customer;
 use Fleetbase\EnhancedPricing\Models\DatedChange;
 use Fleetbase\EnhancedPricing\Models\PricingModel;
 use Fleetbase\EnhancedPricing\Models\Profile;
-use Fleetbase\EnhancedPricing\Models\RateCard;
-use Fleetbase\EnhancedPricing\Models\RateCardRow;
+use Fleetbase\EnhancedPricing\Models\PriceList;
+use Fleetbase\EnhancedPricing\Models\PriceListRow;
 use Fleetbase\EnhancedPricing\Profile\ChangeValidator;
 use Fleetbase\EnhancedPricing\Profile\OverrideValidator;
 use Fleetbase\EnhancedPricing\Profile\Problem;
 
 /**
  * Checks every entry stored against a profile, its customers' overrides, its live dated changes
- * and its customers' rate card rows, against a new version of the profile. Each entry carries a
+ * and its customers' price list rows, against a new version of the profile. Each entry carries a
  * fingerprint of what was checked, so a second pass inside the profile lock rechecks only what
  * changed since the first. Entries keep the record's class and uuid, not the record, and rows are
  * read in chunks, so a large profile isn't held in memory.
@@ -66,11 +66,11 @@ final class StaleCheck
         }
         // The uuid lists go to the database in chunks: one query cannot bind more than 65,535 values.
         foreach (array_chunk(array_map(self::uuid(...), $customers), self::CHUNK) as $customerChunk) {
-            $cards = RateCard::ofCompany($this->company);
+            $cards = PriceList::ofCompany($this->company);
             $cards->getQuery()->whereIn('pricing_customer_uuid', $customerChunk);
-            foreach (array_chunk(array_map(self::uuid(...), RateCard::listOf($cards)), self::CHUNK) as $cardChunk) {
-                $rows = RateCardRow::ofCompany($this->company);
-                $rows->getQuery()->whereIn('rate_card_uuid', $cardChunk);
+            foreach (array_chunk(array_map(self::uuid(...), PriceList::listOf($cards)), self::CHUNK) as $cardChunk) {
+                $rows = PriceListRow::ofCompany($this->company);
+                $rows->getQuery()->whereIn('price_list_uuid', $cardChunk);
                 $rows->chunkById(self::CHUNK, function (iterable $chunk) use (&$entries, $earlier): void {
                     foreach ($chunk as $row) {
                         $entries[$row->uuid] = $this->reuse($earlier, $row, 'row', $this->row(...));
@@ -154,7 +154,7 @@ final class StaleCheck
      */
     private function row(PricingModel $row): array
     {
-        if ($row instanceof RateCardRow === false) {
+        if ($row instanceof PriceListRow === false) {
             return [];
         }
         $table = RowCheck::table($this->normalized, $row->table_key);
@@ -224,7 +224,7 @@ final class StaleCheck
     {
         $fields = match (true) {
             $model instanceof Customer    => [$model->profile_uuid, $model->overrides],
-            $model instanceof RateCardRow => [$model->table_key, $model->row_key, $model->values],
+            $model instanceof PriceListRow => [$model->table_key, $model->row_key, $model->values],
             $model instanceof DatedChange => [$model->path, $model->value, $model->effective_from, $model->live],
             default                       => [],
         };

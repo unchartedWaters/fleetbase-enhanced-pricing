@@ -10,7 +10,7 @@ use Fleetbase\EnhancedPricing\Tests\Support\Profiles;
 use Fleetbase\EnhancedPricing\Tests\Support\Stores;
 
 // Profiles and their versions: numbering, the fixed units, and the check of every stored
-// override, dated change and rate card row when a new version is saved.
+// override, dated change and price list row when a new version is saved.
 
 beforeEach(function () {
     Database::fresh();
@@ -145,7 +145,7 @@ test('an amount cannot switch between a number and a table column under an overr
     string $setup,
 ) {
     $profile = Stores::profile();
-    $column  = ['column' => 'first', 'rate_table' => 'rows'];
+    $column  = ['column' => 'first', 'price_table' => 'rows'];
     if ($setup === 'override') {
         Stores::customer('a', $profile, ['fees.extra_handling.amount' => 2000]);
     } else {
@@ -159,7 +159,7 @@ test('an amount cannot switch between a number and a table column under an overr
 
 test('a number and a column can swap when nothing names the rule', function () {
     $profile = Stores::profile();
-    $column  = ['column' => 'first', 'rate_table' => 'rows'];
+    $column  = ['column' => 'first', 'price_table' => 'rows'];
 
     $version = Stores::for()->addVersion($profile, Profiles::set(Profiles::example(), 'fees.0.amount', $column));
 
@@ -257,7 +257,7 @@ test('a row that no longer fits is stale', function () {
     $profile  = Stores::profile();
     $card     = Stores::card('a', Stores::customer('a', $profile));
     $row      = Stores::for()->saveRows($card, 'rows', [['values' => Stores::row()]])[0];
-    $required = Profiles::set(Profiles::example(), 'rate_tables.0.columns.4.required', true);
+    $required = Profiles::set(Profiles::example(), 'price_tables.0.columns.4.required', true);
 
     expect(Stores::refusal(fn () => Stores::for()->addVersion($profile, $required)))->toBe(['stale-entries']);
 
@@ -349,7 +349,7 @@ test('a stale row is found when the profile has more customers and cards than on
         $last = $store->saveCard($store->saveCustomer($contact, $profile), 'Main');
     }
     $row      = $store->saveRows($last, 'rows', [['values' => Stores::row()]])[0];
-    $required = Profiles::set(Profiles::example(), 'rate_tables.0.columns.4.required', true);
+    $required = Profiles::set(Profiles::example(), 'price_tables.0.columns.4.required', true);
 
     try {
         $store->addVersion($profile, $required);

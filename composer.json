@@ -1,7 +1,7 @@
 {
     "name": "unchartedwaters/enhanced-pricing-api",
     "version": "0.0.1",
-    "description": "Price Fleet-Ops orders from pricing profiles: per-customer rate cards and overrides, fees, subtotal fees and manual charges.",
+    "description": "Price Fleet-Ops orders from pricing profiles: per-customer price lists and overrides, fees, subtotal fees and manual charges.",
     "keywords": [
         "fleetbase",
         "fleetbase-extension",

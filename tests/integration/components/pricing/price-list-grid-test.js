@@ -4,8 +4,8 @@ import Service from '@ember/service';
 import { hbs } from 'ember-cli-htmlbars';
 import { setupEngineRenderingTest, fixture } from 'dummy/tests/helpers/engine';
 
-// The rate table grid: edit like a spreadsheet, save the table's rows, upload and download.
-module('Integration | Component | pricing/rate-grid', (hooks) => {
+// The price table grid: edit like a spreadsheet, save the table's rows, upload and download.
+module('Integration | Component | pricing/price-list-grid', (hooks) => {
     setupEngineRenderingTest(hooks);
 
     const table = {
@@ -68,12 +68,12 @@ module('Integration | Component | pricing/rate-grid', (hooks) => {
     }
 
     async function open() {
-        await render(hbs`<Pricing::RateGrid @customer="cust" @card={{this.card}} @table={{this.table}} @currency="USD" @onChanged={{this.onChanged}} />`);
+        await render(hbs`<Pricing::PriceListGrid @customer="cust" @card={{this.card}} @table={{this.table}} @currency="USD" @onChanged={{this.onChanged}} />`);
         await click('[data-test-grid-toggle]');
     }
 
     test('the grid is closed until opened, and shows the saved rows with money as decimals', async function (assert) {
-        await render(hbs`<Pricing::RateGrid @customer="cust" @card={{this.card}} @table={{this.table}} @currency="USD" />`);
+        await render(hbs`<Pricing::PriceListGrid @customer="cust" @card={{this.card}} @table={{this.table}} @currency="USD" />`);
 
         assert.dom('[data-test-grid-table]').doesNotExist();
         assert.dom('[data-test-grid-toggle]').includesText('2 rows');
@@ -98,7 +98,7 @@ module('Integration | Component | pricing/rate-grid', (hooks) => {
 
         assert.deepEqual(this.calls[0], {
             method: 'put',
-            path: 'admin/rate-cards/cust/rows',
+            path: 'admin/price-lists/cust/rows',
             data: {
                 card: 'Main',
                 table: 'rows',
@@ -241,7 +241,7 @@ module('Integration | Component | pricing/rate-grid', (hooks) => {
 
             assert.deepEqual(this.calls[0], {
                 method: 'post',
-                path: 'admin/rate-cards/cust/import',
+                path: 'admin/price-lists/cust/import',
                 data: { card: 'Main', table: 'rows', filename: 'rows.csv', content: btoa('code,first\nR1,1\n'), replace: false, token: 'tok' },
             });
             assert.true(this.calls[1].data.replace);
@@ -332,6 +332,6 @@ module('Integration | Component | pricing/rate-grid', (hooks) => {
 
         await click('[data-test-download-csv]');
 
-        assert.deepEqual(this.calls[0], { method: 'get', path: 'admin/rate-cards/cust/export', data: { card: this.card.uuid, table: 'rows', format: 'csv' } });
+        assert.deepEqual(this.calls[0], { method: 'get', path: 'admin/price-lists/cust/export', data: { card: this.card.uuid, table: 'rows', format: 'csv' } });
     });
 });

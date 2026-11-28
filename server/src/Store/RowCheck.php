@@ -9,7 +9,7 @@ use Fleetbase\EnhancedPricing\Support\BillingCode;
 use Fleetbase\EnhancedPricing\Support\Exact;
 
 /**
- * Checks a rate card row against its rate table, by the same rules the engine applies when an
+ * Checks a price list row against its price table, by the same rules the engine applies when an
  * order uses the row (ServiceFee::checkRow), so a row that saves is a row that prices. A column that
  * a service rate reads its billing code from must hold a billing code (BillingCode). Also makes
  * the row's key: the key columns' values in the table's row_key order, as a JSON array, hashed.
@@ -25,7 +25,7 @@ final class RowCheck
      */
     public static function table(array $profile, string $key): ?array
     {
-        foreach (R::items($profile['rate_tables'] ?? []) as $table) {
+        foreach (R::items($profile['price_tables'] ?? []) as $table) {
             if ($table['key'] === $key) {
                 return $table;
             }

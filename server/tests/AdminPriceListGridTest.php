@@ -1,23 +1,23 @@
 <?php
 
 use Fleetbase\EnhancedPricing\Admin\AdminRefused;
-use Fleetbase\EnhancedPricing\Admin\RateGrid;
-use Fleetbase\EnhancedPricing\Models\RateCard;
-use Fleetbase\EnhancedPricing\Models\RateCardRow;
+use Fleetbase\EnhancedPricing\Admin\PriceListGrid;
+use Fleetbase\EnhancedPricing\Models\PriceList;
+use Fleetbase\EnhancedPricing\Models\PriceListRow;
 use Fleetbase\EnhancedPricing\Tests\Support\Database;
 use Fleetbase\EnhancedPricing\Tests\Support\Stores;
 use Illuminate\Database\Capsule\Manager as Capsule;
 
-// The console's rate table grid: save, import and export a customer's rows of one rate table.
+// The console's price table grid: save, import and export a customer's rows of one price table.
 
 beforeEach(function () {
     Database::fresh();
     Database::seed();
 });
 
-function grid(string $company = 'a'): RateGrid
+function grid(string $company = 'a'): PriceListGrid
 {
-    return new RateGrid(Database::company($company), static fn () => new DateTimeImmutable(Stores::NOW));
+    return new PriceListGrid(Database::company($company), static fn () => new DateTimeImmutable(Stores::NOW));
 }
 
 function gridRows(string ...$codes): array
@@ -38,11 +38,11 @@ function problemsOf(Closure $call): array
 
 function storedCodes(?string $label = null): array
 {
-    $query = RateCardRow::query();
+    $query = PriceListRow::query();
     if ($label !== null) {
-        $query->where('rate_card_uuid', RateCard::query()->where('label', $label)->value('uuid'));
+        $query->where('price_list_uuid', PriceList::query()->where('label', $label)->value('uuid'));
     }
-    $codes = array_map(static fn (RateCardRow $row) => $row->values['code'], $query->get()->all());
+    $codes = array_map(static fn (PriceListRow $row) => $row->values['code'], $query->get()->all());
     sort($codes);
 
     return $codes;
@@ -84,7 +84,7 @@ test('replacing needs the token of the rows the grid was loaded with', function 
         ->and(problemsOf(fn () => grid()->save($customer->uuid, 'North', 'rows', gridRows('R1'), true, null))[0])->toBe('rows-changed')
         ->and(storedCodes())->toBe(['R1', 'R2', 'R3']);
 
-    $current = RateGrid::token(RateCardRow::query()->get()->all());
+    $current = PriceListGrid::token(PriceListRow::query()->get()->all());
     grid()->save($customer->uuid, 'North', 'rows', gridRows('R1'), true, $current);
 
     expect(storedCodes())->toBe(['R1']);
@@ -93,14 +93,14 @@ test('replacing needs the token of the rows the grid was loaded with', function 
 test('the token changes when a row\'s values change, even within the same second', function () {
     $customer = Stores::customer('a');
     grid()->save($customer->uuid, 'North', 'rows', gridRows('R1'), false, null);
-    $before = RateGrid::token(RateCardRow::query()->get()->all());
+    $before = PriceListGrid::token(PriceListRow::query()->get()->all());
 
-    $row = RateCardRow::query()->firstOrFail();
-    Capsule::table('enhanced_pricing_rate_card_rows')->where('uuid', $row->uuid)
+    $row = PriceListRow::query()->firstOrFail();
+    Capsule::table('enhanced_pricing_price_list_rows')->where('uuid', $row->uuid)
         ->update(['values' => json_encode(['code' => 'R1', 'first' => 1001] + $row->values)]);
 
-    expect(RateGrid::token(RateCardRow::query()->get()->all()))->not->toBe($before)
-        ->and(RateCardRow::query()->firstOrFail()->updated_at->toString())->toBe($row->updated_at->toString());
+    expect(PriceListGrid::token(PriceListRow::query()->get()->all()))->not->toBe($before)
+        ->and(PriceListRow::query()->firstOrFail()->updated_at->toString())->toBe($row->updated_at->toString());
 });
 
 test('a unique key violation under a replace save is answered as rows-changed', function () {
@@ -108,10 +108,10 @@ test('a unique key violation under a replace save is answered as rows-changed', 
     grid()->save($customer->uuid, 'North', 'rows', gridRows('R1'), false, null);
     // Stands in for a writer that got the same row in first.
     Capsule::connection()->unprepared(
-        'CREATE TRIGGER race BEFORE INSERT ON enhanced_pricing_rate_card_rows BEGIN '
-        . "SELECT RAISE(ABORT, 'UNIQUE constraint failed: enhanced_pricing_rate_card_rows.row_key'); END",
+        'CREATE TRIGGER race BEFORE INSERT ON enhanced_pricing_price_list_rows BEGIN '
+        . "SELECT RAISE(ABORT, 'UNIQUE constraint failed: enhanced_pricing_price_list_rows.row_key'); END",
     );
-    $token = RateGrid::token(RateCardRow::query()->get()->all());
+    $token = PriceListGrid::token(PriceListRow::query()->get()->all());
 
     expect(problemsOf(fn () => grid()->save($customer->uuid, 'North', 'rows', gridRows('R1', 'R2'), true, $token)))
         ->toBe(['rows-changed', [['', 'admin.rows-changed']]])
@@ -128,7 +128,7 @@ test('an import that replaces checks the token when one is sent', function () {
         ->toBe(['rows-changed', [['', 'admin.rows-changed']]])
         ->and(storedCodes())->toBe(['R1', 'R2']);
 
-    $current = RateGrid::token(RateCardRow::query()->get()->all());
+    $current = PriceListGrid::token(PriceListRow::query()->get()->all());
     grid()->import($customer->uuid, 'North', 'rows', 'r.csv', $file, true, $current);
 
     expect(storedCodes())->toBe(['R3']);
@@ -158,7 +158,7 @@ test('a table with no rows can be replaced without a token', function () {
 test('an empty replace from a file is refused, an empty grid save is allowed', function () {
     $customer = Stores::customer('a');
     grid()->save($customer->uuid, 'North', 'rows', gridRows('R1'), false, null);
-    $token = RateGrid::token(RateCardRow::query()->get()->all());
+    $token = PriceListGrid::token(PriceListRow::query()->get()->all());
 
     expect(problemsOf(fn () => grid()->import($customer->uuid, 'North', 'rows', 'r.csv', base64_encode("code,first\n"), true))[0])->toBe('invalid')
         ->and(storedCodes())->toBe(['R1']);
@@ -195,7 +195,7 @@ test('an import merges by default and replaces on request', function () {
     $merged = grid()->import($customer->uuid, 'North', 'rows', 'r.csv', base64_encode($csv), false);
 
     expect($merged['rows'])->toBe(2)->and(storedCodes())->toBe(['R1', 'R2', 'R3'])
-        ->and(RateCardRow::query()->where('row_key', RateCardRow::query()->get()->first(fn ($r) => $r->values['code'] === 'R2')->row_key)->first()->values['first'])->toBe(100);
+        ->and(PriceListRow::query()->where('row_key', PriceListRow::query()->get()->first(fn ($r) => $r->values['code'] === 'R2')->row_key)->first()->values['first'])->toBe(100);
 
     grid()->import($customer->uuid, 'North', 'rows', 'r.csv', base64_encode($csv), true);
 
@@ -229,7 +229,7 @@ test('a table exports and imports back to the same rows', function (string $form
     $customer = Stores::customer('a');
     $rows     = [['line' => 1, 'values' => ['code' => '=cmd', 'first' => 1250, 'second' => 1, 'third' => 2, 'separate_price' => 99]], ...gridRows('R2')];
     grid()->save($customer->uuid, 'North', 'rows', $rows, false, null);
-    $card = RateCard::query()->first();
+    $card = PriceList::query()->first();
 
     $file = grid()->export($customer->uuid, $card->uuid, 'rows', $format);
     expect($file['filename'])->toBe("rows-North.$format");

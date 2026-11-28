@@ -16,7 +16,7 @@ class PreviewController extends ConsoleController
 {
     public function preview(Request $request): JsonResponse
     {
-        $refused = Authorizer::refusal($request, Authorizer::PROFILES, Authorizer::RATE_CARDS);
+        $refused = Authorizer::refusal($request, Authorizer::PROFILES, Authorizer::PRICE_LISTS);
         if ($refused !== null) {
             return $refused;
         }

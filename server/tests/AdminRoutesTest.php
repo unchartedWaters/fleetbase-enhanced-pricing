@@ -51,18 +51,18 @@ test('the console endpoints are the admin page\'s, behind the console session', 
         'GET /enhanced-pricing/int/v1/admin/form',
         'GET /enhanced-pricing/int/v1/admin/holiday-calendars',
         'GET /enhanced-pricing/int/v1/admin/holiday-calendars/{country}',
+        'GET /enhanced-pricing/int/v1/admin/price-lists',
+        'GET /enhanced-pricing/int/v1/admin/price-lists/{uuid}',
+        'GET /enhanced-pricing/int/v1/admin/price-lists/{uuid}/export',
         'GET /enhanced-pricing/int/v1/admin/profiles',
         'GET /enhanced-pricing/int/v1/admin/profiles/{key}',
-        'GET /enhanced-pricing/int/v1/admin/rate-cards',
-        'GET /enhanced-pricing/int/v1/admin/rate-cards/{uuid}',
-        'GET /enhanced-pricing/int/v1/admin/rate-cards/{uuid}/export',
         'POST /enhanced-pricing/int/v1/admin/dated-changes',
         'POST /enhanced-pricing/int/v1/admin/preview',
+        'POST /enhanced-pricing/int/v1/admin/price-lists/{uuid}/import',
         'POST /enhanced-pricing/int/v1/admin/profiles',
-        'POST /enhanced-pricing/int/v1/admin/rate-cards/{uuid}/import',
         'PUT /enhanced-pricing/int/v1/admin/customers/{customer}',
+        'PUT /enhanced-pricing/int/v1/admin/price-lists/{uuid}/rows',
         'PUT /enhanced-pricing/int/v1/admin/profiles/{key}',
-        'PUT /enhanced-pricing/int/v1/admin/rate-cards/{uuid}/rows',
     ]);
     foreach ($routes as $name => $route) {
         expect($route['middleware'])->toBe(['fleetbase.protected'], $name);
@@ -84,7 +84,7 @@ test('every console action asks the authorizer before anything else', function (
 // holds) is not enough. The form spec and holiday calendars are bundled data with no customer in them.
 test('only reading rights open the preview, and only seeing opens the bundled data', function () {
     $needs = [
-        'POST /enhanced-pricing/int/v1/admin/preview'                        => 'PROFILES, Authorizer::RATE_CARDS',
+        'POST /enhanced-pricing/int/v1/admin/preview'                        => 'PROFILES, Authorizer::PRICE_LISTS',
         'GET /enhanced-pricing/int/v1/admin/form'                            => 'SEE',
         'GET /enhanced-pricing/int/v1/admin/holiday-calendars'               => 'SEE',
         'GET /enhanced-pricing/int/v1/admin/holiday-calendars/{country}'     => 'SEE',

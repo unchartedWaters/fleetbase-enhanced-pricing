@@ -140,19 +140,19 @@ test('a pricing message fills every placeholder', function (array $price, string
         [fn () => Orders::price(['manual' => [ManualChargeInput::new('hourly', quantity: '1.1')]])],
         'The quantity for Hourly charge must be in steps of 0.25, up to 24.',
     ],
-    'a blank price on the rate card'         => [
+    'a blank price on the price list'         => [
         [fn () => Orders::price([
             'row'      => ['code' => 'R1', 'first' => 2700, 'second' => 1800, 'third' => 1200],
             'entities' => [Orders::entity(5, 'separate')],
         ])],
         'Separate entity type has no amount in separate_price, row R1 of Example customer\'s card Main.',
     ],
-    'a blank tier limit on the rate card'    => [
+    'a blank tier limit on the price list'    => [
         [fn () => Orders::price([
             'profile' => Profiles::set(
                 Profiles::set(
                     Profiles::example(),
-                    'rate_tables.0.columns.5',
+                    'price_tables.0.columns.5',
                     ['key' => 'included', 'type' => 'integer'],
                 ),
                 'service_rates.0.tiers.0.up_to',

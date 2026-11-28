@@ -58,13 +58,13 @@ function formSamples(): array
             'name'      => 'New',
             'own_price' => ['column' => 'separate_price', 'product' => 'NEWP'],
         ]),
-        'rate table'            => $sample('rate_tables', 'rate_table', null, [
+        'price table'            => $sample('price_tables', 'price_table', null, [
             'key'     => 'new_table',
             'columns' => [['key' => 'code', 'type' => 'text', 'required' => true]],
             'row_key' => ['code'],
         ]),
         'tiers service rate'    => $sample('service_rates', 'service_rate', 'tiers', $rate + [
-            'rate_table' => 'rows',
+            'price_table' => 'rows',
             'method'     => 'tiers',
             'tiers'      => [
                 ['up_to' => ['value' => 2], 'price' => ['column' => 'first']],
@@ -72,7 +72,7 @@ function formSamples(): array
             ],
         ]),
         'per meter service rate' => $sample('service_rates', 'service_rate', 'per_meter', $rate + [
-            'rate_table' => null,
+            'price_table' => null,
             'method'     => 'per_meter',
             'per_meter'  => [
                 'rate'             => 100,
@@ -83,7 +83,7 @@ function formSamples(): array
             ],
         ]),
         'fixed service rate'    => $sample('service_rates', 'service_rate', 'fixed_rate', $rate + [
-            'rate_table' => null,
+            'price_table' => null,
             'method'     => 'fixed_rate',
             'fixed_rate' => ['amount' => ['value' => 100]],
         ]),
@@ -233,7 +233,7 @@ test('each optional field can be left out, and each other field is needed', func
     $fields = formFields($kind, $variant);
     foreach ($fields as $name => $field) {
         $without = formWithout($fields, $item, $name);
-        if ($kind === 'service_rate' && $name === 'rate_table') {
+        if ($kind === 'service_rate' && $name === 'price_table') {
             // The example profile has an entity type with its own price, so every tiered rate
             // needs a table there; optional in general, needed by this profile.
             continue;
@@ -255,7 +255,7 @@ test('an optional field\'s default is what the checks fill in', function (
 ) {
     $fields = formFields($kind, $variant);
     foreach ($fields as $name => $field) {
-        if (($field['optional'] ?? false) === true && ($kind !== 'service_rate' || $name !== 'rate_table')) {
+        if (($field['optional'] ?? false) === true && ($kind !== 'service_rate' || $name !== 'price_table')) {
             $profile               = Profiles::example();
             $profile['products'][] = ['code' => 'NEWP', 'name' => 'New product'];
             $profile[$section][]   = formWithout($fields, $item, $name);
@@ -279,7 +279,7 @@ test('a field the form does not have is refused', function (
         ->toContain("$section.$index.not_a_field enhanced-pricing.profile.unknown-field");
 })->with(formSamples());
 
-test('the fee, subtotal fee, manual charge, rate table and per meter forms list the checks\' fields', function () {
+test('the fee, subtotal fee, manual charge, price table and per meter forms list the checks\' fields', function () {
     foreach (['peak_hours', 'parcel', 'distance', 'additional'] as $kind) {
         expect(array_keys(formFields('fee', $kind)))
             ->toEqualCanonicalizing(array_keys(ProfileShapes::feeFields($kind)));
@@ -288,7 +288,7 @@ test('the fee, subtotal fee, manual charge, rate table and per meter forms list 
     expect($subtotal)->toEqualCanonicalizing(array_keys(ProfileShapes::subtotalFeeFields()));
     $manual = array_keys(formFields('manual_charge', 'amount') + formFields('manual_charge', 'entered'));
     expect($manual)->toEqualCanonicalizing(array_keys(ProfileShapes::manualCharge()))
-        ->and(array_keys(formFields('rate_table', null)))->toEqualCanonicalizing(array_keys(ProfileShapes::rateTable()))
+        ->and(array_keys(formFields('price_table', null)))->toEqualCanonicalizing(array_keys(ProfileShapes::priceTable()))
         ->and(array_keys(formFields('per_meter', null)))->toEqualCanonicalizing(array_keys(ProfileShapes::perMeter()));
 });
 
@@ -313,7 +313,7 @@ test('every enum offers exactly what the checks accept', function () {
 test('every ref and kind the form names exists', function () {
     $spec  = ProfileForm::spec();
     $refs  = [
-        'products', 'entity_types', 'rate_tables', 'columns', 'text_columns', 'money_columns',
+        'products', 'entity_types', 'price_tables', 'columns', 'text_columns', 'money_columns',
         'integer_columns', 'attributes', 'choices', 'holiday_lists', 'service_rates',
     ];
     $check = function (array $field) use ($spec, $refs, &$check): void {

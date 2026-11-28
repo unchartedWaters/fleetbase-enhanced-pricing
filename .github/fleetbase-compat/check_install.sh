@@ -34,8 +34,8 @@ echo "ok   all $expected enhanced-pricing routes are registered"
 names="$("${compose[@]}" exec -T database mysql -N -uroot fleetbase -e \
     "SELECT name FROM permissions WHERE name LIKE 'enhanced-pricing %' UNION ALL SELECT name FROM policies WHERE name LIKE 'EnhancedPricing%'")"
 for name in 'enhanced-pricing see extension' 'enhanced-pricing manage pricing-profile' \
-    'enhanced-pricing manage rate-card' 'enhanced-pricing manage manual-charge' \
-    EnhancedPricingManager EnhancedPricingRateCards; do
+    'enhanced-pricing manage price-list' 'enhanced-pricing manage manual-charge' \
+    EnhancedPricingManager EnhancedPricingPriceLists; do
     grep -qxF "$name" <<<"$names" || { echo "$names"; fail "missing permission or policy: $name"; }
 done
 echo "ok   the extension's permissions and policies exist"

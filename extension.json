@@ -1,7 +1,7 @@
 {
     "name": "Enhanced Pricing",
     "version": "0.0.1",
-    "description": "Price Fleet-Ops orders from pricing profiles: per-customer rate cards and overrides, fees, subtotal fees and manual charges.",
+    "description": "Price Fleet-Ops orders from pricing profiles: per-customer price lists and overrides, fees, subtotal fees and manual charges.",
     "repository": "https://github.com/unchartedWaters/fleetbase-enhanced-pricing",
     "license": "AGPL-3.0-or-later",
     "author": "unchartedWaters",

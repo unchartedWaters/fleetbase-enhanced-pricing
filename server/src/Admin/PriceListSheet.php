@@ -16,7 +16,7 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 /**
- * A rate table as a CSV or XLSX file, and back. Pure: no database. In a file, money is a decimal in
+ * A price table as a CSV or XLSX file, and back. Pure: no database. In a file, money is a decimal in
  * the profile's currency and the header row names the columns; in values it is an integer of minor
  * units. Reading refuses what it can't read exactly (formulas, dates, grouped or over-precise
  * money) instead of guessing; whether a row fits the table is the store's check, not this one's.
@@ -24,7 +24,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
  * shortcut: CSV is comma-separated UTF-8 only; add delimiter sniffing if staff exports from a
  * semicolon locale.
  */
-final class RateSheet
+final class PriceListSheet
 {
     public const MAX_BYTES = 2097152;
 
@@ -40,7 +40,7 @@ final class RateSheet
     private const TRIGGER = '/^\'*[=+\-@\t\r]/';
 
     /**
-     * @param array<string, mixed> $table a normalized rate table
+     * @param array<string, mixed> $table a normalized price table
      *
      * @return list<array{line: int, values: array<string, mixed>}> the non-blank data rows, with
      *                                                              their row number in the file
@@ -103,7 +103,7 @@ final class RateSheet
     }
 
     /**
-     * @param array<string, mixed> $table a normalized rate table
+     * @param array<string, mixed> $table a normalized price table
      * @param list<array<mixed>>   $rows  values, money in minor units
      *
      * @return array{mime: string, bytes: string}
@@ -304,7 +304,7 @@ final class RateSheet
                 $this->after += $row > $this->last ? 1 : 0;
 
                 return $row >= $this->first && $row <= $this->last
-                    && Coordinate::columnIndexFromString($columnAddress) <= RateSheet::MAX_COLUMNS + 1;
+                    && Coordinate::columnIndexFromString($columnAddress) <= PriceListSheet::MAX_COLUMNS + 1;
             }
         };
         $reader = new Reader();

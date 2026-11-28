@@ -13,7 +13,7 @@ final class PricingRequest
      * @param array<string, mixed>                                            $profile       the profile as saved
      * @param list<EntityInput>                                               $entities
      * @param array<string, mixed>                                            $attributes    the order's attributes
-     * @param array<string, mixed>|null                                       $row           the chosen rate card
+     * @param array<string, mixed>|null                                       $row           the chosen price list
      *                                                                                       row's values
      * @param list<ManualChargeInput>                                         $manualCharges
      * @param array<string, mixed>                                            $overrides     the customer's overrides
