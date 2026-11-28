@@ -3,6 +3,10 @@
 namespace Fleetbase\EnhancedPricing\Http\Controllers\Internal\v1;
 
 use Fleetbase\EnhancedPricing\Admin\AdminRefused;
+use Fleetbase\EnhancedPricing\Models\CrossCompanyReference;
+use Illuminate\Container\Container;
+use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -37,7 +41,18 @@ abstract class ConsoleController extends Controller
             return new JsonResponse($work(), $status);
         } catch (AdminRefused $refused) {
             return new JsonResponse($refused->body, $refused->status);
+        } catch (CrossCompanyReference) {
+            $refused = AdminRefused::notFound();
+        } catch (UniqueConstraintViolationException) {
+            $refused = AdminRefused::conflict();
+        } catch (\Throwable $error) {
+            // The message can name tables and values: log it, tell the console only that it failed.
+            Container::getInstance()->make(ExceptionHandler::class)->report($error);
+
+            return new JsonResponse(['refused' => 'error'], 500);
         }
+
+        return new JsonResponse($refused->body, $refused->status);
     }
 
     /**

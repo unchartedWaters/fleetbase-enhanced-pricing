@@ -107,7 +107,9 @@ enhanced-pricing:
     duplicate-row: This row's key is sent more than once.
     fixed-unit-changed: "A profile's {field} can't change; it is {value}."
     immutable: This record can't be changed once saved.
+    key-invalid: "A profile key is 1 to 64 lowercase letters, digits, _ or -, starting with a letter or digit."
     large-change: "{path} goes from {from} to {to}, a change of ten times or more. Money is in the currency's minor unit, such as cents, and percentages in basis points. Save it anyway if that's right."
+    name-invalid: "A profile name is 1 to 255 characters."
     meta-too-large: "Metadata can be at most {max} bytes."
     not-a-customer: This contact isn't one of the company's customers.
     not-found: The record wasn't found.
@@ -129,6 +131,7 @@ enhanced-pricing:
     value-has-change-in-effect: "{path} has a dated change in effect, so its undated value can't change. Add a dated change instead."
     version-outdated: "The profile has a newer version, {current}. Start from the newest version."
   admin:
+    conflict: "Another change was saved at the same moment, so this one wasn't. Reload and try again."
     change-not-allowed: "Only a subtotal fee's percentage or amount can be scheduled here, not {path}."
     field-invalid: This value isn't valid.
     field-required: A value is required here.

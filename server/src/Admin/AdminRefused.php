@@ -14,7 +14,9 @@ use Fleetbase\EnhancedPricing\Store\StoreRefused;
  * - invalid (422): problems, each { path, key, params };
  * - outdated (409): the profile has a newer version than the one edited, under "newer";
  * - stale (409): the version leaves stored entries that no longer fit, listed under "stale";
- * - large-change (422): a value about ten times the one it replaces, to confirm.
+ * - large-change (422): a value about ten times the one it replaces, to confirm;
+ * - conflict (409): the write collided with one made at the same moment; nothing was saved;
+ * - error (500, no problems): anything unexpected, with no detail. It is reported to the log.
  */
 final class AdminRefused extends \RuntimeException
 {
@@ -29,6 +31,11 @@ final class AdminRefused extends \RuntimeException
     public static function notFound(): self
     {
         return new self(404, ['refused' => 'not-found']);
+    }
+
+    public static function conflict(): self
+    {
+        return self::problems([new Problem('', 'enhanced-pricing.admin.conflict')], 'conflict', 409);
     }
 
     /**

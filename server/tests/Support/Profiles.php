@@ -20,6 +20,16 @@ final class Profiles
     }
 
     /**
+     * The example profile with a name that differs by number, so each is a new version.
+     *
+     * @return array<string, mixed>
+     */
+    public static function variant(int $number): array
+    {
+        return self::set(self::example(), 'products.0.name', "Variant $number");
+    }
+
+    /**
      * Sets a value by dot path, for example "fees.1.thresholds.0.over".
      *
      * @param array<string, mixed> $profile

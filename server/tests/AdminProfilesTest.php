@@ -35,7 +35,7 @@ function adminRefusal(Closure $call): array
 
 test('the list shows each of the company\'s profiles with its current version and customers', function () {
     $profile = Stores::profile('a');
-    Stores::for('a')->addVersion($profile, ExampleProfiles::example(), Database::user('a'));
+    Stores::for('a')->addVersion($profile, ExampleProfiles::variant(2), Database::user('a'));
     Stores::customer('a', $profile);
     Stores::profile('b');
 
@@ -77,7 +77,7 @@ test('another company\'s profile, or a missing version, is not found', function 
     expect(adminRefusal(fn () => adminProfiles()->show('main')))
         ->toMatchArray(['status' => 404, 'refused' => 'not-found'])
         ->and(adminRefusal(fn () => adminProfiles()->show('own', 9)))->toMatchArray(['status' => 404])
-        ->and(adminRefusal(fn () => adminProfiles()->save('main', ExampleProfiles::example(), 1, [], null)))
+        ->and(adminRefusal(fn () => adminProfiles()->save('main', ExampleProfiles::variant(3), 1, [], null)))
         ->toMatchArray(['status' => 404]);
 });
 
@@ -110,7 +110,7 @@ test('a key already used is refused', function () {
 test('saving makes the next version', function () {
     Stores::profile('a');
 
-    $shown = adminProfiles()->save('main', ExampleProfiles::example(), 1, [], Database::user('a'));
+    $shown = adminProfiles()->save('main', ExampleProfiles::variant(2), 1, [], Database::user('a'));
 
     expect($shown['current_version'])->toBe(2)
         ->and($shown['version']['saved_by']['name'])->toBe('User a');
@@ -118,9 +118,9 @@ test('saving makes the next version', function () {
 
 test('a save built on an older version names who saved the newer one, and when', function () {
     $profile = Stores::profile('a');
-    Stores::for('a')->addVersion($profile, ExampleProfiles::example(), Database::user('a'));
+    Stores::for('a')->addVersion($profile, ExampleProfiles::variant(2), Database::user('a'));
 
-    $body = adminRefusal(fn () => adminProfiles()->save('main', ExampleProfiles::example(), 1, [], null));
+    $body = adminRefusal(fn () => adminProfiles()->save('main', ExampleProfiles::variant(3), 1, [], null));
 
     expect($body['status'])->toBe(409)
         ->and($body['refused'])->toBe('outdated')
@@ -131,9 +131,29 @@ test('a save built on an older version names who saved the newer one, and when',
 
 test('a save without a version it was built on replaces the newest', function () {
     $profile = Stores::profile('a');
-    Stores::for('a')->addVersion($profile, ExampleProfiles::example());
+    Stores::for('a')->addVersion($profile, ExampleProfiles::variant(2));
 
-    expect(adminProfiles()->save('main', ExampleProfiles::example(), null, [], null)['current_version'])->toBe(3);
+    expect(adminProfiles()->save('main', ExampleProfiles::variant(3), null, [], null)['current_version'])->toBe(3);
+});
+
+test('a save that changes nothing returns the current version without a new one', function () {
+    Stores::profile('a');
+
+    $shown = adminProfiles()->save('main', ExampleProfiles::example(), 1, [], Database::user('a'));
+
+    expect($shown['current_version'])->toBe(1)
+        ->and($shown['versions'])->toHaveCount(1);
+});
+
+test('a key or name that is not valid is refused as a translated problem', function () {
+    $body = adminRefusal(fn () => adminProfiles()->create('a/b', '', ExampleProfiles::example(), null));
+
+    expect($body['status'])->toBe(422)
+        ->and($body['refused'])->toBe('invalid')
+        ->and($body['problems'])->toMatchArray([
+            ['path' => 'key', 'key' => 'enhanced-pricing.store.key-invalid', 'params' => []],
+            ['path' => 'name', 'key' => 'enhanced-pricing.store.name-invalid', 'params' => []],
+        ]);
 });
 
 test('a save that leaves stored entries stale lists them by name, and is saved once all are accepted', function () {

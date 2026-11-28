@@ -55,6 +55,37 @@ test('the list is paged and ordered by name', function () {
         ->and(array_column($page['customers'], 'name'))->toBe(['Customer a 2']);
 });
 
+test('the list can be filtered by name, by problems, and sorted either way', function () {
+    $profile = Stores::profile('a');
+    Stores::customer('a', $profile, ['fees.heavy.minimum' => 500]);
+    Stores::for('a')->saveCustomer(Database::customer('a', 2), $profile);
+    Stores::for('a')->addVersion($profile, Stores::withoutFee('heavy'), null, 1, true);
+    Stores::for('a')->saveCustomer(Database::customer('a', 2), $profile);
+    $names = static fn (array $page): array => array_column($page['customers'], 'name');
+
+    $matching = adminCustomers()->list('main', query: ' A 2 ');
+    $problems = adminCustomers()->list('main', stale: true);
+    $backward = adminCustomers()->list('main', sort: '-name');
+
+    expect($names($matching))->toBe(['Customer a 2'])->and($matching['total'])->toBe(1)
+        ->and($names($problems))->toBe(['Customer a 1'])->and($problems['total'])->toBe(1)
+        ->and($names($backward))->toBe(['Customer a 2', 'Customer a 1'])
+        ->and($names(adminCustomers()->list('main', sort: 'nonsense')))->toBe(['Customer a 1', 'Customer a 2'])
+        ->and(adminCustomers()->list('main', query: 'nobody'))->toMatchArray(['customers' => [], 'total' => 0, 'page' => 1])
+        ->and($names(adminCustomers()->list('main', 1, 1, 'customer', false, '-name')))->toBe(['Customer a 2']);
+});
+
+test('a page past the last is the last, however large', function () {
+    $profile = Stores::profile('a');
+    Stores::for('a')->saveCustomer(Database::customer('a', 2), $profile);
+    Stores::customer('a', $profile);
+
+    $page = adminCustomers()->list('main', PHP_INT_MAX, 1);
+
+    expect($page)->toMatchArray(['total' => 2, 'page' => 2])
+        ->and(array_column($page['customers'], 'name'))->toBe(['Customer a 2']);
+});
+
 test('a stale customer shows its problems in the list', function () {
     $profile = Stores::profile('a');
     Stores::customer('a', $profile, ['fees.heavy.minimum' => 500]);

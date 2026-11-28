@@ -50,7 +50,8 @@ The rest of setup, including the permissions, is in
 - The tables that store profiles and their versions, customers, rate cards and
   dated changes, and the console's **Pricing** page: profiles and their
   versions, the profile editor, subtotal fees and their dated changes, each
-  customer's overrides and rate cards (read-only), and a quote preview.
+  customer's overrides (read-only) and rate cards (rows can be edited, imported
+  and exported), and a quote preview.
 - Tests for every rule, and the worked examples priced end to end.
 
 Pricing orders as they are made, and the order form and order details
