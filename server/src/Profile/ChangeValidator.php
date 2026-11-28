@@ -6,16 +6,16 @@ use Fleetbase\EnhancedPricing\Profile\Schema as S;
 
 /**
  * Checks dated changes to a profile's global values. Each change names a value by its override
- * path; only money, percents and numbers may change by date, and the profile with the change
- * applied must still pass every check.
+ * path; only money, percents and numbers may change by date, and the profile as resolved at each
+ * date a change takes effect must still pass every check.
  */
 final class ChangeValidator
 {
     public const MAX_CHANGES = 1000;
 
     /**
-     * Every check, for when changes are saved: each change on its own, then the profile with each
-     * change applied.
+     * Every check, for when changes are saved: each change on its own, then the profile at each
+     * date a change takes effect, with every change up to it applied.
      *
      * @param array<string, mixed> $profile the profile as saved
      * @param array<mixed>         $changes list of { path, value, effective_from }
@@ -59,37 +59,76 @@ final class ChangeValidator
             return [Problem::atPath('', 'too-many', ['max' => self::MAX_CHANGES])];
         }
 
-        $schema  = new S();
-        $seen    = [];
-        $results = [];
+        $schema = new S();
+        $seen   = [];
+        $valid  = [];
         foreach (array_values($changes) as $index => $raw) {
             $change = $this->change($schema, $normalized, $raw, $index, $seen);
-            if ($change === null || $applied === false) {
-                continue;
+            if ($change !== null) {
+                $valid[$index] = $change['resolved'];
             }
-            // The same value at the same place gives the same problems, so it is checked once.
-            $memo = json_encode([$change['pointer'], $change['value']]);
-            if ($memo === false) {
-                $memo = "change $index";
-            }
-            $results[$memo] ??= (new ProfileValidator())->recheck(
-                OverridePaths::apply($normalized, $change['pointer'], $change['value']),
-            );
-            foreach ($results[$memo] as $problem) {
-                $schema->add(new Problem("$index.value", $problem->key, $problem->params));
-            }
+        }
+        if ($applied) {
+            $this->timelineProblems($schema, $normalized, $valid);
         }
 
         return $schema->problems();
     }
 
     /**
-     * Checks one change on its own, returning where it applies and its checked value.
+     * The profile as each date's changes leave it, for when changes are saved together. Changes
+     * and overrides must already have passed their own checks. A customer's overrides beat any
+     * dated value, as in pricing. Dates are the distinct effective_from values, so a change that
+     * is only valid once an earlier one is in effect passes, and a pair that breaks a check
+     * from the later date on does not.
+     *
+     * @param array<string, mixed>                                            $normalized the profile, normalized
+     * @param list<array{path: string, value: mixed, effective_from: string}> $changes
+     * @param array<mixed>                                                    $overrides  path => value
+     *
+     * @return array<string, Problem> the first problem at each date the profile fails, by date
+     */
+    public function timeline(array $normalized, array $changes, array $overrides = []): array
+    {
+        $dates = array_unique(array_column($changes, 'effective_from'));
+        sort($dates);
+        $failed = [];
+        foreach ($dates as $date) {
+            $resolved = (new ProfileResolver())->resolve($normalized, $overrides, $changes, $date)['profile'];
+            $problems = (new ProfileValidator())->recheck($resolved);
+            if ($problems !== []) {
+                $path          = OverridePaths::keyed($resolved, $problems[0]->path);
+                $failed[$date] = Problem::atPath('', 'change-timeline-invalid', ['date' => $date, 'path' => $path]);
+            }
+        }
+
+        return $failed;
+    }
+
+    /**
+     * Adds each failing date's problem to the changes taking effect on it, at "N.effective_from".
+     *
+     * @param array<string, mixed>                                                  $normalized
+     * @param array<int, array{path: string, value: mixed, effective_from: string}> $valid      by place in the list
+     */
+    private function timelineProblems(S $schema, array $normalized, array $valid): void
+    {
+        foreach ($this->timeline($normalized, array_values($valid)) as $date => $problem) {
+            foreach ($valid as $index => $change) {
+                if ($change['effective_from'] === $date) {
+                    $schema->add(new Problem("$index.effective_from", $problem->key, $problem->params));
+                }
+            }
+        }
+    }
+
+    /**
+     * Checks one change on its own, returning it as the resolver takes it.
      *
      * @param array<string, mixed> $normalized
      * @param array<string, true>  $seen       path and date of the changes before it
      *
-     * @return array{pointer: list<string|int>, value: mixed}|null
+     * @return array{resolved: array{path: string, value: mixed, effective_from: string}}|null
      */
     private function change(S $schema, array $normalized, mixed $raw, int $index, array &$seen): ?array
     {
@@ -124,8 +163,13 @@ final class ChangeValidator
         }
         $seen[$key] = true;
         $before     = count($schema->problems());
-        $value      = ($found['check'])($schema, $change['value'], "$index.value");
+        ($found['check'])($schema, $change['value'], "$index.value");
 
-        return count($schema->problems()) === $before ? ['pointer' => $found['pointer'], 'value' => $value] : null;
+        if (count($schema->problems()) !== $before) {
+            return null;
+        }
+        $date = ProfileReferences::text($change['effective_from']);
+
+        return ['resolved' => ['path' => $change['path'], 'value' => $change['value'], 'effective_from' => $date]];
     }
 }

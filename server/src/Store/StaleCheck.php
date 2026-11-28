@@ -31,6 +31,11 @@ final class StaleCheck
 {
     private const CHUNK = 500;
 
+    /** @var list<array{path: string, value: mixed, effective_from: string}> the live changes that pass their own checks */
+    private array $live = [];
+
+    private string $liveHash = '';
+
     /**
      * @param array<string, mixed> $definition the new version as saved
      * @param array<string, mixed> $normalized the new version normalized
@@ -52,6 +57,8 @@ final class StaleCheck
         $customers = Customer::listOf(Customer::ofCompany($this->company)->where('profile_uuid', $profile->uuid));
         $changes   = DatedChange::ofCompany($this->company)->where('profile_uuid', $profile->uuid)->where('live', 1);
         $changes->getQuery()->orderBy('effective_from');
+        $changes = DatedChange::listOf($changes);
+        $this->loadLive($changes);
 
         $entries = [];
         foreach ($customers as $customer) {
@@ -72,7 +79,27 @@ final class StaleCheck
             }
         }
 
-        return $entries + $this->changes(DatedChange::listOf($changes), $earlier);
+        return $entries + $this->changes($changes, $earlier);
+    }
+
+    /**
+     * The live changes that pass their own checks, which customers' overrides are resolved with.
+     *
+     * @param list<DatedChange> $changes
+     */
+    private function loadLive(array $changes): void
+    {
+        $list = array_map(static fn (DatedChange $change) => [
+            'path'           => $change->path,
+            'value'          => $change->value,
+            'effective_from' => $change->effective_from,
+        ], $changes);
+        $broken = [];
+        foreach ((new ChangeValidator())->checkEach($this->definition, $list) as $problem) {
+            $broken[(int) strstr($problem->path . '.', '.', true)] = true;
+        }
+        $this->live     = array_values(array_diff_key($list, $broken));
+        $this->liveHash = hash('sha256', (string) json_encode($this->live));
     }
 
     /**
@@ -84,6 +111,9 @@ final class StaleCheck
     private function reuse(array $earlier, PricingModel $model, string $kind, \Closure $check): array
     {
         $fingerprint = self::fingerprint($model);
+        if ($kind === 'customer') {
+            $fingerprint = hash('sha256', $fingerprint . $this->liveHash);
+        }
         $entry       = $earlier[$model->uuid] ?? null;
         if ($entry !== null && $entry['fingerprint'] === $fingerprint) {
             $problems = $entry['problems'];
@@ -107,7 +137,16 @@ final class StaleCheck
     {
         $overrides = $customer instanceof Customer ? ($customer->overrides ?? []) : [];
 
-        return (new OverrideValidator())->check($this->definition, $overrides);
+        $problems = (new OverrideValidator())->check($this->definition, $overrides);
+        if ($problems === [] && $overrides !== []) {
+            $problems = array_slice(
+                array_values((new ChangeValidator())->timeline($this->normalized, $this->live, $overrides)),
+                0,
+                1,
+            );
+        }
+
+        return $problems;
     }
 
     /**

@@ -59,6 +59,13 @@ final class RateStore
             if ($overrides !== null) {
                 $customer->overrides = $overrides;
                 $customer->checkOverrides();
+                (new TimelineCheck($this->context))->checkOverrides(
+                    $profile,
+                    $this->context->current($profile)['normalized'],
+                    $customerUuid,
+                    $stored,
+                    $overrides,
+                );
             }
             if ($overrides !== null && $acceptLargeChange === false) {
                 SlipCheck::run($this->context->current($profile)['normalized'], $overrides, $stored);

@@ -761,7 +761,9 @@ such as a second tier's price, stays apart. Because a line's amount is always
 its quantity × its unit amount, combining never changes the total.
 
 A line whose amount is $0 is left off. A line or an order total above
-$1,000,000 stops pricing, and so does a quote of more than 10,000 lines.
+100,000,000 minor units stops pricing (that is $1,000,000 or ¥100,000,000, but
+only about 100,000 KWD in a three-decimal currency), and so does a quote of
+more than 10,000 lines.
 
 A line name longer than 191 characters, which is as much as a Ledger invoice
 line holds, is cut to 190 characters and ends in `…`.
@@ -874,10 +876,35 @@ The profile with a customer's overrides and the dated changes in effect must
 still pass every check, for example a minimum not more than a maximum. When it
 doesn't, pricing stops with a message rather than guessing.
 
+Two changes can each be valid alone and still break a check together: a minimum
+raised on one date and a maximum cut on another. So the check runs at every
+date a change takes effect, with every change up to that date applied, and a
+profile that fails at any of them is refused. This is how changes are checked
+together: a change is not checked on its own against the profile's values, so
+a step that is invalid alone, such as a minimum raised above today's maximum,
+is saved when an earlier-dated change has already raised the maximum. For a
+customer the same check also applies that customer's overrides, which beat any
+dated value.
+
 Dated changes are stored apart from the profile, so a loader rerun does not
-undo one. Storing, scheduling and cancelling them, and checking overrides and
-changes again when a new profile version is saved, arrive with the extension's
-tables; the engine already applies them.
+undo one. `Store/ChangeStore.php` stores, replaces and cancels them (a new one
+is dated from tomorrow to two years ahead), and `Store/StaleCheck.php` checks
+overrides and changes again when a new profile version is saved. The check
+above runs in three places, all through `ChangeValidator::timeline`:
+
+- Adding a change is refused with `enhanced-pricing.profile.change-timeline-invalid`
+  (the date and the value that fails) when the profile fails at a date it passed
+  before, and with `enhanced-pricing.store.change-breaks-customer` when a
+  customer's overrides do.
+- Saving a customer's overrides is refused with
+  `enhanced-pricing.store.override-breaks-change` (customer and date) when the
+  live changes then break the customer's profile at a date that passed before.
+- A new profile version lists, as stale, the changes the profile fails at, and
+  the customers whose overrides fail with the changes.
+
+A date that already failed before a write, because of a stale entry, is not
+held against it, so a stale entry never blocks new ones. Pricing applies the
+same changes and still stops, as above, for data stored some other way.
 
 ## Limits
 

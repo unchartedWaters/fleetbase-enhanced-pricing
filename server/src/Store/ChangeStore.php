@@ -42,7 +42,7 @@ final class ChangeStore
                 throw StoreRefused::refuse('change-in-effect', ['date' => $effectiveFrom], 'effective_from');
             }
 
-            $this->check($profile, $current['definition'], $live, $path, $value, $effectiveFrom);
+            $this->check($profile, $current, $live, $path, $value, $effectiveFrom);
             $this->checkDate($effectiveFrom, $today);
             if ($acceptLargeChange === false) {
                 $before = $this->before($profile, $path, $effectiveFrom);
@@ -142,44 +142,34 @@ final class ChangeStore
     /**
      * The new change with every live one but the change it replaces. Only the new change's own
      * problems, or one about all of them (too many), refuse it, so a stale change already stored
-     * never blocks new ones.
+     * never blocks new ones. Then the profile resolved at each date, for the profile itself and
+     * for each customer's overrides, must stay valid wherever it was valid before.
      *
-     * @param array<string, mixed> $definition the current version, as saved
+     * @param array{definition: array<string, mixed>, normalized: array<string, mixed>} $current
      *
      * @throws StoreRefused
      */
     private function check(
         Profile $profile,
-        array $definition,
+        array $current,
         ?DatedChange $replaced,
         string $path,
         mixed $value,
         string $effectiveFrom,
     ): void {
-        $live = DatedChange::ofCompany($this->context->company)
-            ->where('profile_uuid', $profile->uuid)
-            ->where('live', 1);
-        $live->getQuery()->orderBy('effective_from');
-        $list = [];
-        foreach (DatedChange::listOf($live) as $change) {
-            if ($change->uuid !== $replaced?->uuid) {
-                $list[] = [
-                    'path'           => $change->path,
-                    'value'          => $change->value,
-                    'effective_from' => $change->effective_from,
-                ];
-            }
-        }
-        $index  = count($list);
-        $list[] = ['path' => $path, 'value' => $value, 'effective_from' => $effectiveFrom];
+        $timeline = new TimelineCheck($this->context);
+        $live     = $timeline->live($profile, $replaced?->uuid);
+        $index    = count($live);
+        $added    = ['path' => $path, 'value' => $value, 'effective_from' => $effectiveFrom];
 
         $own = array_values(array_filter(
-            (new ChangeValidator())->check($definition, $list),
+            (new ChangeValidator())->checkEach($current['definition'], [...$live, $added]),
             static fn ($problem) => $problem->path === '' || str_starts_with($problem->path . '.', "$index."),
         ));
         if ($own !== []) {
             throw new StoreRefused($own);
         }
+        $timeline->checkChange($profile, $current['normalized'], $live, $added);
     }
 
     /**

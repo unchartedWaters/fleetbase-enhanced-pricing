@@ -6,6 +6,7 @@
 enhanced-pricing:
   profile:
     column-needs-rate-table: A column can be used only when the service rate names a rate table.
+    change-timeline-invalid: "From {date}, with the dated changes in effect by then, the profile isn't valid at {path}."
     column-wrong-type: "The rate table column {column} must be a {column_type} column."
     divisor-not-allowed: A divisor is used only for weight measured as dimensional or greater.
     duplicate: "{value} is listed more than once."
@@ -96,6 +97,7 @@ enhanced-pricing:
     unknown-manual-charge: "There is no manual charge named {charge}."
     unknown-service-rate: "There is no service rate named {service_rate}."
   store:
+    change-breaks-customer: "This change would leave {customer}'s overrides and dated changes invalid from {date}, at {path}."
     change-in-effect: "The change dated {date} is already in effect, so it can't be changed or cancelled. Add a change dated later instead."
     change-too-far: "A change can be dated at most two years ahead, up to {latest}."
     change-too-soon: "A change must be dated after today, {today}."
@@ -110,6 +112,7 @@ enhanced-pricing:
     not-a-customer: This contact isn't one of the company's customers.
     not-found: The record wasn't found.
     order-not-found: The order wasn't found.
+    override-breaks-change: "These overrides would leave {customer}'s profile invalid from {date}, at {path}, once the profile's dated changes take effect."
     profile-exists: "A profile with the key {key} already exists."
     row-billing-code-invalid: "The billing code in {column} must be written with letters, digits, _, - and ., up to 64 characters, starting with a letter or digit."
     row-billing-code-is-product: "The billing code in {column} is one of the profile's product or fee codes. Use a code of its own."

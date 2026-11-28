@@ -2,6 +2,7 @@
 
 use Fleetbase\EnhancedPricing\Pricing\PricingFailed;
 use Fleetbase\EnhancedPricing\Profile\ChangeValidator;
+use Fleetbase\EnhancedPricing\Profile\ProfileValidator;
 use Fleetbase\EnhancedPricing\Tests\Support\Orders;
 use Fleetbase\EnhancedPricing\Tests\Support\Profiles;
 
@@ -143,4 +144,34 @@ test('two changes to one value on the same date are refused', function () {
 
     expect(array_map(static fn ($problem) => [$problem->path, $problem->key], $problems))
         ->toBe([['1.effective_from', 'enhanced-pricing.profile.duplicate']]);
+});
+
+test('changes valid alone that break a check together are named at the date they do', function () {
+    $profile = Profiles::set(Profiles::set(Profiles::example(), 'fees.1.minimum', 1000), 'fees.1.maximum', 5000);
+
+    $problems = (new ChangeValidator())->check($profile, [
+        ['path' => 'fees.heavy.minimum', 'value' => 4000, 'effective_from' => '2027-06-01'],
+        ['path' => 'fees.heavy.maximum', 'value' => 3000, 'effective_from' => '2027-05-01'],
+    ]);
+
+    expect(array_map(static fn ($problem) => [$problem->path, $problem->key, $problem->params], $problems))
+        ->toBe([[
+            '0.effective_from',
+            'enhanced-pricing.profile.change-timeline-invalid',
+            ['date' => '2027-06-01', 'path' => 'fees.heavy.minimum'],
+        ]]);
+});
+
+test('a customer override beats a dated value in the resolved profile at each date', function () {
+    $profile    = (new ProfileValidator())->normalize(
+        Profiles::set(Profiles::set(Profiles::example(), 'fees.1.minimum', 1000), 'fees.1.maximum', 5000),
+    );
+    $changes    = [['path' => 'fees.heavy.minimum', 'value' => 4000, 'effective_from' => '2027-06-01']];
+    $validator  = new ChangeValidator();
+
+    expect($validator->timeline($profile, $changes))->toBe([])
+        ->and(array_keys($validator->timeline($profile, $changes, ['fees.heavy.maximum' => 3000])))
+        ->toBe(['2027-06-01'])
+        ->and($validator->timeline($profile, $changes, ['fees.heavy.minimum' => 2000, 'fees.heavy.maximum' => 3000]))
+        ->toBe([]);
 });
