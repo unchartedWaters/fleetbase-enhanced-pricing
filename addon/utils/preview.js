@@ -45,3 +45,13 @@ export function distanceToMeters(input, unit) {
 
     return Number.isSafeInteger(meters) ? { value: meters } : { error };
 }
+
+export const WEIGHT_UNITS = ['kg', 'g', 'lb', 'oz'];
+
+// The unit a sample entity's weight is typed in: the unit of the profile's first parcel fee
+// measured in weight (a volume fee's cm3 is no weight unit), else kg.
+export function defaultWeightUnit(definition) {
+    const fee = (definition?.fees ?? []).find((item) => item.kind === 'parcel' && WEIGHT_UNITS.includes(item.unit));
+
+    return fee ? fee.unit : 'kg';
+}

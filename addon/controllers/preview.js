@@ -18,6 +18,10 @@ export default class PreviewController extends Controller {
         return this.pricingApi.get(`admin/rate-cards/${this.pricingApi.segment(uuid)}`);
     }
 
+    @action searchCustomers(profile, q) {
+        return this.pricingApi.get('admin/rate-cards', { profile, q, page: 1 });
+    }
+
     @action price(input) {
         return this.pricingApi.post('admin/preview', input);
     }

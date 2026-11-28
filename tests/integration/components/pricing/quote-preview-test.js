@@ -207,4 +207,34 @@ module('Integration | Component | pricing/quote-preview', (hooks) => {
         assert.dom('[data-test-charge="1"] input').hasValue('2');
         assert.dom('[data-test-price]').isDisabled();
     });
+
+    test("a new entity's weight unit is the unit of the profile's first parcel fee", async function (assert) {
+        this.definition = { ...this.definition, fees: this.definition.fees.map((fee) => (fee.kind === 'parcel' ? { ...fee, unit: 'lb' } : fee)) };
+
+        await render(hbs`<Pricing::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onPrice={{this.price}} />`);
+        await click('[data-test-add-entity]');
+
+        assert.dom('[data-test-entity="0"] select[aria-label="Weight unit"]').hasValue('lb');
+        assert.dom('[data-test-entity="1"] select[aria-label="Weight unit"]').hasValue('lb');
+    });
+
+    test('a customer is found by searching, and the chosen one stays listed', async function (assert) {
+        this.asked = [];
+        this.search = (q) => {
+            this.asked.push(q);
+
+            return Promise.resolve({ customers: [{ uuid: 'far', name: 'Far away customer' }] });
+        };
+
+        await render(
+            hbs`<Pricing::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onSearchCustomers={{this.search}} @onLoadCustomer={{this.loadCustomer}} @onPrice={{this.price}} />`
+        );
+        await fillIn('[data-test-customer-search]', 'far');
+        await select('[data-test-customer-select]', 'far');
+        await fillIn('[data-test-customer-search]', 'zzz');
+
+        assert.deepEqual(this.asked, ['far', 'zzz']);
+        assert.dom('[data-test-customer-select]').hasValue('far');
+        assert.dom('[data-test-customer-select] option[value="far"]').hasText('Far away customer');
+    });
 });

@@ -1,13 +1,16 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
-import { localPickup, distanceToMeters } from '../../utils/preview';
+import { localPickup, distanceToMeters, defaultWeightUnit, WEIGHT_UNITS } from '../../utils/preview';
+import { cancel, debounce } from '@ember/runloop';
 
 // The quote preview: a sample order priced by the real engine (POST admin/preview), for a
 // customer with its overrides, rate card row and dated changes, or for the profile's own values.
 // Nothing is saved. The pickup is typed in the order's timezone, the profile's scheduling
 // timezone unless changed, and the distance in the profile's unit.
-const WEIGHT_UNITS = ['kg', 'g', 'lb', 'oz'];
+// How many customers the picker lists, and how long typing must stop before a search is asked.
+const CUSTOMER_CHOICES = 20;
+const SEARCH_DELAY = 300;
 const LENGTH_UNITS = ['cm', 'mm', 'm', 'in', 'ft', 'yd'];
 
 // Each entity and charge row has an id of its own, so a row keeps its fields while it is typed
@@ -20,8 +23,8 @@ function rowId() {
     return lastRowId;
 }
 
-function blankEntity() {
-    return { id: rowId(), type: '', weight: '', weight_unit: 'kg', length: '', width: '', height: '', dimensions_unit: 'cm', attributes: {} };
+function blankEntity(weightUnit) {
+    return { id: rowId(), type: '', weight: '', weight_unit: weightUnit, length: '', width: '', height: '', dimensions_unit: 'cm', attributes: {} };
 }
 
 function orNull(text) {
@@ -33,6 +36,10 @@ export default class PricingQuotePreviewComponent extends Component {
     lengthUnits = LENGTH_UNITS;
 
     @tracked customer = '';
+    @tracked chosen = null;
+    @tracked found = null;
+    #timer = null;
+    #searched = 0;
     @tracked customerDetails = null;
     @tracked row = '';
     @tracked serviceRate = '';
@@ -41,7 +48,7 @@ export default class PricingQuotePreviewComponent extends Component {
     @tracked timezone;
     @tracked distance = '';
     @tracked attributes = {};
-    @tracked entities = [blankEntity()];
+    @tracked entities = [blankEntity(defaultWeightUnit(this.args.definition))];
     @tracked charges = [];
     @tracked chargeErrors = new Set();
     @tracked result = null;
@@ -53,6 +60,50 @@ export default class PricingQuotePreviewComponent extends Component {
         this.timezone = this.args.definition?.scheduling_timezone ?? 'UTC';
         if (this.args.initialCustomer) {
             this.chooseCustomer({ target: { value: this.args.initialCustomer } });
+        }
+    }
+
+    willDestroy() {
+        super.willDestroy(...arguments);
+        cancel(this.#timer);
+    }
+
+    // The customers in the select: the first ones of the profile, or the matches of the search,
+    // at most CUSTOMER_CHOICES, and the one chosen even when a later search leaves it out.
+    get customerChoices() {
+        const list = (this.found ?? this.args.customers ?? []).slice(0, CUSTOMER_CHOICES);
+
+        return this.chosen && !list.some((item) => item.uuid === this.chosen.uuid) ? [this.chosen, ...list] : list;
+    }
+
+    @action searchCustomers(event) {
+        const text = event.target.value;
+        this.#timer = debounce(this, this.runSearch, text.trim(), SEARCH_DELAY);
+    }
+
+    @action searchKey(event) {
+        // Enter applies the search; it must not price the order.
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            cancel(this.#timer);
+            this.runSearch(event.target.value.trim());
+        }
+    }
+
+    async runSearch(text) {
+        const asked = ++this.#searched;
+        if (text === '' || !this.args.onSearchCustomers) {
+            this.found = null;
+
+            return;
+        }
+        try {
+            const { customers } = await this.args.onSearchCustomers(text);
+            if (asked === this.#searched) {
+                this.found = customers;
+            }
+        } catch (refusal) {
+            this.refusal = refusal ?? {};
         }
     }
 
@@ -134,6 +185,7 @@ export default class PricingQuotePreviewComponent extends Component {
 
     @action async chooseCustomer(event) {
         this.customer = event.target.value;
+        this.chosen = (this.found ?? this.args.customers ?? []).find((item) => item.uuid === this.customer) ?? null;
         this.customerDetails = null;
         this.row = '';
         if (this.customer !== '' && this.args.onLoadCustomer) {
@@ -193,7 +245,7 @@ export default class PricingQuotePreviewComponent extends Component {
     }
 
     @action addEntity() {
-        this.entities = [...this.entities, blankEntity()];
+        this.entities = [...this.entities, blankEntity(defaultWeightUnit(this.definition))];
     }
 
     @action removeEntity(index) {

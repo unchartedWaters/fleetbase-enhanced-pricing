@@ -1,5 +1,5 @@
 import { module, test } from 'qunit';
-import { localPickup, distanceToMeters } from '@unchartedwaters/enhanced-pricing-engine/utils/preview';
+import { localPickup, distanceToMeters, defaultWeightUnit } from '@unchartedwaters/enhanced-pricing-engine/utils/preview';
 
 // The preview takes a pickup in the order's own timezone and a distance in the profile's unit,
 // and sends what the server takes: the pickup as typed with its timezone, and whole meters.
@@ -26,5 +26,15 @@ module('Unit | Utility | preview', () => {
         assert.deepEqual(distanceToMeters('', 'km'), { value: null });
         assert.strictEqual(distanceToMeters('-1', 'km').error, 'enhanced-pricing.console.input.distance-invalid');
         assert.strictEqual(distanceToMeters('1.0005', 'km').error, 'enhanced-pricing.console.input.distance-invalid');
+    });
+
+    test("an entity's weight unit follows the first weight parcel fee, else kg", (assert) => {
+        const fee = (unit, basis = 'weight') => ({ kind: 'parcel', unit, basis });
+
+        assert.strictEqual(defaultWeightUnit({ fees: [{ kind: 'peak_hours' }, fee('lb'), fee('kg')] }), 'lb');
+        assert.strictEqual(defaultWeightUnit({ fees: [fee('ft3', 'volume'), fee('oz')] }), 'oz', 'a volume fee is no weight unit');
+        assert.strictEqual(defaultWeightUnit({ fees: [{ kind: 'peak_hours' }] }), 'kg');
+        assert.strictEqual(defaultWeightUnit({}), 'kg');
+        assert.strictEqual(defaultWeightUnit(undefined), 'kg');
     });
 });
