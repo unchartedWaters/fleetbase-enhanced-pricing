@@ -235,18 +235,24 @@ test('an order with no scheduled time is priced from when it was created', funct
     expect($added['amount'])->toBe(9000);
 });
 
-test('a charge needs the pickup timezone, and a made-up one is refused', function (array $extra, string $key) {
-    Stores::customer('a');
+test('without a timezone the profile\'s scheduling timezone is used, and a made-up one is refused', function () {
+    $profile = Stores::profile('a');
+    Stores::customer('a', $profile);
+    Stores::for('a')->addDatedChange($profile, 'manual_charges.hourly.amount', 9000, '2026-11-04');
+    Capsule::table('orders')->where('uuid', Database::order('a'))->update(['scheduled_at' => '2026-11-04 03:00:00']);
+    $input = ['charge_key' => 'hourly', 'quantity' => '1'];
 
-    $body = chargeRefusal(fn () => adminCharges()->add(Database::order('a'), ['charge_key' => 'hourly', 'quantity' => '1'] + $extra, null));
+    // The example profile schedules in UTC, where that pickup is on the 4th; Edmonton is still on the 3rd.
+    expect(adminCharges()->add(Database::order('a'), $input, null)['amount'])->toBe(9000)
+        ->and(adminCharges()->add(Database::order('a'), $input + ['timezone' => 'America/Edmonton'], null)['amount'])->toBe(4200);
 
-    expect($body['status'])->toBe(422)
-        ->and($body['problems'][0])->toMatchArray(['key' => $key, 'path' => 'timezone'])
-        ->and(ManualCharge::query()->count())->toBe(0);
-})->with([
-    'none'       => [[], 'enhanced-pricing.admin.field-required'],
-    'not a zone' => [['timezone' => 'EST'], 'enhanced-pricing.pricing.timezone-invalid'],
-]);
+    $body = chargeRefusal(fn () => adminCharges()->add(Database::order('a'), $input + ['timezone' => 'EST'], null));
+    expect($body['problems'][0])->toMatchArray(['key' => 'enhanced-pricing.pricing.timezone-invalid', 'path' => 'timezone']);
+
+    $body = chargeRefusal(fn () => adminCharges()->add(Database::order('a'), $input + ['timezone' => ['x']], null));
+    expect($body['problems'][0])->toMatchArray(['key' => 'enhanced-pricing.admin.field-invalid', 'path' => 'timezone'])
+        ->and(ManualCharge::query()->count())->toBe(2);
+});
 
 test('an order placed by a vendor takes no charge, even when its uuid is a priced customer\'s', function () {
     Stores::customer('a');

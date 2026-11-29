@@ -140,15 +140,16 @@ means `manage pricing-profile` or `manage rate-list`.
 removed ones too, newest first, each with its `state` (`active` or `removed`),
 amount in minor units, line name, note, who added and removed it, and the
 `profile_version_uuid` it was priced from. `POST` adds one and answers 201 with
-it: the body is `charge_key` and `timezone` (the pickup place's IANA timezone,
-which the caller looks up; none is guessed), plus `quantity` for a charge with a
-quantity or `amount` (a whole number of minor units) for a charge whose amount
-is entered, and optionally `line_name` (up to 191 characters, instead of the profile's
+it: the body is `charge_key`, plus `quantity` for a charge with a quantity or
+`amount` (a whole number of minor units) for a charge whose amount is entered,
+and optionally `timezone` (an IANA name, such as the pickup place's, which the
+caller looks up), `line_name` (up to 191 characters, instead of the profile's
 name) and `note` (up to 255). The amount is worked out as the engine prices a
 manual charge, from the current version of the order's customer's profile, the
 customer's overrides and the dated changes in effect on the pricing date, and
 is stored with the charge. The pricing date is the order's pickup time
-(`scheduled_at`, else `created_at`) on the clock of the `timezone` sent. The
+(`scheduled_at`, else `created_at`) on the clock of the `timezone` sent, or of the
+profile's `scheduling_timezone` when none is sent. The
 customer is the order's `customer_uuid` when its `customer_type` is a Fleet-Ops
 contact. An order placed by a vendor, or by a customer not set up for pricing,
 takes no charge (422 `order-not-priced`), and an order takes at most 20 charges that are not removed. A `DELETE` removes a charge,
