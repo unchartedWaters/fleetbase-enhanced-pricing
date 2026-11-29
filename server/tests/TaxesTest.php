@@ -81,8 +81,9 @@ test('a customer override of a rate to 0 leaves that tax off the order', functio
 
 test('a dated change of a rate takes effect on its date', function () {
     $changes = [['path' => 'subtotal_fees.gst.percentage', 'value' => 600, 'effective_from' => '2027-03-05']];
-    $before  = Orders::price(['profile' => ($this->taxes)(['TIERED']), 'changes' => $changes]);
-    $after   = Orders::price(['profile' => ($this->taxes)(['TIERED']), 'changes' => $changes, 'pickup' => Orders::SATURDAY]);
+    $options = ['profile' => ($this->taxes)(['TIERED']), 'changes' => $changes];
+    $before  = Orders::price($options);
+    $after   = Orders::price($options + ['pickup' => Orders::SATURDAY]);
 
     expect(Orders::lines($before)[1])->toBe(['GST', 'GST (5% of 27.00)', 1, 135, 135])
         ->and(Orders::lines($after)[1])->toBe(['GST', 'GST (6% of 27.00)', 1, 162, 162]);
