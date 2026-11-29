@@ -3,17 +3,17 @@
 namespace Fleetbase\EnhancedPricing\Models;
 
 /**
- * One of a customer's rate cards, for example one per branch or site.
+ * One of a customer's rate lists, for example one per branch or site.
  *
  * @property string            $pricing_customer_uuid
  * @property string            $label
  * @property array<mixed>|null $meta
  */
-final class RateCard extends PricingModel
+final class RateList extends PricingModel
 {
     protected const PARENTS = ['pricing_customer_uuid' => Customer::class];
 
-    protected $table = 'enhanced_pricing_rate_cards';
+    protected $table = 'enhanced_pricing_rate_lists';
 
     protected $fillable = ['company_uuid', 'pricing_customer_uuid', 'label', 'meta'];
 

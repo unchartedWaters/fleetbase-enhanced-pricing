@@ -4,8 +4,8 @@ import Service from '@ember/service';
 import { hbs } from 'ember-cli-htmlbars';
 import { setupEngineRenderingTest, fixture } from 'dummy/tests/helpers/engine';
 
-// The rate table grid: edit like a spreadsheet, save the table's rows, upload and download.
-module('Integration | Component | pricing/rate-grid', (hooks) => {
+// The rate structure grid: edit like a spreadsheet, save the table's rows, upload and download.
+module('Integration | Component | pricing/rate-list-grid', (hooks) => {
     setupEngineRenderingTest(hooks);
 
     const table = {
@@ -49,8 +49,8 @@ module('Integration | Component | pricing/rate-grid', (hooks) => {
 
             return answer;
         };
-        this.card = fixture('customer').cards[0];
-        this.card.tokens = { rows: 'tok' };
+        this.rateList = fixture('customer').rate_lists[0];
+        this.rateList.tokens = { rows: 'tok' };
         this.table = table;
         this.changed = 0;
         this.onChanged = () => this.changed++;
@@ -68,12 +68,12 @@ module('Integration | Component | pricing/rate-grid', (hooks) => {
     }
 
     async function open() {
-        await render(hbs`<Pricing::RateGrid @customer="cust" @card={{this.card}} @table={{this.table}} @currency="USD" @onChanged={{this.onChanged}} />`);
+        await render(hbs`<Pricing::RateListGrid @customer="cust" @rateList={{this.rateList}} @table={{this.table}} @currency="USD" @onChanged={{this.onChanged}} />`);
         await click('[data-test-grid-toggle]');
     }
 
     test('the grid is closed until opened, and shows the saved rows with money as decimals', async function (assert) {
-        await render(hbs`<Pricing::RateGrid @customer="cust" @card={{this.card}} @table={{this.table}} @currency="USD" />`);
+        await render(hbs`<Pricing::RateListGrid @customer="cust" @rateList={{this.rateList}} @table={{this.table}} @currency="USD" />`);
 
         assert.dom('[data-test-grid-table]').doesNotExist();
         assert.dom('[data-test-grid-toggle]').includesText('2 rows');
@@ -98,9 +98,9 @@ module('Integration | Component | pricing/rate-grid', (hooks) => {
 
         assert.deepEqual(this.calls[0], {
             method: 'put',
-            path: 'admin/rate-cards/cust/rows',
+            path: 'admin/rate-lists/cust/rows',
             data: {
-                card: 'Main',
+                rate_list: 'Main',
                 table: 'rows',
                 replace: true,
                 token: 'tok',
@@ -226,21 +226,90 @@ module('Integration | Component | pricing/rate-grid', (hooks) => {
         assert.dom('[data-test-cell="1.first"]').isFocused();
     });
 
-    test('a file is sent as base64 with its name, merging unless asked to replace', async function (assert) {
+    test('a file is sent as base64 with its name and the rows token, merging unless asked to replace', async function (assert) {
+        const confirm = window.confirm;
+        const asked = [];
+        window.confirm = (message) => asked.push(message) > 0;
+        try {
+            await open();
+            const file = new File(['code,first\nR1,1\n'], 'rows.csv', { type: 'text/csv' });
+
+            await choose(this, file);
+            assert.strictEqual(asked.length, 0, 'merging asks nothing');
+            await click('[data-test-replace]');
+            await choose(this, file);
+
+            assert.deepEqual(this.calls[0], {
+                method: 'post',
+                path: 'admin/rate-lists/cust/import',
+                data: { rate_list: 'Main', table: 'rows', filename: 'rows.csv', content: btoa('code,first\nR1,1\n'), replace: false, token: 'tok' },
+            });
+            assert.true(this.calls[1].data.replace);
+            assert.strictEqual(this.calls[1].data.token, 'next', 'the token of the save before');
+            assert.strictEqual(asked.length, 1);
+            assert.ok(asked[0].includes('2 rows'), asked[0]);
+            assert.dom('[data-test-replace]').isNotChecked('replace is unticked after an upload');
+            assert.strictEqual(this.changed, 2);
+        } finally {
+            window.confirm = confirm;
+        }
+    });
+
+    test('declining the replace confirmation sends nothing and unticks replace', async function (assert) {
+        const confirm = window.confirm;
+        window.confirm = () => false;
+        try {
+            await open();
+            await click('[data-test-replace]');
+            const input = document.querySelector('[data-test-upload]');
+            const files = new DataTransfer();
+            files.items.add(new File(['x'], 'rows.csv'));
+            input.files = files.files;
+            await triggerEvent(input, 'change');
+
+            assert.strictEqual(this.calls.length, 0);
+            assert.dom('[data-test-replace]').isNotChecked();
+        } finally {
+            window.confirm = confirm;
+        }
+    });
+
+    test('a refusal without problems, such as a 403, is shown', async function (assert) {
+        this.reply = () => ({ refused: 'forbidden' });
         await open();
-        const file = new File(['code,first\nR1,1\n'], 'rows.csv', { type: 'text/csv' });
 
-        await choose(this, file);
-        await click('[data-test-replace]');
-        await choose(this, file);
+        await fillIn('[data-test-cell="1.code"]', 'RX');
+        await click('[data-test-save-rows]');
 
-        assert.deepEqual(this.calls[0], {
-            method: 'post',
-            path: 'admin/rate-cards/cust/import',
-            data: { card: 'Main', table: 'rows', filename: 'rows.csv', content: btoa('code,first\nR1,1\n'), replace: false },
-        });
-        assert.true(this.calls[1].data.replace);
-        assert.strictEqual(this.changed, 2);
+        assert.dom('[data-test-refusal]').includesText("don't have permission");
+    });
+
+    test('a pasted block loses currency symbols and thousands commas, and cells say their row and column', async function (assert) {
+        await open();
+
+        await triggerEvent('[data-test-cell="1.first"]', 'paste', { clipboardData: { getData: () => '$1,250.00\t1,250' } });
+
+        assert.dom('[data-test-cell="1.first"]').hasValue('1250.00');
+        assert.dom('[data-test-cell="1.included"]').hasValue('1250');
+        assert.dom('[data-test-cell="2.first"]').hasAttribute('aria-label', 'first, row 2');
+        assert.dom('[data-test-cell="2.code"]').hasAttribute('aria-label', 'Route, row 2');
+    });
+
+    test('unsaved edits ask before the tab closes, and not after saving', async function (assert) {
+        const event = () => {
+            const e = new Event('beforeunload', { cancelable: true });
+            window.dispatchEvent(e);
+
+            return e.defaultPrevented;
+        };
+        await open();
+        assert.false(event());
+
+        await fillIn('[data-test-cell="1.code"]', 'RX');
+        assert.true(event());
+
+        await click('[data-test-save-rows]');
+        assert.false(event());
     });
 
     test("a file the server refuses lists its problems, and a file over 2 MB isn't sent", async function (assert) {
@@ -257,12 +326,12 @@ module('Integration | Component | pricing/rate-grid', (hooks) => {
         assert.dom('[data-test-problems]').includesText('too large');
     });
 
-    test('downloads ask for the saved card and table in the chosen format', async function (assert) {
+    test('downloads ask for the saved rate list and table in the chosen format', async function (assert) {
         this.reply = () => ({ filename: 'rows-Main.csv', mime: 'text/csv', content: btoa('a') });
         await open();
 
         await click('[data-test-download-csv]');
 
-        assert.deepEqual(this.calls[0], { method: 'get', path: 'admin/rate-cards/cust/export', data: { card: this.card.uuid, table: 'rows', format: 'csv' } });
+        assert.deepEqual(this.calls[0], { method: 'get', path: 'admin/rate-lists/cust/export', data: { rate_list: this.rateList.uuid, table: 'rows', format: 'csv' } });
     });
 });

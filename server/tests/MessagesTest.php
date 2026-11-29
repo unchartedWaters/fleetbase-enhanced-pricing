@@ -140,40 +140,40 @@ test('a pricing message fills every placeholder', function (array $price, string
         [fn () => Orders::price(['manual' => [ManualChargeInput::new('hourly', quantity: '1.1')]])],
         'The quantity for Hourly charge must be in steps of 0.25, up to 24.',
     ],
-    'a blank price on the rate card'         => [
+    'a blank price on the rate list'         => [
         [fn () => Orders::price([
             'row'      => ['code' => 'R1', 'first' => 2700, 'second' => 1800, 'third' => 1200],
             'entities' => [Orders::entity(5, 'separate')],
         ])],
-        'Separate entity type has no amount in separate_price, row R1 of Example customer\'s card Main.',
+        'Separate entity type has no amount in separate_price, row R1 of Example customer\'s rate list Main.',
     ],
-    'a blank tier limit on the rate card'    => [
+    'a blank tier limit on the rate list'    => [
         [fn () => Orders::price([
             'profile' => Profiles::set(
                 Profiles::set(
                     Profiles::example(),
-                    'rate_tables.0.columns.5',
+                    'rate_structures.0.columns.5',
                     ['key' => 'included', 'type' => 'integer'],
                 ),
                 'service_rates.0.tiers.0.up_to',
                 ['column' => 'included'],
             ),
         ])],
-        'Tiered delivery has no tier limit in included, row R1 of Example customer\'s card Main.',
+        'Tiered delivery has no tier limit in included, row R1 of Example customer\'s rate list Main.',
     ],
     'a route with no billing code' => [
         [fn () => Orders::price([
             'profile' => BillingProfiles::profile(subtotalFees: true),
             'row'     => Orders::ROW_1,
         ])],
-        "Tiered delivery has no billing code in billing_code, row R1 of Example customer's card Main.",
+        "Tiered delivery has no billing code in billing_code, row R1 of Example customer's rate list Main.",
     ],
     'a billing code that is not a code' => [
         [fn () => Orders::price([
             'profile' => BillingProfiles::profile(subtotalFees: true),
             'row'     => Orders::ROW_1 + ['billing_code' => 'R NORTH'],
         ])],
-        "Tiered delivery needs a billing code in billing_code, row R1 of Example customer's card Main, "
+        "Tiered delivery needs a billing code in billing_code, row R1 of Example customer's rate list Main, "
             . 'written with letters, digits, _, - and ., up to 64 characters.',
     ],
     'a billing code that is a product\'s code' => [
@@ -181,7 +181,7 @@ test('a pricing message fills every placeholder', function (array $price, string
             'profile' => BillingProfiles::profile(subtotalFees: true),
             'row'     => Orders::ROW_1 + ['billing_code' => 'PEAK'],
         ])],
-        "The billing code in billing_code, row R1 of Example customer's card Main, "
+        "The billing code in billing_code, row R1 of Example customer's rate list Main, "
             . "is another product's code or a fee's code, so Tiered delivery can't bill under it.",
     ],
     'a service rate turned off'              => [

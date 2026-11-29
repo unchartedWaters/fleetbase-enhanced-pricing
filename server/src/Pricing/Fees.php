@@ -126,7 +126,8 @@ final class Fees
 
     /**
      * A mileage premium: the order's distance over the thresholds, in the profile's distance unit.
-     * It applies when the order has a line for one of its products, and needs the order's distance.
+     * It applies when the order has a line for one of its products, and needs the order's distance (0 is a
+     * distance; with if_missing skip, an order without one is left without the fee).
      *
      * @param array<string, mixed> $fee
      *
@@ -137,7 +138,10 @@ final class Fees
         if ($this->order->book->hasAny(R::strings($fee['applies_to'])) === false) {
             return [];
         }
-        if ($this->distanceMeters === null || $this->distanceMeters <= 0) {
+        if ($this->distanceMeters === null && $fee['if_missing'] === 'skip') {
+            return [];
+        }
+        if ($this->distanceMeters === null || $this->distanceMeters < 0) {
             throw $this->order->fail('distance-required', ['service_rate' => R::text($fee['name'])]);
         }
         $unit       = R::text($this->order->profile['distance_unit']);
@@ -207,7 +211,8 @@ final class Fees
     }
 
     /**
-     * The measurement of each counted entity, noting the ones that cannot be measured in one note.
+     * The measurement of each counted entity. Entities that cannot be measured stop pricing, or with
+     * if_missing skip are left out and named in one note.
      *
      * @param array<string, mixed> $fee
      *
@@ -226,11 +231,15 @@ final class Fees
             $measured[] = $measure;
         }
         if ($unmeasured !== []) {
-            $this->order->note('entities-not-measured', [
+            $params = [
                 'entities' => implode(', ', $unmeasured),
                 'rule'     => R::text($fee['name']),
                 'rule_key' => R::text($fee['key']),
-            ]);
+            ];
+            if ($fee['if_missing'] !== 'skip') {
+                throw $this->order->fail('measure-required', $params);
+            }
+            $this->order->note('entities-not-measured', $params);
         }
 
         return $measured;

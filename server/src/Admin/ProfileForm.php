@@ -14,13 +14,13 @@ use Fleetbase\EnhancedPricing\Profile\ProfileShapes;
  *   currency, ref (one key chosen from the profile), refs (a list of them), dates, weekdays,
  *   choice (an object holding exactly one of `choices`), object (`of` a kind) or list (`of` a
  *   kind);
- * - ref: products, entity_types, rate_tables, columns, text_columns, money_columns,
+ * - ref: products, entity_types, rate_structures, columns, text_columns, money_columns,
  *   integer_columns, attributes, choices, holiday_lists or service_rates;
  * A section may name a `group`: the sections of one group are drawn together as one page, each
  * still its own list of the profile (the Fees page holds fees, subtotal fees and manual charges).
  *
- * - with: on a ref choice, the sibling field in the same object that holds the rate table the
- *   ref's columns come from, chosen from the profile's rate tables first;
+ * - with: on a ref choice, the sibling field in the same object that holds the rate structure the
+ *   ref's columns come from, chosen from the profile's rate structures first;
  * - fixed: set when the profile is made and never changed by a new version;
  * - when: { field: [values] }, the field is used only while those sibling fields hold one of
  *   the values, and is left out otherwise.
@@ -38,7 +38,7 @@ final class ProfileForm
                 ['key' => 'products', 'kind' => 'product', 'list' => true, 'max' => 50],
                 ['key' => 'attributes', 'kind' => 'attribute', 'list' => true, 'max' => 20],
                 ['key' => 'entity_types', 'kind' => 'entity_type', 'list' => true, 'max' => 20],
-                ['key' => 'rate_tables', 'kind' => 'rate_table', 'list' => true, 'max' => 10],
+                ['key' => 'rate_structures', 'kind' => 'rate_structure', 'list' => true, 'max' => 10],
                 ['key' => 'service_rates', 'kind' => 'service_rate', 'list' => true, 'max' => 20],
                 ['key' => 'fees', 'kind' => 'fee', 'list' => true, 'max' => 50, 'ordered' => true, 'group' => 'fees'],
                 [
@@ -76,7 +76,7 @@ final class ProfileForm
                 self::field('column', 'ref', ['ref' => 'money_columns']),
                 self::field('product', 'ref', ['ref' => 'products']),
             ]],
-            'rate_table'    => ['fields' => [
+            'rate_structure'    => ['fields' => [
                 self::field('key', 'key'),
                 self::field('columns', 'list', ['of' => 'column', 'min' => 1, 'max' => 30]),
                 self::field('row_key', 'refs', ['ref' => 'columns', 'min' => 1, 'max' => 5]),
@@ -147,7 +147,7 @@ final class ProfileForm
                 self::field('key', 'key'),
                 self::field('name', 'text'),
                 self::field('product', 'ref', ['ref' => 'products']),
-                self::optional(self::field('rate_table', 'ref', ['ref' => 'rate_tables', 'nullable' => true]), null),
+                self::optional(self::field('rate_structure', 'ref', ['ref' => 'rate_structures', 'nullable' => true]), null),
                 self::field('line_name', 'choice', ['choices' => [
                     'text'   => ['type' => 'text'],
                     'column' => ['type' => 'ref', 'ref' => 'text_columns'],
@@ -225,10 +225,12 @@ final class ProfileForm
                     self::enum('unit', array_merge(ProfileShapes::WEIGHT_UNITS, ProfileShapes::VOLUME_UNITS)),
                     self::enum('scope', ['entity', 'order']),
                     self::field('thresholds', 'list', ['of' => 'threshold', 'min' => 1, 'max' => 10]),
+                    self::optional(self::enum('if_missing', ['stop', 'skip']), 'stop'),
                 ],
                 'distance'   => [
                     self::enum('charge', ['per_order', 'per_unit']),
                     self::field('thresholds', 'list', ['of' => 'threshold', 'min' => 1, 'max' => 10]),
+                    self::optional(self::enum('if_missing', ['stop', 'skip']), 'stop'),
                 ],
                 'additional' => array_merge([self::enum('charge', ['per_entity', 'per_order', 'per_unit'])], $amount, [
                     self::field('attribute', 'ref', ['ref' => 'attributes']),
@@ -341,7 +343,7 @@ final class ProfileForm
     }
 
     /**
-     * A fee's amount: a value, or a money column of a rate table chosen after the table (`with`
+     * A fee's amount: a value, or a money column of a rate structure chosen after the table (`with`
      * names the field beside the choice that holds the table).
      *
      * @return array<string, array<string, string>>
@@ -350,7 +352,7 @@ final class ProfileForm
     {
         return [
             'value'  => ['type' => 'money'],
-            'column' => ['type' => 'ref', 'ref' => 'money_columns', 'with' => 'rate_table'],
+            'column' => ['type' => 'ref', 'ref' => 'money_columns', 'with' => 'rate_structure'],
         ];
     }
 

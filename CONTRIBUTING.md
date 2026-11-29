@@ -1,8 +1,9 @@
 # Contributing
 
-This package prices Fleet-Ops orders from pricing profiles. The plan it is
-built from splits the work into steps; this release is the first: the repo,
-the profile checks and the pricing engine.
+This package prices Fleet-Ops orders from pricing profiles: the profile
+checks, the pricing engine, the tables that store profiles, customers and
+rate lists, and the console's Pricing page. The order form fields and the
+order details panel come in later releases.
 
 ## Setup
 
@@ -27,7 +28,8 @@ the profile checks and the pricing engine.
 - `server/tests`: Pest tests. `server/tests/Fixtures/example-profile.json` is
   the example profile; `server/tests/Support` builds profiles and requests.
 - `translations/en-us.yaml`: English text for every key the server returns.
-- `addon/`: the Ember engine, empty until the console screens arrive.
+- `server/src/{Admin,Store,Http,Models}`: the stored tables and the console's
+  endpoints; `addon/`: the Ember engine (the Pricing page).
 
 ## Behavior
 

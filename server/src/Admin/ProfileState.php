@@ -49,6 +49,27 @@ final class ProfileState
     }
 
     /**
+     * The live changes that still fit the profile, as pricing takes them: stale ones are left out.
+     *
+     * @return list<array{path: string, value: mixed, effective_from: string}>
+     */
+    public function fittingChanges(): array
+    {
+        $fitting = [];
+        foreach ($this->live as $change) {
+            if ($change->problems === null) {
+                $fitting[] = [
+                    'path'           => $change->path,
+                    'value'          => $change->value,
+                    'effective_from' => $change->effective_from,
+                ];
+            }
+        }
+
+        return $fitting;
+    }
+
+    /**
      * The profile's own value at an override path; null when the path names nothing, and for
      * allowed_service_rates, whose global value is "every service rate".
      */
@@ -71,7 +92,7 @@ final class ProfileState
 
     /**
      * The dated change in effect today at a path: the latest live one on or before today that
-     * still fits the profile. Stale changes are ignored, as pricing ignores them (decision 10.5).
+     * still fits the profile. Stale changes are ignored, as pricing ignores them.
      *
      * @return array{value: mixed, effective_from: string}|null
      */

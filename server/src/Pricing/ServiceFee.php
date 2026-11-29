@@ -29,7 +29,7 @@ final class ServiceFee
     }
 
     /**
-     * Checks a rate card row against its rate table: known columns, required ones present, and
+     * Checks a rate list row against its rate structure: known columns, required ones present, and
      * every value of its column's type.
      *
      * @param array<string, mixed> $table
@@ -102,6 +102,9 @@ final class ServiceFee
         $start   = 0;
         $name    = $this->lineName();
         foreach ($tiers as $tier) {
+            if ($start >= $counted) {
+                break; // every entity has a tier: a later tier's limit is not read
+            }
             $limit = $tier['up_to'] === null ? null : $this->tierLimit(R::map($tier['up_to']), $start);
             $end   = $limit === null ? $counted : min($counted, $limit);
             if ($end > $start) {
@@ -186,7 +189,7 @@ final class ServiceFee
     {
         $settings = R::map($this->rate['per_meter']);
         $unit     = R::text($this->order->profile['distance_unit']);
-        if ($this->distanceMeters === null || $this->distanceMeters <= 0) {
+        if ($this->distanceMeters === null || $this->distanceMeters < 0) {
             throw $this->order->fail('distance-required', ['service_rate' => $this->ruleName()]);
         }
         $distance = Units::distance($this->distanceMeters, $unit);
@@ -272,14 +275,14 @@ final class ServiceFee
     }
 
     /**
-     * A column of the service rate's rate table, for messages.
+     * A column of the service rate's rate structure, for messages.
      *
      * @return array{column: string, column_key: string}
      */
     private function columnParams(string $column): array
     {
-        $table = $this->rate['rate_table'] ?? null;
-        foreach (R::items($this->order->profile['rate_tables']) as $definition) {
+        $table = $this->rate['rate_structure'] ?? null;
+        foreach (R::items($this->order->profile['rate_structures']) as $definition) {
             if ($definition['key'] !== $table) {
                 continue;
             }
@@ -294,7 +297,7 @@ final class ServiceFee
     }
 
     /**
-     * A column for messages: its name when the rate table gives one, else its key, and the key.
+     * A column for messages: its name when the rate structure gives one, else its key, and the key.
      *
      * @param array<string, mixed>|null $definition
      *

@@ -9,9 +9,6 @@
                 {{/each}}
             </select>
         </label>
-        {{#if @model.more}}
-            <p class="mb-4 text-xs text-gray-500 dark:text-gray-400">{{t "enhanced-pricing.console.preview.more-customers"}}</p>
-        {{/if}}
         {{#each (array (concat @model.key "/" @model.customer))}}
             <Pricing::QuotePreview
                 @profile={{@model.profile}}
@@ -19,6 +16,7 @@
                 @customers={{@model.customers}}
                 @initialCustomer={{@model.customer}}
                 @onLoadCustomer={{this.loadCustomer}}
+                @onSearchCustomers={{fn this.searchCustomers @model.key}}
                 @onPrice={{this.price}}
             />
         {{/each}}

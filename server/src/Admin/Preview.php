@@ -4,8 +4,8 @@ namespace Fleetbase\EnhancedPricing\Admin;
 
 use Fleetbase\EnhancedPricing\Models\Customer;
 use Fleetbase\EnhancedPricing\Models\Profile;
-use Fleetbase\EnhancedPricing\Models\RateCard;
-use Fleetbase\EnhancedPricing\Models\RateCardRow;
+use Fleetbase\EnhancedPricing\Models\RateList;
+use Fleetbase\EnhancedPricing\Models\RateListRow;
 use Fleetbase\EnhancedPricing\Pricing\PricingEngine;
 use Fleetbase\EnhancedPricing\Pricing\PricingFailed;
 use Fleetbase\EnhancedPricing\Pricing\PricingRequest;
@@ -17,9 +17,9 @@ use Fleetbase\EnhancedPricing\Store\StoreContext;
  * a customer, or from the profile's global values, saving nothing.
  *
  * It gets what pricing will get: the current version, the customer's overrides, and the live
- * dated changes that still fit. A stale dated change is left out and listed (decision 10.5). A
- * customer with stale overrides gets its problems instead of a quote (decision 10.4). A row must
- * be the customer's, of the service rate's table, and without problems (decision 11).
+ * dated changes that still fit. A stale dated change is left out and listed. A
+ * customer with stale overrides gets its problems instead of a quote. A row must
+ * be the customer's, of the service rate's table, and without problems.
  */
 final class Preview
 {
@@ -118,7 +118,7 @@ final class Preview
     }
 
     /**
-     * The chosen row's values, and the labels messages name the customer, card and row by.
+     * The chosen row's values, and the labels messages name the customer, rate list and row by.
      *
      * @return array{array<string, mixed>|null, array<string, string>}
      */
@@ -130,25 +130,25 @@ final class Preview
         if ($uuid === null) {
             return [null, $labels];
         }
-        $row   = RateCardRow::firstOf(RateCardRow::ofCompany($this->company)->whereKey($uuid));
-        $card  = $row === null
+        $row        = RateListRow::firstOf(RateListRow::ofCompany($this->company)->whereKey($uuid));
+        $rateList   = $row === null
             ? null
-            : RateCard::firstOf(RateCard::ofCompany($this->company)->whereKey($row->rate_card_uuid));
+            : RateList::firstOf(RateList::ofCompany($this->company)->whereKey($row->rate_list_uuid));
         $table = null;
         foreach (R::items($state->normalized['service_rates']) as $rate) {
             if ($rate['key'] === $serviceRate) {
-                $table = $rate['rate_table'];
+                $table = $rate['rate_structure'];
             }
         }
-        $fits = $row !== null && $card !== null && $customer !== null
-            && $card->pricing_customer_uuid === $customer->uuid
+        $fits = $row !== null && $rateList !== null && $customer !== null
+            && $rateList->pricing_customer_uuid === $customer->uuid
             && $row->table_key === $table
             && $row->problems === null;
         if ($fits === false) {
             throw AdminRefused::invalid('row-not-usable', [], 'row');
         }
-        /** @var RateCard $card */
-        /** @var RateCardRow $row */
+        /** @var RateList $rateList */
+        /** @var RateListRow $row */
         $key = implode(' ', array_map(
             static fn (mixed $value): string => is_scalar($value) ? (string) $value : '',
             $row->key_values ?? [],
@@ -159,6 +159,6 @@ final class Preview
             $values[(string) $column] = $value;
         }
 
-        return [$values, $labels + ['card' => $card->label, 'row' => $key]];
+        return [$values, $labels + ['rate_list' => $rateList->label, 'row' => $key]];
     }
 }

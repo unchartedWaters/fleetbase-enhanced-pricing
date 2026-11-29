@@ -30,7 +30,7 @@ return new class extends Migration {
             $table->foreign('company_uuid', 'ep_changes_company_fk')
                 ->references('uuid')->on('companies')->cascadeOnDelete();
             $table->foreign('profile_uuid', 'ep_changes_profile_fk')
-                ->references('uuid')->on('enhanced_pricing_profiles')->cascadeOnDelete();
+                ->references('uuid')->on('enhanced_pricing_profiles')->restrictOnDelete();
             $table->unique(
                 ['company_uuid', 'profile_uuid', 'path', 'effective_from', 'live'],
                 'ep_changes_live_unique',

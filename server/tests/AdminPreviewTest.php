@@ -60,10 +60,10 @@ function previewInput(array $changes = []): array
  */
 function previewCustomer(array $overrides = []): array
 {
-    $profile  = Stores::profile('a');
-    $customer = Stores::customer('a', $profile, $overrides);
-    $card     = Stores::card('a', $customer, 'Main');
-    $rows     = Stores::for('a')->saveRows($card, 'rows', [['values' => Orders::ROW_1]]);
+    $profile       = Stores::profile('a');
+    $customer      = Stores::customer('a', $profile, $overrides);
+    $rateList      = Stores::rateList('a', $customer, 'Main');
+    $rows          = Stores::for('a')->saveRows($rateList, 'rows', [['values' => Orders::ROW_1]]);
 
     return ['customer' => $customer->uuid, 'row' => $rows[0]->uuid];
 }
@@ -77,7 +77,7 @@ test('a customer\'s preview prices the same lines as the engine', function () {
             Orders::entity(36), Orders::entity(5), Orders::entity(5), Orders::entity(5),
             Orders::entity(5), Orders::entity(5), Orders::entity(5, 'separate'),
         ],
-        'labels'     => ['customer' => 'Customer a 1', 'card' => 'Main', 'row' => 'R1'],
+        'labels'     => ['customer' => 'Customer a 1', 'rate_list' => 'Main', 'row' => 'R1'],
     ]));
 
     $preview = adminPreview()->price($input);
@@ -142,7 +142,7 @@ test('a customer with stale overrides gets its problems, not a quote', function 
 test('a row must be the customer\'s, of the service rate\'s table, and without problems', function () {
     $ids   = previewCustomer();
     $other = Stores::for('a')->saveCustomer(Database::customer('a', 2), Stores::profileOf('a'));
-    $row   = Stores::for('a')->saveRows(Stores::card('a', $other, 'Other'), 'rows', [['values' => Orders::ROW_2]])[0];
+    $row   = Stores::for('a')->saveRows(Stores::rateList('a', $other, 'Other'), 'rows', [['values' => Orders::ROW_2]])[0];
 
     expect(previewRefusal(fn () => adminPreview()->price(previewInput(['row' => $row->uuid] + $ids))))
         ->toMatchArray(['status' => 422, 'refused' => 'invalid'])

@@ -1,14 +1,16 @@
 <div class="grid grid-cols-1 gap-6 2xl:grid-cols-2" data-test-quote-preview>
     <form class="min-w-0 space-y-4" {{on "submit" this.submit}}>
         <p class="text-sm text-gray-600 dark:text-gray-300">{{t "enhanced-pricing.console.preview.help"}}</p>
+        <input type="search" class="form-input form-input-sm mb-1 block w-full font-normal" placeholder={{t "enhanced-pricing.console.preview.customer-search"}} aria-label={{t "enhanced-pricing.console.preview.customer-search"}} data-test-customer-search {{on "input" this.searchCustomers}} {{on "keydown" this.searchKey}} />
         <label class="block text-sm font-semibold text-gray-700 dark:text-gray-200">
             {{t "enhanced-pricing.console.preview.customer"}}
             <select class="form-select form-input-sm mt-1 block w-full" data-test-customer-select {{on "change" this.chooseCustomer}}>
                 <option value="" selected={{eq this.customer ""}}>{{t "enhanced-pricing.console.preview.profile-values"}}</option>
-                {{#each @customers key="uuid" as |customer|}}
+                {{#each this.customerChoices key="uuid" as |customer|}}
                     <option value={{customer.uuid}} selected={{eq customer.uuid this.customer}}>{{customer.name}}</option>
                 {{/each}}
             </select>
+            <span class="text-xs font-normal text-gray-500 dark:text-gray-400">{{t "enhanced-pricing.console.preview.customer-help"}}</span>
         </label>
         <label class="block text-sm font-semibold text-gray-700 dark:text-gray-200">
             {{t "enhanced-pricing.console.preview.service-rate"}}

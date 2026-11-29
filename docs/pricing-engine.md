@@ -83,7 +83,7 @@ try {
 }
 ```
 
-The 7 km is raised to the rate's 10 km minimum: 10 × $2.10 plus the $14.00
+The 7 km is raised to the service rate's 10 km minimum: 10 × $2.10 plus the $14.00
 base fee is $35.00. The parcel fee charges $0.40 for each of the 12 kg over
 30 kg. The percentage subtotal fee is 11% of the lines for the products it
 names, which leave out distance, so it is 11% of the parcel fee's $4.80:
@@ -99,15 +99,15 @@ skipped for distance orders, and the other requires the additional fee.
 | `profile` | the profile as saved, decoded from JSON |
 | `serviceRate` | the key of the service rate the order uses |
 | `pickupAt` | the pickup time, in any timezone |
-| `timezone` | the pickup place's IANA timezone, such as `America/Toronto` |
+| `timezone` | the pickup place's IANA timezone, such as `America/Toronto`; `EST` or `+05:00` stops pricing |
 | `entities` | a list of `EntityInput`, in the order's order |
 | `attributes` | the order's attribute values, by attribute key |
-| `row` | the chosen rate card row, by column key, or `null` |
-| `distanceMeters` | the driving distance in meters, or `null` |
+| `row` | the chosen rate list row, by column key, or `null` |
+| `distanceMeters` | the driving distance in meters (0 is a distance), or `null` |
 | `manualCharges` | a list of `ManualChargeInput` |
 | `overrides` | the customer's overrides, by path |
 | `datedChanges` | dated changes: `path`, `value`, `effective_from` |
-| `labels` | `customer`, `card` and `row` names, all three used in messages |
+| `labels` | `customer`, `rate_list` and `row` names, all three used in messages |
 
 An `EntityInput` has a `type` (an entity type key, or `null` for the
 profile's default), `weight` with `weightUnit`, `length`, `width` and
@@ -151,7 +151,7 @@ In this order, the engine:
    and checks the result again;
 5. finds the service rate, which must be enabled and, when the customer has
    `allowed_service_rates`, one of them;
-6. checks the row against the service rate's rate table;
+6. checks the row against the service rate's rate structure;
 7. checks the order's attributes and entities.
 
 The first problem stops pricing with a `PricingFailed`. When the overrides or
@@ -172,13 +172,14 @@ so an invoice can show the line as it is.
 
 The billing code is the code the line is billed under. It is the product's
 code, except on the service fee lines of a service rate with a
-`billing_code_column`, which take the route's own code from the rate card row
-(see [Profile format](profile-format.md#billing-codes-from-the-rate-card-row)).
+`billing_code_column`, which take the route's own code from the rate list row
+(see [Profile format](profile-format.md#billing-codes-from-the-rate-list-row)).
 Fees match lines by product, never by billing code.
 
 `notes` lists what the engine could not check without stopping, such as
-entities with no weight for a weight fee: one note per fee, listing the
-entities. Each note has a translation `key` and its `params`.
+entities with no weight for a weight fee with `if_missing: "skip"`: one note
+per fee, listing the entities. Each note has a translation `key` and its
+`params`.
 
 `meta` records what the order was priced with: the `timezone`, the
 `pricing_date`, the `service_rate`, the `overrides` given, and `changes`,
@@ -190,7 +191,7 @@ quote, it lets a price be explained later.
 `PricingFailed` has a `key` under `enhanced-pricing.pricing` and `params`
 that name what was wrong. A rule, charge, service rate or attribute is named
 by its `name`, with `rule_key` beside it where the key is needed. Errors
-raised while reading the order also carry the `customer`, `card` and `row`
+raised while reading the order also carry the `customer`, `rate_list` and `row`
 labels, and the messages use them. The English text for each key is in
 [`translations/en-us.yaml`](../translations/en-us.yaml), with `{name}`
 standing for each parameter.

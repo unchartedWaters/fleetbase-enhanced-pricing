@@ -1,7 +1,7 @@
 import buildRoutes from 'ember-engines/routes';
 
-// The admin page (plan: "Console changes in the order form"): profiles with their versions,
-// subtotal fees and customers, the profile editor, one customer's overrides and cards, and the
+// The admin page: profiles with their versions,
+// subtotal fees and customers, the profile editor, one customer's overrides and rate lists, and the
 // quote preview. A new profile has its own path, so no profile key can hide it.
 export default buildRoutes(function () {
     this.route('new-profile');

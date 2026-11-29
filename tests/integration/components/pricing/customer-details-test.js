@@ -27,13 +27,13 @@ module('Integration | Component | pricing/customer-details', (hooks) => {
         assert.dom('[data-test-override="subtotal_fees.percent.percentage"] [data-test-change]').hasText('13% from 2026-12-01');
     });
 
-    test('cards show their rows, with money in the profile currency', async function (assert) {
+    test('rate lists show their rows, with money in the profile currency', async function (assert) {
         this.customer = fixture('customer');
 
         await render(hbs`<Pricing::CustomerDetails @customer={{this.customer}} />`);
 
-        assert.dom('[data-test-card]').exists({ count: 1 });
-        assert.dom('[data-test-card] [data-test-card-label]').hasText('Main');
+        assert.dom('[data-test-rate-list]').exists({ count: 1 });
+        assert.dom('[data-test-rate-list] [data-test-rate-list-label]').hasText('Main');
         assert.dom('[data-test-row]').exists({ count: 2 });
         assert.dom('[data-test-row="R1"]').includesText('R1');
         assert.dom('[data-test-row="R1"] [data-test-column="first"]').hasText('$27.00', 'a money column in dollars');
@@ -43,7 +43,7 @@ module('Integration | Component | pricing/customer-details', (hooks) => {
     test('a stale customer and a stale row show their problems', async function (assert) {
         this.customer = fixture('customer');
         this.customer.problems = [{ path: 'fees.heavy.minimum', key: 'enhanced-pricing.profile.unknown-override', params: { path: 'fees.heavy.minimum' } }];
-        this.customer.cards[0].rows[1].problems = [{ path: 'values.first', key: 'enhanced-pricing.store.row-missing-value', params: { column: 'first' } }];
+        this.customer.rate_lists[0].rows[1].problems = [{ path: 'values.first', key: 'enhanced-pricing.store.row-missing-value', params: { column: 'first' } }];
 
         await render(hbs`<Pricing::CustomerDetails @customer={{this.customer}} />`);
 
@@ -51,7 +51,7 @@ module('Integration | Component | pricing/customer-details', (hooks) => {
         assert.dom('[data-test-row="R2"] [data-test-problems]').includesText('The row needs a value for first.');
     });
 
-    test('each card has a grid for each rate table, and a card is added by name', async function (assert) {
+    test('each rate list has a grid for each rate structure, and a rate list is added by name', async function (assert) {
         const calls = [];
         this.owner.register(
             'service:pricing-api',
@@ -73,12 +73,38 @@ module('Integration | Component | pricing/customer-details', (hooks) => {
 
         await render(hbs`<Pricing::CustomerDetails @customer={{this.customer}} @onChanged={{this.onChanged}} />`);
 
-        assert.dom('[data-test-card] [data-test-grid="rows"]').exists();
+        assert.dom('[data-test-rate-list] [data-test-grid="rows"]').exists();
 
-        await fillIn('[data-test-new-card]', ' North ');
-        await click('[data-test-add-card]');
+        await fillIn('[data-test-new-rate-list]', ' North ');
+        await click('[data-test-add-rate-list]');
 
-        assert.deepEqual(calls, [{ path: `admin/rate-cards/${this.customer.uuid}/rows`, data: { card: 'North', table: 'rows', rows: [], replace: true } }]);
+        assert.deepEqual(calls, [{ path: `admin/rate-lists/${this.customer.uuid}/rows`, data: { rate_list: 'North', table: 'rows', rows: [], replace: true } }]);
         assert.strictEqual(this.changed, 1);
+    });
+
+    test("a row's cells are headed by the profile's column names, and a refused new rate list says why", async function (assert) {
+        this.owner.register(
+            'service:pricing-api',
+            class extends Service {
+                segment(value) {
+                    return value;
+                }
+                async put() {
+                    throw { refused: 'forbidden' };
+                }
+            }
+        );
+        this.customer = fixture('customer');
+        this.customer.profile.tables[0].columns[0].name = 'Route code';
+
+        await render(hbs`<Pricing::CustomerDetails @customer={{this.customer}} />`);
+
+        assert.dom('[data-test-row="R1"] [data-test-column="code"]').hasText('R1');
+        assert.dom('[data-test-row="R1"]').includesText('Route code');
+
+        await fillIn('[data-test-new-rate-list]', 'North');
+        await click('[data-test-add-rate-list]');
+
+        assert.dom('[data-test-rate-list-refusal]').includesText("don't have permission");
     });
 });

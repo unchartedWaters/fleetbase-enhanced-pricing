@@ -8,13 +8,15 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * The admin page's quote preview. Nothing is saved.
+ * The admin page's quote preview. Nothing is saved. It prices with a customer's overrides and rate list
+ * rows, so it needs the rights to read them: "see extension" (which manual charges also give) is
+ * not enough.
  */
 class PreviewController extends ConsoleController
 {
     public function preview(Request $request): JsonResponse
     {
-        $refused = Authorizer::refusal($request, Authorizer::SEE);
+        $refused = Authorizer::refusal($request, Authorizer::PROFILES, Authorizer::RATE_LISTS);
         if ($refused !== null) {
             return $refused;
         }

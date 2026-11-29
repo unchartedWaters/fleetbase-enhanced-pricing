@@ -1,31 +1,56 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
+import { registerDestructor } from '@ember/destroyable';
 import { inject as service } from '@ember/service';
 import { minorToDecimal, minorUnits } from '../../utils/money';
-import { parseTsv, cellsToValues, bytesToBase64, saveFile } from '../../utils/grid';
+import { parseTsv, pastedCell, cellsToValues, bytesToBase64, saveFile } from '../../utils/grid';
 
 const MAX_ROWS = 2000;
 const MAX_BYTES = 2 * 1024 * 1024;
 
-// One customer's rows of one rate table on one card, as a grid like a spreadsheet: type in a cell,
+// One customer's rows of one rate structure on one rate list, as a grid like a spreadsheet: type in a cell,
 // Enter and the arrow keys move between rows, a block copied from Excel pastes across cells and
 // rows, rows are added and deleted. Save replaces the table's rows with the grid's; the server
 // checks every row with pricing's own rules and refuses the save with a message at the cell. A file
 // can be uploaded (added to the rows, or replacing them) and the saved rows downloaded.
 // The server decides what is valid; the grid only reads what was typed (utils/grid.js).
-export default class PricingRateGridComponent extends Component {
+export default class PricingRateListGridComponent extends Component {
     @service pricingApi;
+    @service intl;
 
     @tracked open = false;
     @tracked edited = null;
-    @tracked dirty = false;
+    @tracked unsaved = false;
     @tracked problems = [];
+    @tracked refusal = null;
     @tracked busy = false;
     @tracked replace = false;
     @tracked notice = null;
     @tracked savedToken = null;
     nextId = 1;
+
+    constructor() {
+        super(...arguments);
+        registerDestructor(this, () => (this.dirty = false));
+    }
+
+    // Unsaved edits ask before the tab closes or reloads, and tell the customer page (@onDirty),
+    // whose route asks before leaving. Adding the same listener twice is a no-op.
+    leave = (event) => {
+        event.preventDefault();
+        event.returnValue = '';
+    };
+
+    get dirty() {
+        return this.unsaved;
+    }
+
+    set dirty(value) {
+        this.unsaved = value;
+        window[value ? 'addEventListener' : 'removeEventListener']('beforeunload', this.leave);
+        this.args.onDirty?.(this, value);
+    }
 
     get table() {
         return this.args.table;
@@ -40,7 +65,7 @@ export default class PricingRateGridComponent extends Component {
     }
 
     get loaded() {
-        return (this.args.card?.rows ?? [])
+        return (this.args.rateList?.rows ?? [])
             .filter((row) => row.table_key === this.table.key)
             .map((row) => ({
                 id: `saved-${row.uuid}`,
@@ -58,7 +83,7 @@ export default class PricingRateGridComponent extends Component {
     }
 
     get token() {
-        return this.savedToken ?? this.args.card?.tokens?.[this.table.key] ?? null;
+        return this.savedToken ?? this.args.rateList?.tokens?.[this.table.key] ?? null;
     }
 
     get numbered() {
@@ -111,6 +136,7 @@ export default class PricingRateGridComponent extends Component {
         this.edited = null;
         this.dirty = false;
         this.problems = [];
+        this.refusal = null;
         this.notice = null;
     }
 
@@ -151,7 +177,7 @@ export default class PricingRateGridComponent extends Component {
             cells.forEach((cell, j) => {
                 const column = this.columns[Number(c) + j];
                 if (column) {
-                    next.cells[column.key] = cell;
+                    next.cells[column.key] = pastedCell(column, cell);
                     next.errors[column.key] = undefined;
                 }
             });
@@ -176,13 +202,18 @@ export default class PricingRateGridComponent extends Component {
 
             return;
         }
-        await this.send(() => this.pricingApi.put(this.url('rows'), { card: this.args.card.label, table: this.table.key, rows, replace: true, token: this.token }), true);
+        await this.send(() => this.pricingApi.put(this.url('rows'), { rate_list: this.args.rateList.label, table: this.table.key, rows, replace: true, token: this.token }), true);
     }
 
     @action async upload(event) {
         const file = event.target.files?.[0];
         event.target.value = '';
+        const replace = this.replace;
+        this.replace = false;
         if (!file) {
+            return;
+        }
+        if (replace && !window.confirm(this.intl.t('enhanced-pricing.console.grid.replace-confirm', { count: this.count, table: this.table.key }))) {
             return;
         }
         if (file.size > MAX_BYTES) {
@@ -191,15 +222,20 @@ export default class PricingRateGridComponent extends Component {
             return;
         }
         const content = bytesToBase64(new Uint8Array(await file.arrayBuffer()));
-        await this.send(() => this.pricingApi.post(this.url('import'), { card: this.args.card.label, table: this.table.key, filename: file.name, content, replace: this.replace }), false);
+        await this.send(
+            () => this.pricingApi.post(this.url('import'), { rate_list: this.args.rateList.label, table: this.table.key, filename: file.name, content, replace, token: this.token }),
+            false
+        );
     }
 
     @action async download(format) {
         this.busy = true;
+        this.problems = [];
+        this.refusal = null;
         try {
-            saveFile(await this.pricingApi.get(this.url('export'), { card: this.args.card.uuid, table: this.table.key, format }));
+            saveFile(await this.pricingApi.get(this.url('export'), { rate_list: this.args.rateList.uuid, table: this.table.key, format }));
         } catch (refusal) {
-            this.problems = refusal.problems ?? [];
+            this.apply(refusal, false);
         } finally {
             this.busy = false;
         }
@@ -210,7 +246,7 @@ export default class PricingRateGridComponent extends Component {
     }
 
     url(action) {
-        return `admin/rate-cards/${this.pricingApi.segment(this.args.customer)}/${action}`;
+        return `admin/rate-lists/${this.pricingApi.segment(this.args.customer)}/${action}`;
     }
 
     // Sends a save or an import. A save keeps the grid as typed; an import shows the file's rows,
@@ -218,6 +254,7 @@ export default class PricingRateGridComponent extends Component {
     async send(call, keepRows) {
         this.busy = true;
         this.problems = [];
+        this.refusal = null;
         try {
             const result = await call();
             this.savedToken = result.token;
@@ -248,6 +285,7 @@ export default class PricingRateGridComponent extends Component {
         if (inGrid && this.edited) {
             this.edited = this.edited.map((row, index) => ({ ...row, errors: { ...cells[index] } }));
         }
-        this.problems = refusal.problems ? general : [{ path: '', key: 'enhanced-pricing.console.grid.failed', params: {} }];
+        this.problems = general;
+        this.refusal = refusal.problems?.length ? null : refusal;
     }
 }

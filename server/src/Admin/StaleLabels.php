@@ -4,13 +4,13 @@ namespace Fleetbase\EnhancedPricing\Admin;
 
 use Fleetbase\EnhancedPricing\Models\Customer;
 use Fleetbase\EnhancedPricing\Models\DatedChange;
-use Fleetbase\EnhancedPricing\Models\RateCard;
-use Fleetbase\EnhancedPricing\Models\RateCardRow;
+use Fleetbase\EnhancedPricing\Models\RateList;
+use Fleetbase\EnhancedPricing\Models\RateListRow;
 
 /**
  * A readable name for each stale entry a new version would leave: the store lists only kinds and
  * uuids. A customer is its Fleet-Ops name; a dated change, its path and date; a row, its
- * customer, card label and key values.
+ * customer, rate list label and key values.
  */
 final class StaleLabels
 {
@@ -34,13 +34,13 @@ final class StaleLabels
         foreach ($changes as $change) {
             $labels[$change->uuid] = $change->path . ' · ' . $change->effective_from;
         }
-        $rows      = RateCardRow::listOf(RateCardRow::ofCompany($this->company)->whereKey($uuids['row'] ?? []));
-        $cards     = RateCard::listOf(RateCard::ofCompany($this->company)->whereKey(
-            array_map(static fn (RateCardRow $row): string => $row->rate_card_uuid, $rows),
+        $rows           = RateListRow::listOf(RateListRow::ofCompany($this->company)->whereKey($uuids['row'] ?? []));
+        $rateLists      = RateList::listOf(RateList::ofCompany($this->company)->whereKey(
+            array_map(static fn (RateListRow $row): string => $row->rate_list_uuid, $rows),
         ));
         $customers = Customer::listOf(Customer::ofCompany($this->company)->whereKey(array_merge(
             $uuids['customer'] ?? [],
-            array_map(static fn (RateCard $card): string => $card->pricing_customer_uuid, $cards),
+            array_map(static fn (RateList $rateList): string => $rateList->pricing_customer_uuid, $rateLists),
         )));
         $names     = $this->names->customers(
             array_map(static fn (Customer $customer) => $customer->customer_uuid, $customers),
@@ -50,16 +50,17 @@ final class StaleLabels
             $byUuid[$customer->uuid] = $names[$customer->customer_uuid] ?? '';
             $labels[$customer->uuid] = $byUuid[$customer->uuid];
         }
-        $cardLabels = [];
-        foreach ($cards as $card) {
-            $cardLabels[$card->uuid] = ($byUuid[$card->pricing_customer_uuid] ?? '') . ' · ' . $card->label;
+        $rateListLabels = [];
+        foreach ($rateLists as $rateList) {
+            $customerName                      = $byUuid[$rateList->pricing_customer_uuid] ?? '';
+            $rateListLabels[$rateList->uuid]   = $customerName . ' · ' . $rateList->label;
         }
         foreach ($rows as $row) {
             $key                = implode(' ', array_map(
                 static fn (mixed $value): string => is_scalar($value) ? (string) $value : '',
                 $row->key_values ?? [],
             ));
-            $labels[$row->uuid] = ($cardLabels[$row->rate_card_uuid] ?? '') . ' · ' . $key;
+            $labels[$row->uuid] = ($rateListLabels[$row->rate_list_uuid] ?? '') . ' · ' . $key;
         }
 
         return $labels;

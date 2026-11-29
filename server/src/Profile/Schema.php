@@ -21,11 +21,11 @@ final class Schema
 
     public const MAX_TEXT = 255;
 
-    private const KEY = '/^[a-z0-9][a-z0-9_-]{0,63}$/';
+    private const KEY = '/^[a-z0-9][a-z0-9_-]{0,63}\z/';
 
-    public const CODE = '/^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/';
+    public const CODE = '/^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}\z/';
 
-    private const TIME = '/^([01]\d|2[0-3]):[0-5]\d$/';
+    private const TIME = '/^([01]\d|2[0-3]):[0-5]\d\z/';
 
     /** @var list<Problem> */
     private array $problems = [];
@@ -78,7 +78,7 @@ final class Schema
             'time'     => $this->pattern($value, self::TIME, $path, 'time'),
             'date'     => $this->date($value, $path),
             'timezone' => $this->timezone($value, $path),
-            'currency' => $this->pattern($value, '/^[A-Z]{3}$/', $path, 'currency'),
+            'currency' => $this->pattern($value, '/^[A-Z]{3}\z/', $path, 'currency'),
             'enum'     => $this->choice($value, $spec, $path),
             'list'     => $this->checkList($value, $spec, $path),
             'map'      => $this->checkMap($value, $spec, $path),
@@ -230,7 +230,7 @@ final class Schema
 
     /**
      * A money amount that is a number, { "value": n } (read as the number), or a money column of
-     * a rate table, { "column": key, "rate_table": key }, whose type the profile's own checks
+     * a rate structure, { "column": key, "rate_structure": key }, whose type the profile's own checks
      * confirm.
      *
      * @return int|array<string, mixed>|null
@@ -241,7 +241,7 @@ final class Schema
             return $this->integerIn($value, 0, self::MAX_MONEY, $path, 'money');
         }
         if (array_key_exists('value', $value) === false) {
-            return $this->fields($value, ['column' => self::type('key'), 'rate_table' => self::type('key')], $path);
+            return $this->fields($value, ['column' => self::type('key'), 'rate_structure' => self::type('key')], $path);
         }
         if (count($value) !== 1) {
             $this->add(Problem::atPath($path, 'needs-exactly-one', ['fields' => 'value, column']));
@@ -329,7 +329,7 @@ final class Schema
     {
         if (
             is_string($value)
-            && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $parts) === 1
+            && preg_match('/^(\d{4})-(\d{2})-(\d{2})\z/', $value, $parts) === 1
             && checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])
         ) {
             return $value;
@@ -339,12 +339,17 @@ final class Schema
         return null;
     }
 
+    /** An IANA identifier, as DateTimeZone::listIdentifiers() lists them: not "EST" or "+05:00". */
+    public static function isTimezone(string $value): bool
+    {
+        self::$timezones ??= array_fill_keys(\DateTimeZone::listIdentifiers(), true);
+
+        return isset(self::$timezones[$value]);
+    }
+
     private function timezone(mixed $value, string $path): ?string
     {
-        if (self::$timezones === null) {
-            self::$timezones = array_fill_keys(\DateTimeZone::listIdentifiers(), true);
-        }
-        if (is_string($value) && isset(self::$timezones[$value])) {
+        if (is_string($value) && self::isTimezone($value)) {
             return $value;
         }
         $this->add(Problem::atPath($path, 'wrong-type', ['expected' => 'timezone']));

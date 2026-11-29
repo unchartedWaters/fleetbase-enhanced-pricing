@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 /**
  * Checks the extension's permissions in each controller. Fleetbase's AuthorizationGuard checks
  * permissions only for resource controllers, and these controllers aren't, so each one asks
- * here first (plan, Endpoints).
+ * here first.
  *
  * Fleet-Ops' managed users (drivers, customers and contacts) are refused on every console route:
  * a customer signed in to the portal has a console session too. An administrator passes, as
@@ -24,7 +24,7 @@ final class Authorizer
 
     public const PROFILES = 'manage pricing-profile';
 
-    public const RATE_CARDS = 'manage rate-card';
+    public const RATE_LISTS = 'manage rate-list';
 
     public const CHARGES = 'manage manual-charge';
 
@@ -32,7 +32,7 @@ final class Authorizer
     public const MANAGED_TYPES = ['driver', 'customer', 'contact'];
 
     /**
-     * @param list<string> $held  full permission names, such as "enhanced-pricing manage rate-card"
+     * @param list<string> $held  full permission names, such as "enhanced-pricing manage rate-list"
      * @param list<string> $anyOf permissions without the service, such as self::PROFILES
      */
     public static function allows(?string $userType, array $held, array $anyOf): bool
@@ -45,7 +45,7 @@ final class Authorizer
             return true;
         }
         if (in_array(self::SEE, $anyOf, true)) {
-            $anyOf = array_merge($anyOf, [self::PROFILES, self::RATE_CARDS, self::CHARGES]);
+            $anyOf = array_merge($anyOf, [self::PROFILES, self::RATE_LISTS, self::CHARGES]);
         }
         $wanted   = array_map(static fn (string $name): string => self::SERVICE . ' ' . $name, $anyOf);
         $wanted[] = self::SERVICE . ' *';

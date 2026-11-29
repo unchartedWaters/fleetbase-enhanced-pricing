@@ -24,6 +24,14 @@ module('Integration | Component | pricing/profile-editor', (hooks) => {
         this.openNewer = () => this.newer.push(true);
     });
 
+    // The outdated refusal with the newer version at another number than the editor's own.
+    const newerAt = (number) => {
+        const refusal = fixture('refused').outdated;
+        refusal.newer.number = number;
+
+        return refusal;
+    };
+
     const editor = hbs`<Pricing::ProfileEditor @form={{this.form}} @profile={{this.profile}} @definition={{this.definition}} @builtOn={{2}} @onSave={{this.save}} @onOpenNewer={{this.openNewer}} />`;
 
     test('every section is listed and each shows its elements', async function (assert) {
@@ -31,7 +39,7 @@ module('Integration | Component | pricing/profile-editor', (hooks) => {
 
         assert.deepEqual(
             findAll('[data-test-section]').map((element) => element.dataset.testSection),
-            ['general', 'products', 'attributes', 'entity_types', 'rate_tables', 'service_rates', 'fees', 'holiday_lists']
+            ['general', 'products', 'attributes', 'entity_types', 'rate_structures', 'service_rates', 'fees', 'holiday_lists']
         );
         await click('[data-test-section="fees"]');
 
@@ -152,7 +160,7 @@ module('Integration | Component | pricing/profile-editor', (hooks) => {
         assert.strictEqual(fees[2].kind, 'additional');
     });
 
-    test('a fee amount is a value, or a column chosen after its rate table, never typed', async function (assert) {
+    test('a fee amount is a value, or a column chosen after its rate structure, never typed', async function (assert) {
         await render(editor);
         await click('[data-test-section="fees"]');
         const field = '[data-test-field="fees.0.amount"]';
@@ -170,7 +178,7 @@ module('Integration | Component | pricing/profile-editor', (hooks) => {
 
         await select(`${field} select[data-test-choice-value]`, 'second');
         await click('[data-test-save]');
-        assert.deepEqual(this.saved[0].definition.fees[0].amount, { column: 'second', rate_table: 'rows' });
+        assert.deepEqual(this.saved[0].definition.fees[0].amount, { column: 'second', rate_structure: 'rows' });
     });
 
     test('a peak hours fee can charge a percentage instead of an amount', async function (assert) {
@@ -289,11 +297,12 @@ module('Integration | Component | pricing/profile-editor', (hooks) => {
     });
 
     test('a newer version is named, and can be opened or replaced', async function (assert) {
-        this.answer = (payload) => (payload.built_on === null ? Promise.resolve(fixture('profile')) : Promise.reject(fixture('refused').outdated));
+        const outdated = newerAt(5);
+        this.answer = (payload) => (payload.built_on === 5 ? Promise.resolve(fixture('profile')) : Promise.reject(outdated));
         await render(editor);
         await click('[data-test-save]');
 
-        assert.dom('[data-test-outdated]').includesText('Version 2');
+        assert.dom('[data-test-outdated]').includesText('Version 5');
         assert.dom('[data-test-outdated]').includesText('User a');
         await click('[data-test-open-newer]');
         await click('[data-test-confirm-open-newer]');
@@ -301,7 +310,7 @@ module('Integration | Component | pricing/profile-editor', (hooks) => {
 
         await click('[data-test-replace]');
         await click('[data-test-confirm-replace]');
-        assert.strictEqual(this.saved[1].built_on, null);
+        assert.strictEqual(this.saved[1].built_on, 5);
     });
 
     test('a new profile takes its key and name, and its currency and unit', async function (assert) {
@@ -618,9 +627,10 @@ module('Integration | Component | pricing/profile-editor', (hooks) => {
     });
 
     test('saving anyway after replacing a newer version still replaces it', async function (assert) {
+        const outdated = newerAt(5);
         this.answer = (payload) => {
-            if (payload.built_on !== null) {
-                return Promise.reject(fixture('refused').outdated);
+            if (payload.built_on !== 5) {
+                return Promise.reject(outdated);
             }
 
             return payload.accept_stale.length ? Promise.resolve(fixture('profile')) : Promise.reject(fixture('refused').stale);
@@ -631,7 +641,7 @@ module('Integration | Component | pricing/profile-editor', (hooks) => {
         await click('[data-test-confirm-replace]');
         await click('[data-test-save-stale]');
 
-        assert.strictEqual(this.saved[2].built_on, null);
+        assert.strictEqual(this.saved[2].built_on, 5);
         assert.dom('[data-test-stale]').doesNotExist();
         assert.dom('[data-test-outdated]').doesNotExist();
     });

@@ -75,16 +75,16 @@ final class OrderContext
     }
 
     /**
-     * Stops pricing, naming the customer, card and row along with the details given.
+     * Stops pricing, naming the customer, rate list and row along with the details given.
      *
      * @param array<string, scalar|null> $params
      */
     public function fail(string $name, array $params = []): PricingFailed
     {
         return PricingFailed::because($name, $params + [
-            'customer' => $this->labels['customer'] ?? '',
-            'card'     => $this->labels['card'] ?? '',
-            'row'      => $this->labels['row'] ?? '',
+            'customer'       => $this->labels['customer'] ?? '',
+            'rate_list'      => $this->labels['rate_list'] ?? '',
+            'row'            => $this->labels['row'] ?? '',
         ]);
     }
 

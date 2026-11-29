@@ -6,15 +6,15 @@ use Fleetbase\EnhancedPricing\Models\Customer;
 use Fleetbase\EnhancedPricing\Models\DatedChange;
 use Fleetbase\EnhancedPricing\Models\PricingModel;
 use Fleetbase\EnhancedPricing\Models\Profile;
-use Fleetbase\EnhancedPricing\Models\RateCard;
-use Fleetbase\EnhancedPricing\Models\RateCardRow;
+use Fleetbase\EnhancedPricing\Models\RateList;
+use Fleetbase\EnhancedPricing\Models\RateListRow;
 use Fleetbase\EnhancedPricing\Profile\ChangeValidator;
 use Fleetbase\EnhancedPricing\Profile\OverrideValidator;
 use Fleetbase\EnhancedPricing\Profile\Problem;
 
 /**
  * Checks every entry stored against a profile, its customers' overrides, its live dated changes
- * and its customers' rate card rows, against a new version of the profile. Each entry carries a
+ * and its customers' rate list rows, against a new version of the profile. Each entry carries a
  * fingerprint of what was checked, so a second pass inside the profile lock rechecks only what
  * changed since the first. Entries keep the record's class and uuid, not the record, and rows are
  * read in chunks, so a large profile isn't held in memory.
@@ -30,6 +30,11 @@ use Fleetbase\EnhancedPricing\Profile\Problem;
 final class StaleCheck
 {
     private const CHUNK = 500;
+
+    /** @var list<array{path: string, value: mixed, effective_from: string}> the live changes that pass their own checks */
+    private array $live = [];
+
+    private string $liveHash = '';
 
     /**
      * @param array<string, mixed> $definition the new version as saved
@@ -52,6 +57,8 @@ final class StaleCheck
         $customers = Customer::listOf(Customer::ofCompany($this->company)->where('profile_uuid', $profile->uuid));
         $changes   = DatedChange::ofCompany($this->company)->where('profile_uuid', $profile->uuid)->where('live', 1);
         $changes->getQuery()->orderBy('effective_from');
+        $changes = DatedChange::listOf($changes);
+        $this->loadLive($changes);
 
         $entries = [];
         foreach ($customers as $customer) {
@@ -59,11 +66,12 @@ final class StaleCheck
         }
         // The uuid lists go to the database in chunks: one query cannot bind more than 65,535 values.
         foreach (array_chunk(array_map(self::uuid(...), $customers), self::CHUNK) as $customerChunk) {
-            $cards = RateCard::ofCompany($this->company);
-            $cards->getQuery()->whereIn('pricing_customer_uuid', $customerChunk);
-            foreach (array_chunk(array_map(self::uuid(...), RateCard::listOf($cards)), self::CHUNK) as $cardChunk) {
-                $rows = RateCardRow::ofCompany($this->company);
-                $rows->getQuery()->whereIn('rate_card_uuid', $cardChunk);
+            $rateLists = RateList::ofCompany($this->company);
+            $rateLists->getQuery()->whereIn('pricing_customer_uuid', $customerChunk);
+            $rateListUuids = array_map(self::uuid(...), RateList::listOf($rateLists));
+            foreach (array_chunk($rateListUuids, self::CHUNK) as $rateListChunk) {
+                $rows = RateListRow::ofCompany($this->company);
+                $rows->getQuery()->whereIn('rate_list_uuid', $rateListChunk);
                 $rows->chunkById(self::CHUNK, function (iterable $chunk) use (&$entries, $earlier): void {
                     foreach ($chunk as $row) {
                         $entries[$row->uuid] = $this->reuse($earlier, $row, 'row', $this->row(...));
@@ -72,7 +80,27 @@ final class StaleCheck
             }
         }
 
-        return $entries + $this->changes(DatedChange::listOf($changes), $earlier);
+        return $entries + $this->changes($changes, $earlier);
+    }
+
+    /**
+     * The live changes that pass their own checks, which customers' overrides are resolved with.
+     *
+     * @param list<DatedChange> $changes
+     */
+    private function loadLive(array $changes): void
+    {
+        $list = array_map(static fn (DatedChange $change) => [
+            'path'           => $change->path,
+            'value'          => $change->value,
+            'effective_from' => $change->effective_from,
+        ], $changes);
+        $broken = [];
+        foreach ((new ChangeValidator())->checkEach($this->definition, $list) as $problem) {
+            $broken[(int) strstr($problem->path . '.', '.', true)] = true;
+        }
+        $this->live     = array_values(array_diff_key($list, $broken));
+        $this->liveHash = hash('sha256', (string) json_encode($this->live));
     }
 
     /**
@@ -84,6 +112,9 @@ final class StaleCheck
     private function reuse(array $earlier, PricingModel $model, string $kind, \Closure $check): array
     {
         $fingerprint = self::fingerprint($model);
+        if ($kind === 'customer') {
+            $fingerprint = hash('sha256', $fingerprint . $this->liveHash);
+        }
         $entry       = $earlier[$model->uuid] ?? null;
         if ($entry !== null && $entry['fingerprint'] === $fingerprint) {
             $problems = $entry['problems'];
@@ -107,7 +138,16 @@ final class StaleCheck
     {
         $overrides = $customer instanceof Customer ? ($customer->overrides ?? []) : [];
 
-        return (new OverrideValidator())->check($this->definition, $overrides);
+        $problems = (new OverrideValidator())->check($this->definition, $overrides);
+        if ($problems === [] && $overrides !== []) {
+            $problems = array_slice(
+                array_values((new ChangeValidator())->timeline($this->normalized, $this->live, $overrides)),
+                0,
+                1,
+            );
+        }
+
+        return $problems;
     }
 
     /**
@@ -115,7 +155,7 @@ final class StaleCheck
      */
     private function row(PricingModel $row): array
     {
-        if ($row instanceof RateCardRow === false) {
+        if ($row instanceof RateListRow === false) {
             return [];
         }
         $table = RowCheck::table($this->normalized, $row->table_key);
@@ -184,10 +224,10 @@ final class StaleCheck
     private static function fingerprint(PricingModel $model): string
     {
         $fields = match (true) {
-            $model instanceof Customer    => [$model->profile_uuid, $model->overrides],
-            $model instanceof RateCardRow => [$model->table_key, $model->row_key, $model->values],
-            $model instanceof DatedChange => [$model->path, $model->value, $model->effective_from, $model->live],
-            default                       => [],
+            $model instanceof Customer     => [$model->profile_uuid, $model->overrides],
+            $model instanceof RateListRow  => [$model->table_key, $model->row_key, $model->values],
+            $model instanceof DatedChange  => [$model->path, $model->value, $model->effective_from, $model->live],
+            default                        => [],
         };
 
         return hash('sha256', (string) json_encode($fields));

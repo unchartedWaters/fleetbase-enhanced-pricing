@@ -4,7 +4,7 @@ use Fleetbase\EnhancedPricing\Pricing\ManualChargeInput;
 use Fleetbase\EnhancedPricing\Pricing\PricingFailed;
 use Fleetbase\EnhancedPricing\Tests\Support\Orders;
 
-// The worked examples from the plan, priced on the example profile in server/tests/Fixtures.
+// The worked examples, priced on the example profile in server/tests/Fixtures.
 // Every pickup in them is on UTC.
 
 test('a tiered order with every fee and subtotal fee', function () {

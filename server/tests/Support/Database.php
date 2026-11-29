@@ -75,7 +75,7 @@ final class Database
 
     /**
      * Two companies, each with two customer contacts, a contact that isn't a customer, a user and an
-     * order.
+     * order, placed by the first customer.
      */
     public static function seed(): void
     {
@@ -107,7 +107,12 @@ final class Database
                 'company_uuid' => $uuid,
                 'name'         => "User $company",
             ]);
-            Capsule::table('orders')->insert(['uuid' => self::order($company), 'company_uuid' => $uuid]);
+            Capsule::table('orders')->insert([
+                'uuid'          => self::order($company),
+                'company_uuid'  => $uuid,
+                'customer_uuid' => self::customer($company),
+                'customer_type' => 'Fleetbase\\FleetOps\\Models\\Contact',
+            ]);
         }
     }
 
@@ -166,6 +171,10 @@ final class Database
         Schema::create('orders', static function (Blueprint $table): void {
             $table->string('uuid', 191)->unique();
             $table->string('company_uuid', 191)->nullable();
+            $table->string('customer_uuid', 191)->nullable();
+            $table->string('customer_type', 191)->nullable();
+            $table->timestamp('scheduled_at')->nullable();
+            $table->timestamp('created_at')->nullable();
             $table->timestamp('deleted_at')->nullable();
         });
     }

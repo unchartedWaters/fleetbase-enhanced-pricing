@@ -33,7 +33,7 @@ module('Unit | Utility | profile-form', () => {
         const tiered = definition.service_rates[0];
 
         assert.strictEqual(variantOf(serviceRate, tiered), 'tiers');
-        assert.deepEqual(names(fieldsFor(serviceRate, tiered)), ['key', 'name', 'product', 'rate_table', 'line_name', 'billing_code_column', 'minimum', 'enabled', 'tiers']);
+        assert.deepEqual(names(fieldsFor(serviceRate, tiered)), ['key', 'name', 'product', 'rate_structure', 'line_name', 'billing_code_column', 'minimum', 'enabled', 'tiers']);
         assert.deepEqual(names(fieldsFor(serviceRate, definition.service_rates[1])).slice(-1), ['per_meter']);
     });
 
@@ -117,18 +117,18 @@ module('Unit | Utility | profile-form', () => {
     test("references list what the profile holds, in the element's own context", (assert) => {
         const values = (options) => options.map((option) => option.value);
         const tiered = definition.service_rates[0];
-        const rows = definition.rate_tables[0];
+        const rows = definition.rate_structures[0];
 
         assert.deepEqual(values(refOptions('products', definition, {})).slice(0, 2), ['TIERED', 'SEPARATE']);
         assert.strictEqual(refOptions('products', definition, {})[0].label, 'TIERED · Delivery');
-        assert.deepEqual(values(refOptions('rate_tables', definition, {})), ['rows']);
+        assert.deepEqual(values(refOptions('rate_structures', definition, {})), ['rows']);
         assert.deepEqual(
             values(refOptions('columns', definition, rows)),
             rows.columns.map((column) => column.key)
         );
         assert.deepEqual(values(refOptions('money_columns', definition, tiered)), ['first', 'second', 'third', 'separate_price']);
         assert.deepEqual(values(refOptions('text_columns', definition, tiered)), ['code']);
-        assert.deepEqual(values(refOptions('money_columns', definition, definition.service_rates[1])), [], 'no rate table, no columns');
+        assert.deepEqual(values(refOptions('money_columns', definition, definition.service_rates[1])), [], 'no rate structure, no columns');
         assert.deepEqual(values(refOptions('service_rates', definition, {})), ['tiered', 'distance']);
     });
 

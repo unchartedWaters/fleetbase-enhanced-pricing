@@ -2,11 +2,12 @@
 
 use Fleetbase\EnhancedPricing\Admin\AdminRefused;
 use Fleetbase\EnhancedPricing\Admin\Customers;
+use Fleetbase\EnhancedPricing\Models\Customer;
 use Fleetbase\EnhancedPricing\Tests\Support\Database;
 use Fleetbase\EnhancedPricing\Tests\Support\Stores;
 
 // The admin page's customers: each customer of a profile, and for one customer its overrides next
-// to the global values, its stale marks, and its cards and rows. Read-only: overrides and cards
+// to the global values, its stale marks, and its rate lists and rows. Read-only: overrides and rate lists
 // change only through a loader.
 
 beforeEach(function () {
@@ -25,8 +26,8 @@ test('the list shows each customer of the profile with its name and counts', fun
         'fees.heavy.minimum'               => 500,
         'subtotal_fees.percent.percentage' => 900,
     ]);
-    Stores::card('a', $first, 'North');
-    Stores::card('a', $first, 'South');
+    Stores::rateList('a', $first, 'North');
+    Stores::rateList('a', $first, 'South');
     Stores::for('a')->saveCustomer(Database::customer('a', 2), $profile);
 
     $page = adminCustomers()->list('main');
@@ -34,13 +35,13 @@ test('the list shows each customer of the profile with its name and counts', fun
     expect($page['total'])->toBe(2)
         ->and($page['page'])->toBe(1)
         ->and($page['customers'][0])->toMatchArray([
-            'uuid'      => $first->uuid,
-            'name'      => 'Customer a 1',
-            'overrides' => 2,
-            'cards'     => 2,
-            'problems'  => null,
+            'uuid'            => $first->uuid,
+            'name'            => 'Customer a 1',
+            'overrides'       => 2,
+            'rate_lists'      => 2,
+            'problems'        => null,
         ])
-        ->and($page['customers'][1])->toMatchArray(['name' => 'Customer a 2', 'overrides' => 0, 'cards' => 0]);
+        ->and($page['customers'][1])->toMatchArray(['name' => 'Customer a 2', 'overrides' => 0, 'rate_lists' => 0]);
 });
 
 test('the list is paged and ordered by name', function () {
@@ -51,6 +52,37 @@ test('the list is paged and ordered by name', function () {
     $page = adminCustomers()->list('main', 2, 1);
 
     expect($page)->toMatchArray(['total' => 2, 'page' => 2, 'per_page' => 1])
+        ->and(array_column($page['customers'], 'name'))->toBe(['Customer a 2']);
+});
+
+test('the list can be filtered by name, by problems, and sorted either way', function () {
+    $profile = Stores::profile('a');
+    Stores::customer('a', $profile, ['fees.heavy.minimum' => 500]);
+    Stores::for('a')->saveCustomer(Database::customer('a', 2), $profile);
+    Stores::for('a')->addVersion($profile, Stores::withoutFee('heavy'), null, 1, true);
+    Stores::for('a')->saveCustomer(Database::customer('a', 2), $profile);
+    $names = static fn (array $page): array => array_column($page['customers'], 'name');
+
+    $matching = adminCustomers()->list('main', query: ' A 2 ');
+    $problems = adminCustomers()->list('main', stale: true);
+    $backward = adminCustomers()->list('main', sort: '-name');
+
+    expect($names($matching))->toBe(['Customer a 2'])->and($matching['total'])->toBe(1)
+        ->and($names($problems))->toBe(['Customer a 1'])->and($problems['total'])->toBe(1)
+        ->and($names($backward))->toBe(['Customer a 2', 'Customer a 1'])
+        ->and($names(adminCustomers()->list('main', sort: 'nonsense')))->toBe(['Customer a 1', 'Customer a 2'])
+        ->and(adminCustomers()->list('main', query: 'nobody'))->toMatchArray(['customers' => [], 'total' => 0, 'page' => 1])
+        ->and($names(adminCustomers()->list('main', 1, 1, 'customer', false, '-name')))->toBe(['Customer a 2']);
+});
+
+test('a page past the last is the last, however large', function () {
+    $profile = Stores::profile('a');
+    Stores::for('a')->saveCustomer(Database::customer('a', 2), $profile);
+    Stores::customer('a', $profile);
+
+    $page = adminCustomers()->list('main', PHP_INT_MAX, 1);
+
+    expect($page)->toMatchArray(['total' => 2, 'page' => 2])
         ->and(array_column($page['customers'], 'name'))->toBe(['Customer a 2']);
 });
 
@@ -95,17 +127,17 @@ test('one customer shows each override next to the global value and the change i
         ]);
 });
 
-test('one customer shows its cards and their rows', function () {
-    $profile  = Stores::profile('a');
-    $customer = Stores::customer('a', $profile);
-    $card     = Stores::card('a', $customer, 'North');
-    Stores::for('a')->saveRows($card, 'rows', [['values' => Stores::row('R2')], ['values' => Stores::row('R1')]]);
+test('one customer shows its rate lists and their rows', function () {
+    $profile       = Stores::profile('a');
+    $customer      = Stores::customer('a', $profile);
+    $rateList      = Stores::rateList('a', $customer, 'North');
+    Stores::for('a')->saveRows($rateList, 'rows', [['values' => Stores::row('R2')], ['values' => Stores::row('R1')]]);
 
-    $shown = adminCustomers()->show($customer->uuid);
-    $cards = $shown['cards'];
+    $shown      = adminCustomers()->show($customer->uuid);
+    $rateLists  = $shown['rate_lists'];
 
-    expect($cards)->toHaveCount(1)
-        ->and($cards[0]['label'])->toBe('North')
+    expect($rateLists)->toHaveCount(1)
+        ->and($rateLists[0]['label'])->toBe('North')
         ->and($shown['profile']['columns']['rows'])->toBe([
             'code'           => 'text',
             'first'          => 'money',
@@ -113,8 +145,8 @@ test('one customer shows its cards and their rows', function () {
             'third'          => 'money',
             'separate_price' => 'money',
         ])
-        ->and(array_column($cards[0]['rows'], 'key_values'))->toBe([['R1'], ['R2']])
-        ->and($cards[0]['rows'][0])
+        ->and(array_column($rateLists[0]['rows'], 'key_values'))->toBe([['R1'], ['R2']])
+        ->and($rateLists[0]['rows'][0])
         ->toMatchArray(['table_key' => 'rows', 'values' => Stores::row('R1'), 'problems' => null]);
 });
 
@@ -130,4 +162,64 @@ test('another company\'s profile or customer is not found', function () {
             expect($refused->status)->toBe(404);
         }
     }
+});
+
+test('saving a customer puts a Fleet-Ops customer on the profile with its overrides, and a rerun updates it', function () {
+    $profile = Stores::profile('a');
+    $contact = Database::customer('a', 2);
+
+    $saved = adminCustomers()->save($contact, 'main', ['fees.heavy.minimum' => 500]);
+    $again = adminCustomers()->save($contact, 'main', ['fees.heavy.minimum' => 600]);
+
+    expect($saved)->toMatchArray(['customer_uuid' => $contact, 'name' => 'Customer a 2'])
+        ->and($saved['overrides'])->toHaveCount(1)
+        ->and($again['uuid'])->toBe($saved['uuid'])
+        ->and($again['overrides'][0]['value'])->toBe(600)
+        ->and(Customer::ofCompany(Database::company('a'))->where('profile_uuid', $profile->uuid)->count())->toBe(1);
+});
+
+test('saving a customer without overrides keeps the stored ones', function () {
+    Stores::profile('a');
+    $contact = Database::customer('a', 2);
+    adminCustomers()->save($contact, 'main', ['fees.heavy.minimum' => 500]);
+
+    $kept = adminCustomers()->save($contact, 'main', null);
+
+    expect($kept['overrides'])->toHaveCount(1);
+});
+
+test('saving a customer refuses an unknown profile, a contact that is not a customer and another company\'s', function () {
+    Stores::profile('a');
+    Stores::profile('b');
+    $cases = [
+        [fn () => adminCustomers()->save(Database::customer('a'), 'missing', []), 404, null],
+        [fn () => adminCustomers()->save(Database::contact('a'), 'main', []), 422, 'customer_uuid'],
+        [fn () => adminCustomers()->save(Database::customer('b'), 'main', []), 422, 'customer_uuid'],
+    ];
+
+    foreach ($cases as [$call, $status, $path]) {
+        try {
+            $call();
+            $this->fail('not refused');
+        } catch (AdminRefused $refused) {
+            expect($refused->status)->toBe($status)
+                ->and($refused->body['problems'][0]['path'] ?? null)->toBe($path);
+        }
+    }
+});
+
+test('saving a customer refuses an override a slip from the global value unless it is confirmed', function () {
+    Stores::profile('a');
+    $contact = Database::customer('a');
+
+    try {
+        adminCustomers()->save($contact, 'main', ['subtotal_fees.percent.percentage' => 11]);
+        $this->fail('not refused');
+    } catch (AdminRefused $refused) {
+        expect($refused->body['refused'])->toBe('large-change');
+    }
+
+    $saved = adminCustomers()->save($contact, 'main', ['subtotal_fees.percent.percentage' => 11], true);
+
+    expect($saved['overrides'][0]['value'])->toBe(11);
 });

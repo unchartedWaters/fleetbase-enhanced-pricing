@@ -2,11 +2,12 @@
 
 Enhanced Pricing prices Fleet-Ops orders from pricing profiles. This release
 contains the profile checks, the pricing engine, the tables that store
-profiles, customers, rate cards and dated changes, and the console's
-**Pricing** page: profiles and their versions, the profile editor, subtotal
-fees and their dated changes, each customer's overrides and rate cards
-(read-only), and a quote preview. The order form fields and the order details
-panel come in a later release.
+profiles, customers, rate lists, dated changes and manual charges, and the
+console's **Pricing** page: profiles and their versions, the profile editor, subtotal fees
+and their dated changes, each customer's overrides (read-only) and rate lists
+(rows can be edited, imported and exported), and a quote preview. It also has
+console endpoints for an order's manual charges. The order form fields and the
+order details panel come in a later release.
 
 The package lives in
 [unchartedWaters/fleetbase-enhanced-pricing](https://github.com/unchartedWaters/fleetbase-enhanced-pricing),
@@ -59,7 +60,7 @@ Then, in the Fleetbase API, run the migrations and create the extension's
 permissions:
 
 ```bash
-php artisan migrate
+php artisan migrate --force
 php artisan fleetbase:create-permissions
 ```
 
@@ -69,17 +70,100 @@ in the console's IAM settings:
 
 | Permission | Allows |
 | --- | --- |
-| `enhanced-pricing see extension` | the Pricing item in the console header |
-| `enhanced-pricing manage pricing-profile` | reading and saving profiles, their versions and dated changes; reading customers and previewing quotes |
-| `enhanced-pricing manage rate-card` | reading profiles, customers' overrides and rate cards; previewing quotes |
-| `enhanced-pricing manage manual-charge` | manual charges on orders (a later release) |
+| `enhanced-pricing see extension` | the Pricing item in the console header, the profile editor's field list and the holiday calendars (bundled data, no customer's) |
+| `enhanced-pricing manage pricing-profile` | reading and saving profiles, their versions and dated changes; reading customers, their overrides and rate lists, and exporting rows; previewing quotes |
+| `enhanced-pricing manage rate-list` | reading profiles, customers' overrides and rate lists; putting a customer on a profile with its overrides; saving, importing and exporting rate list rows; previewing quotes |
+| `enhanced-pricing manage manual-charge` | adding and removing an order's manual charges, and listing them; it also counts as `see extension` |
 
-Any of the three `manage` permissions also counts as `see extension`.
+Any of the three `manage` permissions also counts as `see extension`, but
+`manage manual-charge` alone opens nothing that reads customers: the quote
+preview needs `manage pricing-profile` or `manage rate-list`. Those two can
+list an order's manual charges, as they already read every customer's prices,
+but only `manage manual-charge` adds or removes one. `see extension` alone
+opens none.
 
 It also makes two policies: `EnhancedPricingManager`, with all of them, and
-`EnhancedPricingRateCards`, with the Pricing page and rate cards.
+`EnhancedPricingRateLists`, with the Pricing page and rate lists.
 Administrators have every permission. Drivers, customers and contacts are
 refused on every Pricing endpoint, whatever they hold.
+
+## Loading customers, overrides and rate lists
+
+The Pricing page shows customers and their overrides, and edits, imports and
+exports the rows of their rate lists, but it does not create customers or
+overrides. A loader does, through the console endpoints, signed in
+as a user with `enhanced-pricing manage rate-list` (and, for the profile,
+`manage pricing-profile`). Sign in at `POST /int/v1/auth/login` for a bearer
+token, then:
+
+| Request | Body | Does |
+| --- | --- | --- |
+| `POST /enhanced-pricing/int/v1/admin/profiles` | `key`, `name`, `definition` | saves a profile; the key is 1 to 64 lowercase letters, digits, `_` or `-`, starting with a letter or digit, and the name 1 to 255 characters |
+| `PUT /enhanced-pricing/int/v1/admin/profiles/{key}` | `definition`, `built_on` (required: the version number the definition was built on), optional `accept_stale` | saves a new version; a definition equal to the current one saves nothing and returns the current version |
+| `PUT /enhanced-pricing/int/v1/admin/customers/{customer}` | `profile`, optional `overrides`, optional `accept_large_change` | puts a Fleet-Ops customer (the contact's uuid) on the profile with those overrides; leave `overrides` out to keep the stored ones, send `{}` to clear them; refuses a money or percent override ten times away from the global value unless `accept_large_change` is true |
+| `POST /enhanced-pricing/int/v1/admin/rate-lists/{uuid}/import` | `rate_list`, `table`, `filename`, `content` (the file's bytes, base64), `replace`, optional `token` | saves a rate structure's rows on the customer's rate list, creating the rate list; `{uuid}` is the `uuid` the customer request returned; with `replace` and a `token` (the table's value in the rate list's `tokens`) it is refused with 409 `rows-changed` if the rows changed since, and without one it replaces unchecked |
+
+Every request is idempotent: saving the same customer, rate list or rows again
+changes nothing. A rate list exists only once it has a row, so a rate list
+with no rows can't be loaded. Fleetbase may throttle the console API (HTTP 429):
+wait and retry. A worked loader is `courierstars-fleetbase load` in
+[watersAbove/courierstars](https://github.com/watersAbove/courierstars).
+
+### Console endpoints
+
+`GET /enhanced-pricing/int/v1/admin/rate-lists?profile={key}&page={n}` lists a
+profile's customers, 50 to a page, from page 1, with `total` the number of
+customers that match. A `page` past the last gives the last. It takes three
+optional query parameters:
+
+| Parameter | Does |
+| --- | --- |
+| `q` | keeps customers whose name contains the text, in any letter case |
+| `stale` | `1` keeps only customers with problems; any other value keeps all |
+| `sort` | `name` (the default) or `-name` for the reverse |
+
+All console routes are under `/enhanced-pricing/int/v1`, behind the console
+session. Installation administrators and users with `enhanced-pricing *` pass
+every row below; drivers, customers and contacts are refused everywhere. Either
+means `manage pricing-profile` or `manage rate-list`.
+
+| Route | Permission |
+| --- | --- |
+| `GET admin/form`, `GET admin/holiday-calendars[/{country}]` | `see extension` |
+| `GET admin/profiles[/{key}]`, `GET admin/rate-lists[/{uuid}]`, `GET admin/rate-lists/{uuid}/export`, `POST admin/preview` | either |
+| `GET admin/orders/{order}/manual-charges` | either, or `manage manual-charge` |
+| `POST admin/profiles`, `PUT admin/profiles/{key}`, `GET` and `POST admin/dated-changes`, `DELETE admin/dated-changes/{uuid}` | `manage pricing-profile` |
+| `PUT admin/customers/{customer}`, `PUT admin/rate-lists/{uuid}/rows`, `POST admin/rate-lists/{uuid}/import` | `manage rate-list` |
+| `POST admin/orders/{order}/manual-charges`, `DELETE admin/manual-charges/{uuid}` | `manage manual-charge` |
+
+`GET admin/orders/{order}/manual-charges` lists the order's manual charges,
+removed ones too, newest first, each with its `state` (`active` or `removed`),
+amount in minor units, line name, note, who added and removed it, and the
+`profile_version_uuid` it was priced from. `POST` adds one and answers 201 with
+it: the body is `charge_key`, plus `quantity` for a charge with a quantity or
+`amount` (a whole number of minor units) for a charge whose amount is entered,
+and optionally `timezone` (an IANA name, such as the pickup place's, which the
+caller looks up), `line_name` (up to 191 characters, instead of the profile's
+name) and `note` (up to 255). The amount is worked out as the engine prices a
+manual charge, from the current version of the order's customer's profile, the
+customer's overrides and the dated changes in effect on the pricing date, and
+is stored with the charge. The pricing date is the order's pickup time
+(`scheduled_at`, else `created_at`) on the clock of the `timezone` sent, or of the
+profile's `scheduling_timezone` when none is sent. The
+customer is the order's `customer_uuid` when its `customer_type` is a Fleet-Ops
+contact. An order placed by a vendor, or by a customer not set up for pricing,
+takes no charge (422 `order-not-priced`), and an order takes at most 20 charges that are not removed. A `DELETE` removes a charge,
+once; it stays in the list. A charge is never edited.
+
+Each save of a profile makes a new version, numbered from 1, and a saved version
+is never changed. A save that names a `built_on` older than the current version
+is refused with `version-outdated`. Every record belongs to one company: a
+record that points at another company's record, or at one that does not exist,
+is refused, and another company's record reads as not found.
+
+A write that collides with another made at the same moment answers 409
+`{"refused": "conflict"}`; a failure the server did not expect answers 500
+`{"refused": "error"}`, with the detail in the server log only.
 
 ## Invoices and tax
 

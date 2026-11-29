@@ -26,7 +26,7 @@ module('Integration | Component | pricing/quote-preview', (hooks) => {
     async function fillOrder(context) {
         await select('[data-test-customer-select]', context.customers[0].uuid);
         await select('[data-test-service-rate]', 'tiered');
-        await select('[data-test-row-select]', fixture('customer').cards[0].rows[0].uuid);
+        await select('[data-test-row-select]', fixture('customer').rate_lists[0].rows[0].uuid);
         await fillIn('[data-test-pickup-date]', '2027-03-06');
         await fillIn('[data-test-pickup-time]', '11:00');
         await click('[data-test-attribute="extra"] input');
@@ -47,7 +47,7 @@ module('Integration | Component | pricing/quote-preview', (hooks) => {
         assert.strictEqual(sent.customer, this.customers[0].uuid);
         assert.strictEqual(sent.profile, undefined, "a customer's profile is its own");
         assert.strictEqual(sent.service_rate, 'tiered');
-        assert.strictEqual(sent.row, fixture('customer').cards[0].rows[0].uuid);
+        assert.strictEqual(sent.row, fixture('customer').rate_lists[0].rows[0].uuid);
         assert.strictEqual(sent.pickup_at, '2027-03-06T11:00', 'as typed, read by the server in the timezone');
         assert.strictEqual(sent.timezone, 'UTC');
         assert.deepEqual(sent.attributes, { extra: true });
@@ -125,7 +125,7 @@ module('Integration | Component | pricing/quote-preview', (hooks) => {
         assert.strictEqual(this.sent[0].profile, 'main');
         assert.strictEqual(this.sent[0].customer, undefined);
         assert.strictEqual(this.sent[0].distance_meters, 12500, 'km in meters');
-        assert.dom('[data-test-row-select]').doesNotExist('no rate card without a customer');
+        assert.dom('[data-test-row-select]').doesNotExist('no rate list without a customer');
     });
 
     test('a pricing failure is shown in words', async function (assert) {
@@ -206,5 +206,35 @@ module('Integration | Component | pricing/quote-preview', (hooks) => {
         assert.dom('[data-test-charge="0"] input').hasValue('1.234');
         assert.dom('[data-test-charge="1"] input').hasValue('2');
         assert.dom('[data-test-price]').isDisabled();
+    });
+
+    test("a new entity's weight unit is the unit of the profile's first parcel fee", async function (assert) {
+        this.definition = { ...this.definition, fees: this.definition.fees.map((fee) => (fee.kind === 'parcel' ? { ...fee, unit: 'lb' } : fee)) };
+
+        await render(hbs`<Pricing::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onPrice={{this.price}} />`);
+        await click('[data-test-add-entity]');
+
+        assert.dom('[data-test-entity="0"] select[aria-label="Weight unit"]').hasValue('lb');
+        assert.dom('[data-test-entity="1"] select[aria-label="Weight unit"]').hasValue('lb');
+    });
+
+    test('a customer is found by searching, and the chosen one stays listed', async function (assert) {
+        this.asked = [];
+        this.search = (q) => {
+            this.asked.push(q);
+
+            return Promise.resolve({ customers: [{ uuid: 'far', name: 'Far away customer' }] });
+        };
+
+        await render(
+            hbs`<Pricing::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onSearchCustomers={{this.search}} @onLoadCustomer={{this.loadCustomer}} @onPrice={{this.price}} />`
+        );
+        await fillIn('[data-test-customer-search]', 'far');
+        await select('[data-test-customer-select]', 'far');
+        await fillIn('[data-test-customer-search]', 'zzz');
+
+        assert.deepEqual(this.asked, ['far', 'zzz']);
+        assert.dom('[data-test-customer-select]').hasValue('far');
+        assert.dom('[data-test-customer-select] option[value="far"]').hasText('Far away customer');
     });
 });

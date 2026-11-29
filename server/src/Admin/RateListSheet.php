@@ -12,10 +12,11 @@ use PhpOffice\PhpSpreadsheet\Reader\IReadFilter;
 use PhpOffice\PhpSpreadsheet\Reader\Xlsx as Reader;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 /**
- * A rate table as a CSV or XLSX file, and back. Pure: no database. In a file, money is a decimal in
+ * A rate structure as a CSV or XLSX file, and back. Pure: no database. In a file, money is a decimal in
  * the profile's currency and the header row names the columns; in values it is an integer of minor
  * units. Reading refuses what it can't read exactly (formulas, dates, grouped or over-precise
  * money) instead of guessing; whether a row fits the table is the store's check, not this one's.
@@ -23,7 +24,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
  * shortcut: CSV is comma-separated UTF-8 only; add delimiter sniffing if staff exports from a
  * semicolon locale.
  */
-final class RateSheet
+final class RateListSheet
 {
     public const MAX_BYTES = 2097152;
 
@@ -33,10 +34,13 @@ final class RateSheet
 
     public const MAX_COLUMNS = 30;
 
+    /** More cells than this past the last row read are refused without looking at them. */
+    public const MAX_BEYOND_CELLS = 50000;
+
     private const TRIGGER = '/^\'*[=+\-@\t\r]/';
 
     /**
-     * @param array<string, mixed> $table a normalized rate table
+     * @param array<string, mixed> $table a normalized rate structure
      *
      * @return list<array{line: int, values: array<string, mixed>}> the non-blank data rows, with
      *                                                              their row number in the file
@@ -99,7 +103,7 @@ final class RateSheet
     }
 
     /**
-     * @param array<string, mixed> $table a normalized rate table
+     * @param array<string, mixed> $table a normalized rate structure
      * @param list<array<mixed>>   $rows  values, money in minor units
      *
      * @return array{mime: string, bytes: string}
@@ -207,9 +211,14 @@ final class RateSheet
         fwrite($handle, $bytes);
         rewind($handle);
         $rows = [];
-        // One more row than allowed (header, MAX_ROWS, one to detect an overflow), then stop.
-        while (count($rows) <= self::MAX_ROWS + 1 && ($record = fgetcsv($handle, 0, ',', '"', '')) !== false) {
-            $rows[] = array_map(static fn (?string $cell): ?string => $cell === null ? null : self::unguard(trim($cell)), $record);
+        while (($record = fgetcsv($handle, 0, ',', '"', '')) !== false) {
+            $cells = array_map(static fn (?string $cell): ?string => $cell === null ? null : self::unguard(trim($cell)), $record);
+            if (count($rows) < self::MAX_ROWS + 2) {
+                $rows[] = $cells;
+            } elseif (self::blank($cells) === false) {
+                // Header, MAX_ROWS, one to detect an overflow: a later record, past any blank lines, is too many.
+                throw AdminRefused::invalid('too-many', ['max' => self::MAX_ROWS]);
+            }
         }
 
         return $rows;
@@ -235,19 +244,15 @@ final class RateSheet
             file_put_contents($path, $bytes);
             self::checkZip($path);
             try {
-                $reader = new Reader();
-                $reader->setReadEmptyCells(false);
-                $names = $reader->listWorksheetNames($path);
-                $reader->setLoadSheetsOnly([$names[0] ?? 0]);
-                $reader->setReadFilter(new class implements IReadFilter {
-                    public function readCell($columnAddress, $row, $worksheetName = ''): bool
-                    {
-                        return $row <= RateSheet::MAX_ROWS + 2 && Coordinate::columnIndexFromString($columnAddress) <= RateSheet::MAX_COLUMNS + 1;
-                    }
-                });
-                $sheet = $reader->load($path)->getActiveSheet();
+                [$sheet, $after] = self::load($path, 1, self::MAX_ROWS + 2);
+                // Cells past the last row read count unless every one of them is blank.
+                $crowded = $after > self::MAX_BEYOND_CELLS
+                    || ($after > 0 && self::hasValues(self::load($path, self::MAX_ROWS + 3, 1048576)[0]));
             } catch (\Throwable) {
                 throw AdminRefused::invalid('import-not-text');
+            }
+            if ($crowded) {
+                throw AdminRefused::invalid('too-many', ['max' => self::MAX_ROWS]);
             }
             $rows = [];
             foreach ($sheet->getRowIterator() as $row) {
@@ -278,6 +283,57 @@ final class RateSheet
         } finally {
             @unlink($path);
         }
+    }
+
+    /**
+     * The first sheet's cells in rows $first to $last, and how many cells the file has below $last.
+     *
+     * @return array{0: Worksheet, 1: int}
+     */
+    private static function load(string $path, int $first, int $last): array
+    {
+        $filter = new class($first, $last) implements IReadFilter {
+            public int $after = 0;
+
+            public function __construct(private readonly int $first, private readonly int $last)
+            {
+            }
+
+            public function readCell($columnAddress, $row, $worksheetName = ''): bool
+            {
+                $this->after += $row > $this->last ? 1 : 0;
+
+                return $row >= $this->first && $row <= $this->last
+                    && Coordinate::columnIndexFromString($columnAddress) <= RateListSheet::MAX_COLUMNS + 1;
+            }
+        };
+        $reader = new Reader();
+        $reader->setReadEmptyCells(false);
+        $names = $reader->listWorksheetNames($path);
+        $reader->setLoadSheetsOnly([$names[0] ?? 0]);
+        $reader->setReadFilter($filter);
+        $sheet = $reader->load($path)->getActiveSheet();
+
+        return [$sheet, $filter->after];
+    }
+
+    private static function hasValues(Worksheet $sheet): bool
+    {
+        foreach ($sheet->getCoordinates() as $coordinate) {
+            $value = $sheet->getCell($coordinate)->getValue();
+            if ($value === null) {
+                continue;
+            }
+            // A rich text, formula or other object is content too.
+            if (!is_scalar($value) && !$value instanceof \Stringable) {
+                return true;
+            }
+            if (trim((string) $value) !== '') {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static function cellText(mixed $value): ?string
@@ -314,7 +370,7 @@ final class RateSheet
         }
         $zip->close();
         if ($total > self::MAX_UNZIPPED) {
-            throw AdminRefused::invalid('import-too-large', ['max' => intdiv(self::MAX_BYTES, 1048576) . ' MB']);
+            throw AdminRefused::invalid('import-too-large', ['max' => intdiv(self::MAX_UNZIPPED, 1000000) . ' MB']);
         }
     }
 

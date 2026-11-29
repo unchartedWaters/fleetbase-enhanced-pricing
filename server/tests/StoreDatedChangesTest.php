@@ -3,6 +3,7 @@
 use Fleetbase\EnhancedPricing\Models\CrossCompanyReference;
 use Fleetbase\EnhancedPricing\Models\DatedChange;
 use Fleetbase\EnhancedPricing\Models\ImmutableRecord;
+use Fleetbase\EnhancedPricing\Store\StoreRefused;
 use Fleetbase\EnhancedPricing\Tests\Support\Database;
 use Fleetbase\EnhancedPricing\Tests\Support\Profiles;
 use Fleetbase\EnhancedPricing\Tests\Support\Stores;
@@ -160,4 +161,89 @@ test('another company\'s profile or change is refused', function () {
         ->and(fn () => Stores::for('a')->cancelDatedChange($change))
         ->toThrow(CrossCompanyReference::class)
         ->and($change->refresh()->live)->toBe(1);
+});
+
+// The profile as resolved at each date a change takes effect must pass every check, for the
+// profile itself and for each customer with its own overrides.
+
+function boundedProfile(): array
+{
+    $profile = Profiles::set(Profiles::example(), 'fees.1.minimum', 1000);
+
+    return Profiles::set($profile, 'fees.1.maximum', 5000);
+}
+
+test('two changes that are valid alone but break the profile together are refused on the second save', function () {
+    $profile = Stores::profile('a', boundedProfile());
+    Stores::for()->addDatedChange($profile, 'fees.heavy.minimum', 4000, '2027-06-01');
+
+    $refused = fn () => Stores::for()->addDatedChange($profile, 'fees.heavy.maximum', 3000, '2027-05-01');
+
+    expect(Stores::refusal($refused))->toBe(['change-timeline-invalid'])
+        ->and(DatedChange::query()->where('live', 1)->count())->toBe(1);
+    try {
+        $refused();
+    } catch (StoreRefused $e) {
+        expect($e->problems[0]->params)->toBe(['date' => '2027-06-01', 'path' => 'fees.heavy.minimum']);
+    }
+});
+
+test('a timeline that raises the maximum, then the minimum, is saved though the second step alone is not', function () {
+    $profile = Stores::profile('a', boundedProfile());
+    Stores::for()->addDatedChange($profile, 'fees.heavy.maximum', 8000, '2027-05-01');
+
+    $second = Stores::for()->addDatedChange($profile, 'fees.heavy.minimum', 6000, '2027-06-01');
+
+    expect($second->live)->toBe(1);
+    // Dated the other way round, the minimum would be above the maximum from 2027-04-01.
+    expect(Stores::refusal(fn () => Stores::for()->addDatedChange($profile, 'fees.heavy.minimum', 6000, '2027-04-01')))
+        ->toBe(['change-timeline-invalid']);
+});
+
+test('a customer override and a later change that break the profile together are refused', function () {
+    $profile = Stores::profile('a', boundedProfile());
+    Stores::customer('a', $profile, ['fees.heavy.maximum' => 3000]);
+
+    $add = fn () => Stores::for()->addDatedChange($profile, 'fees.heavy.minimum', 4000, '2027-06-01');
+
+    expect(Stores::refusal($add))->toBe(['change-breaks-customer'])
+        ->and(DatedChange::query()->count())->toBe(0);
+});
+
+test('overrides that break the profile with a change already stored are refused, naming the date', function () {
+    $profile = Stores::profile('a', boundedProfile());
+    Stores::for()->addDatedChange($profile, 'fees.heavy.minimum', 4000, '2027-06-01');
+
+    try {
+        Stores::customer('a', $profile, ['fees.heavy.maximum' => 3000]);
+        throw new RuntimeException('The overrides were accepted.');
+    } catch (StoreRefused $e) {
+        expect($e->problems[0]->key)->toBe('enhanced-pricing.store.override-breaks-change')
+            ->and($e->problems[0]->params['date'])->toBe('2027-06-01')
+            ->and($e->problems[0]->params['customer'])->toBe(Database::customer('a'));
+    }
+});
+
+test('a customer\'s overrides count only for that customer', function () {
+    $profile = Stores::profile('a', boundedProfile());
+    Stores::for()->addDatedChange($profile, 'fees.heavy.minimum', 4000, '2027-06-01');
+    $other = Stores::for()->saveCustomer(Database::customer('a', 2), $profile, ['fees.heavy.maximum' => 9000]);
+
+    // One customer's maximum of 3000 breaks its own timeline, not the profile's or another customer's.
+    $first = fn () => Stores::for()->saveCustomer(Database::customer('a', 1), $profile, ['fees.heavy.maximum' => 3000]);
+    $again = Stores::for()->addDatedChange($profile, 'fees.heavy.minimum', 4500, '2027-07-01');
+
+    expect(Stores::refusal($first))->toBe(['override-breaks-change'])
+        ->and($other->overrides)->toBe(['fees.heavy.maximum' => 9000])
+        ->and($again->live)->toBe(1);
+});
+
+test('an override of a value hides a later change of it for that customer', function () {
+    $profile = Stores::profile('a', boundedProfile());
+    Stores::customer('a', $profile, ['fees.heavy.minimum' => 2000]);
+
+    // The change is hidden by the override, so the customer's profile stays valid, and the profile's does too.
+    $change = Stores::for()->addDatedChange($profile, 'fees.heavy.minimum', 4500, '2027-06-01');
+
+    expect($change->live)->toBe(1);
 });

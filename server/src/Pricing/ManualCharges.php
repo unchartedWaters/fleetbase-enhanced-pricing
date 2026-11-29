@@ -27,22 +27,42 @@ final class ManualCharges
         if (count($charges) > self::MAX_PER_ORDER) {
             throw $this->order->fail('too-many-manual-charges', ['max' => self::MAX_PER_ORDER]);
         }
-        $definitions = [];
-        foreach (R::items($this->order->profile['manual_charges']) as $definition) {
-            $definitions[R::text($definition['key'])] = $definition;
-        }
         foreach ($charges as $charge) {
-            $definition = $definitions[$charge->key]
-                ?? throw $this->order->fail('unknown-manual-charge', ['charge' => $charge->key]);
-            $line       = $charge->isAdded() ? $this->added($charge) : $this->priced($definition, $charge);
-            $code       = $definition['code'] ?? null;
+            $code = $this->definition($charge->key)['code'] ?? null;
             $this->order->book->add([[
-                ...$line,
+                ...$this->line($charge),
                 ...(is_string($code) ? ['billing_code' => $code] : []),
                 'quantity' => 1,
                 'source'   => 'manual_charge:' . $charge->key,
             ]]);
         }
+    }
+
+    /**
+     * The product, line name and unit amount a charge bills: priced from the profile for a new
+     * charge, as stored for an added one.
+     *
+     * @return array{product: string, name: string, unit: int}
+     */
+    public function line(ManualChargeInput $charge): array
+    {
+        $definition = $this->definition($charge->key);
+
+        return $charge->isAdded() ? $this->added($charge) : $this->priced($definition, $charge);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function definition(string $key): array
+    {
+        foreach (R::items($this->order->profile['manual_charges']) as $definition) {
+            if ($definition['key'] === $key) {
+                return $definition;
+            }
+        }
+
+        throw $this->order->fail('unknown-manual-charge', ['charge' => $key]);
     }
 
     /**

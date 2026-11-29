@@ -8,7 +8,7 @@ use Fleetbase\EnhancedPricing\Tests\Support\Stores;
 
 // The admin page's dated changes: each subtotal fee's value today and its upcoming changes, the
 // customers a change won't reach, scheduling and cancelling a change to a subtotal fee's global
-// value (plan, Endpoints), and every stored change listed read-only.
+// value, and every stored change listed read-only.
 
 beforeEach(function () {
     Database::fresh();

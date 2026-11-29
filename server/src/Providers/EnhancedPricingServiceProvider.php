@@ -5,8 +5,7 @@ namespace Fleetbase\EnhancedPricing\Providers;
 use Fleetbase\Providers\CoreServiceProvider;
 
 /**
- * Loads the extension's tables and the console's routes. Commands are added here as the later
- * parts of the plan arrive.
+ * Loads the extension's tables and the console's routes. The extension has no commands yet.
  */
 class EnhancedPricingServiceProvider extends CoreServiceProvider
 {

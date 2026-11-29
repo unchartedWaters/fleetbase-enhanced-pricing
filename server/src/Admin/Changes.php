@@ -12,7 +12,7 @@ use Fleetbase\EnhancedPricing\Store\StoreRefused;
 
 /**
  * The admin page's dated changes. The page schedules and cancels changes to a subtotal fee's
- * global percentage or amount only (plan, Endpoints); a loader changes any other value. Every
+ * global percentage or amount only; a loader changes any other value. Every
  * stored change of the profile is listed, read-only, with its state.
  */
 final class Changes
@@ -60,7 +60,7 @@ final class Changes
         foreach (R::items($state->normalized['subtotal_fees'] ?? []) as $fee) {
             $field  = $fee['mode'] === 'percentage' ? 'percentage' : 'amount';
             if (is_array($fee[$field])) {
-                continue; // an amount read from a rate table changes with the table's rows
+                continue; // an amount read from a rate structure changes with the table's rows
             }
             $path   = 'subtotal_fees.' . R::text($fee['key']) . '.' . $field;
             $fees[] = [
@@ -209,7 +209,7 @@ final class Changes
      * The store writes times in UTC without a zone (StoreContext::timestamp); the console reads
      * ISO times, as Profiles sends them.
      */
-    private static function time(?string $stored): ?string
+    public static function time(?string $stored): ?string
     {
         if ($stored === null) {
             return null;

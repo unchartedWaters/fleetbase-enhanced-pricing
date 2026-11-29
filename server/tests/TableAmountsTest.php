@@ -8,8 +8,8 @@ use Fleetbase\EnhancedPricing\Tests\Support\Orders;
 use Fleetbase\EnhancedPricing\Tests\Support\Profiles;
 
 // A fee's amount is a number of minor units, written as a plain number or as { "value": n }, or
-// a money column of a rate table: { "column": "second", "rate_table": "rows" }. A column is read
-// from the order's rate card row, so the order's service rate must use that table. Peak hours
+// a money column of a rate structure: { "column": "second", "rate_structure": "rows" }. A column is read
+// from the order's rate list row, so the order's service rate must use that table. Peak hours
 // (fee 2), additional (fee 0) and flat subtotal (subtotal fee 1) fees take it; only the
 // one under test is on. Row 1 holds $18 in "second".
 
@@ -22,7 +22,7 @@ beforeEach(function () {
         $profile = Profiles::set($profile, "subtotal_fees.$index.enabled", false);
     }
     $this->profile = $profile;
-    $this->column  = ['column' => 'second', 'rate_table' => 'rows'];
+    $this->column  = ['column' => 'second', 'rate_structure' => 'rows'];
     $this->price   = static fn (array $profile, array $options = []) => Orders::price($options + [
         'profile' => $profile,
         'pickup'  => Orders::SATURDAY,
@@ -63,7 +63,7 @@ test('a flat subtotal fee amount from a column', function () {
 
 test('a blank cell stops pricing, or skips the fee when the fee says skip', function (string $missing, bool $stops) {
     $profile = Profiles::set($this->profile, 'fees.2.enabled', true);
-    $profile = Profiles::set($profile, 'fees.2.amount', ['column' => 'separate_price', 'rate_table' => 'rows']);
+    $profile = Profiles::set($profile, 'fees.2.amount', ['column' => 'separate_price', 'rate_structure' => 'rows']);
     $profile = Profiles::set($profile, 'fees.2.if_missing', $missing);
     $row     = ['separate_price' => null] + Orders::ROW_1;
 
@@ -80,12 +80,12 @@ test('a blank cell stops pricing, or skips the fee when the fee says skip', func
 ]);
 
 test('a row from another table stops pricing, or leaves the fee off', function (string $missing) {
-    $profile = Profiles::append($this->profile, 'rate_tables', [
+    $profile = Profiles::append($this->profile, 'rate_structures', [
         'key'     => 'other',
         'columns' => [['key' => 'code', 'type' => 'text', 'required' => true]],
         'row_key' => ['code'],
     ]);
-    $profile = Profiles::set($profile, 'service_rates.1.rate_table', 'other');
+    $profile = Profiles::set($profile, 'service_rates.1.rate_structure', 'other');
     $profile = Profiles::set($profile, 'fees.2.enabled', true);
     $profile = Profiles::set($profile, 'fees.2.amount', $this->column);
     $profile = Profiles::set($profile, 'fees.2.if_missing', $missing);
@@ -103,22 +103,22 @@ test('a row from another table stops pricing, or leaves the fee off', function (
 })->with(['stop', 'skip']);
 
 test('a table no service rate uses is refused', function () {
-    $profile = Profiles::append(Profiles::example(), 'rate_tables', [
+    $profile = Profiles::append(Profiles::example(), 'rate_structures', [
         'key'     => 'other',
         'columns' => [['key' => 'fee', 'type' => 'money', 'required' => false]] + [
             1 => ['key' => 'code', 'type' => 'text', 'required' => true],
         ],
         'row_key' => ['code'],
     ]);
-    $profile = Profiles::set($profile, 'fees.2.amount', ['column' => 'fee', 'rate_table' => 'other']);
+    $profile = Profiles::set($profile, 'fees.2.amount', ['column' => 'fee', 'rate_structure' => 'other']);
 
     $problems = (new ProfileValidator())->check($profile);
 
     expect(array_map(static fn ($problem) => [$problem->path, $problem->key], $problems))
-        ->toBe([['fees.2.amount.rate_table', 'enhanced-pricing.profile.table-not-used']]);
+        ->toBe([['fees.2.amount.rate_structure', 'enhanced-pricing.profile.table-not-used']]);
 });
 
-test('a column needs the order to have a rate card row', function () {
+test('a column needs the order to have a rate list row', function () {
     $profile = Profiles::set($this->profile, 'fees.2.enabled', true);
     $profile = Profiles::set($profile, 'fees.2.amount', $this->column);
 
@@ -134,38 +134,38 @@ test('the checks name what a fee amount refers to', function (mixed $amount, arr
 })->with([
     'a number'         => [2500, []],
     'a value'          => [['value' => 2500], []],
-    'a column'         => [['column' => 'second', 'rate_table' => 'rows'], []],
+    'a column'         => [['column' => 'second', 'rate_structure' => 'rows'], []],
     'no table'         => [
         ['column' => 'second'],
-        [['fees.2.amount.rate_table', 'enhanced-pricing.profile.missing-field']],
+        [['fees.2.amount.rate_structure', 'enhanced-pricing.profile.missing-field']],
     ],
     'both'             => [
-        ['value' => 1, 'column' => 'second', 'rate_table' => 'rows'],
+        ['value' => 1, 'column' => 'second', 'rate_structure' => 'rows'],
         [['fees.2.amount', 'enhanced-pricing.profile.needs-exactly-one']],
     ],
     'an unknown table' => [
-        ['column' => 'second', 'rate_table' => 'nope'],
-        [['fees.2.amount.rate_table', 'enhanced-pricing.profile.unknown-reference']],
+        ['column' => 'second', 'rate_structure' => 'nope'],
+        [['fees.2.amount.rate_structure', 'enhanced-pricing.profile.unknown-reference']],
     ],
     'an unknown column' => [
-        ['column' => 'nope', 'rate_table' => 'rows'],
+        ['column' => 'nope', 'rate_structure' => 'rows'],
         [['fees.2.amount.column', 'enhanced-pricing.profile.unknown-reference']],
     ],
     'a text column'    => [
-        ['column' => 'code', 'rate_table' => 'rows'],
+        ['column' => 'code', 'rate_structure' => 'rows'],
         [['fees.2.amount.column', 'enhanced-pricing.profile.column-wrong-type']],
     ],
 ]);
 
 test('normalize keeps a plain number and reads { value } as one', function () {
     $profile = Profiles::set(Profiles::example(), 'fees.2.amount', ['value' => 2500]);
-    $profile = Profiles::set($profile, 'subtotal_fees.1.amount', ['column' => 'first', 'rate_table' => 'rows']);
+    $profile = Profiles::set($profile, 'subtotal_fees.1.amount', ['column' => 'first', 'rate_structure' => 'rows']);
 
     $normalized = (new ProfileValidator())->normalize($profile);
 
     expect($normalized['fees'][2]['amount'])->toBe(2500)
         ->and($normalized['fees'][0]['amount'])->toBe(1600)
-        ->and($normalized['subtotal_fees'][1]['amount'])->toBe(['column' => 'first', 'rate_table' => 'rows']);
+        ->and($normalized['subtotal_fees'][1]['amount'])->toBe(['column' => 'first', 'rate_structure' => 'rows']);
 });
 
 test('overrides and dated changes take a number, a value or a column', function (mixed $value) {
@@ -178,18 +178,18 @@ test('overrides and dated changes take a number, a value or a column', function 
 })->with([
     'a number' => [3000],
     'a value'  => [['value' => 3000]],
-    'a column' => [['column' => 'third', 'rate_table' => 'rows']],
+    'a column' => [['column' => 'third', 'rate_structure' => 'rows']],
     'cleared'  => [null],
 ]);
 
 test('an override to a column prices from the row, and one to a bad column is refused', function () {
     $profile = Profiles::set($this->profile, 'fees.2.enabled', true);
 
-    $third = ['column' => 'third', 'rate_table' => 'rows'];
+    $third = ['column' => 'third', 'rate_structure' => 'rows'];
     $quote = ($this->price)($profile, ['overrides' => ['fees.peak.amount' => $third]]);
     $bad   = (new OverrideValidator())->check(
         Profiles::example(),
-        ['fees.peak.amount' => ['column' => 'code', 'rate_table' => 'rows']],
+        ['fees.peak.amount' => ['column' => 'code', 'rate_structure' => 'rows']],
     );
 
     expect(Orders::lines($quote)[1])->toBe(['PEAK', 'Peak hours fee', 1, 1200, 1200])

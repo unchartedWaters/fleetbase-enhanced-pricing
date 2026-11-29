@@ -28,6 +28,7 @@ final class VersionStore
      */
     public function create(string $key, string $name, array $definition, ?string $userUuid = null): Profile
     {
+        self::checkIdentity($key, $name);
         $normalized = $this->context->normalize($definition);
         if (Profile::ofCompany($this->context->company)->where('key', $key)->exists()) {
             throw StoreRefused::refuse('profile-exists', ['key' => $key], 'key');
@@ -55,11 +56,32 @@ final class VersionStore
     }
 
     /**
+     * The key is how a profile is opened (a URL segment) and MySQL compares text without case, so
+     * it is lowercase and short; the name fits its column.
+     *
+     * @throws StoreRefused
+     */
+    private static function checkIdentity(string $key, string $name): void
+    {
+        $problems = [];
+        if (preg_match('/^[a-z0-9][a-z0-9_-]{0,63}\z/', $key) !== 1) {
+            $problems[] = StoreRefused::problem('key-invalid', [], 'key');
+        }
+        if (mb_strlen(trim($name)) < 1 || mb_strlen($name) > 255) {
+            $problems[] = StoreRefused::problem('name-invalid', [], 'name');
+        }
+        if ($problems !== []) {
+            throw new StoreRefused($problems);
+        }
+    }
+
+    /**
      * Saves a new version. It is refused when it was built on an older version, changes a unit that
      * stored values depend on, or leaves stored entries that no longer fit, unless $acceptStale:
      * true accepts any, and a list of uuids accepts only stale entries that are all in it, so a
      * person accepts only the entries they were shown.
-     * Every entry checked records the version and its problems.
+     * Every entry checked records the version and its problems. A definition equal to the current
+     * version's (keys in any order) saves nothing and returns the current version.
      *
      * @param array<string, mixed> $definition  the new version, as saved
      * @param bool|list<string>    $acceptStale
@@ -87,6 +109,10 @@ final class VersionStore
             $locked = $this->context->lock($profile);
             if ($locked->current_version !== $current['version']) {
                 throw StoreRefused::refuse('version-outdated', ['current' => $locked->current_version]);
+            }
+            $existing = $locked->currentVersion();
+            if ($existing !== null && Canonical::json($definition) === Canonical::json($existing->definition)) {
+                return $existing;
             }
             $this->checkUnits($locked, $current['normalized'], $new);
             $entries = $check->run($locked, $first);

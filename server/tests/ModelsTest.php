@@ -81,10 +81,10 @@ test('a record cannot point at another company\'s parent', function (string $cla
 
     expect(fn () => $record->save())->toThrow(CrossCompanyReference::class);
 })->with([
-    'customer to profile' => ['customer', 'profile_uuid', 'profile'],
-    'card to customer'    => ['card', 'pricing_customer_uuid', 'customer'],
-    'row to card'         => ['row', 'rate_card_uuid', 'card'],
-    'change to profile'   => ['change', 'profile_uuid', 'profile'],
+    'customer to profile'       => ['customer', 'profile_uuid', 'profile'],
+    'rate list to customer'     => ['rateList', 'pricing_customer_uuid', 'customer'],
+    'row to rate list'          => ['row', 'rate_list_uuid', 'rateList'],
+    'change to profile'         => ['change', 'profile_uuid', 'profile'],
 ]);
 
 test('a new record cannot point at another company\'s parent', function () {
@@ -163,18 +163,18 @@ test('unique keys hold in the database', function (string $table, array $duplica
         'customer_uuid' => ['customer', 'customer_uuid'],
         'profile_uuid'  => ['profile', 'uuid'],
     ]],
-    'card label per customer' => ['enhanced_pricing_rate_cards', [
+    'rate list label per customer' => ['enhanced_pricing_rate_lists', [
         'uuid'                  => 'k2',
-        'company_uuid'          => ['card', 'company_uuid'],
+        'company_uuid'          => ['rateList', 'company_uuid'],
         'pricing_customer_uuid' => ['customer', 'uuid'],
         'label'                 => 'Main branch',
     ]],
-    'row key per card and table' => ['enhanced_pricing_rate_card_rows', [
-        'uuid'           => 'r2',
-        'company_uuid'   => ['row', 'company_uuid'],
-        'rate_card_uuid' => ['card', 'uuid'],
-        'table_key'      => 'rows',
-        'row_key'        => ['row', 'row_key'],
+    'row key per rate list and table' => ['enhanced_pricing_rate_list_rows', [
+        'uuid'            => 'r2',
+        'company_uuid'    => ['row', 'company_uuid'],
+        'rate_list_uuid'  => ['rateList', 'uuid'],
+        'table_key'       => 'rows',
+        'row_key'         => ['row', 'row_key'],
     ]],
     'live change per path and date' => ['enhanced_pricing_dated_changes', [
         'uuid'           => 'd2',
@@ -214,6 +214,18 @@ test('deleting a company row removes every pricing row of that company only', fu
         expect($record::ofCompany(Database::company('a'))->count())->toBe(0)
             ->and($record::ofCompany(Database::company('b'))->count())->toBe(1);
     }
+});
+
+test('a profile with versions, charges or dated changes cannot be hard deleted', function () {
+    $a = Stores::everything('a');
+
+    expect(fn () => Capsule::table('enhanced_pricing_profiles')->where('uuid', $a['profile']->uuid)->delete())
+        ->toThrow(QueryException::class)
+        ->and(fn () => Capsule::table('enhanced_pricing_profile_versions')->where('uuid', $a['version']->uuid)->delete())
+        ->toThrow(QueryException::class)
+        ->and(ProfileVersion::query()->count())->toBe(1)
+        ->and(ManualCharge::query()->count())->toBe(1)
+        ->and(DatedChange::query()->count())->toBe(1);
 });
 
 test('a live change is only cancelled whole: not live, with when it was cancelled', function (array $fields) {

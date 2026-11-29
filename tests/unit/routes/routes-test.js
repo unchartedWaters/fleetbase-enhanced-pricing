@@ -35,7 +35,7 @@ module('Unit | Route | console routes', (hooks) => {
         api(this.owner, {
             'admin/profiles': fixture('profiles'),
             'admin/profiles/main': fixture('profile'),
-            'admin/rate-cards': fixture('customers'),
+            'admin/rate-lists': fixture('customers'),
         });
         this.owner.register('route:test-preview', PreviewRoute);
 
@@ -44,7 +44,6 @@ module('Unit | Route | console routes', (hooks) => {
         assert.strictEqual(model.key, 'main');
         assert.strictEqual(model.customers.length, 2);
         assert.strictEqual(model.customer, null);
-        assert.false(model.more);
     });
 
     test('a customer asked for beyond the first page is added to the choices', async function (assert) {
@@ -52,8 +51,8 @@ module('Unit | Route | console routes', (hooks) => {
         api(this.owner, {
             'admin/profiles': fixture('profiles'),
             'admin/profiles/main': fixture('profile'),
-            'admin/rate-cards': { ...fixture('customers'), total: 80 },
-            'admin/rate-cards/later': customer,
+            'admin/rate-lists': { ...fixture('customers'), total: 80 },
+            'admin/rate-lists/later': customer,
         });
         this.owner.register('route:test-preview', PreviewRoute);
 
@@ -61,7 +60,6 @@ module('Unit | Route | console routes', (hooks) => {
 
         assert.deepEqual(model.customers[0], { uuid: 'later', name: 'Later customer' });
         assert.strictEqual(model.customer, 'later');
-        assert.true(model.more, 'the list says more customers exist');
     });
 
     test('with no profiles the preview has nothing to price', async function (assert) {

@@ -1,12 +1,12 @@
 <?php
 
 use Fleetbase\EnhancedPricing\Admin\AdminRefused;
-use Fleetbase\EnhancedPricing\Admin\RateSheet;
+use Fleetbase\EnhancedPricing\Admin\RateListSheet;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
-// Reading and writing a rate table as CSV or XLSX. Pure: no database. Money is a decimal in the
+// Reading and writing a rate structure as CSV or XLSX. Pure: no database. Money is a decimal in the
 // profile's currency in the file and an integer of minor units in the values.
 
 function sheetTable(): array
@@ -48,7 +48,7 @@ function xlsxBytes(array $rows, ?callable $tweak = null): string
 
 function parsed(string $name, string $bytes, string $currency = 'USD'): array
 {
-    return RateSheet::parse($name, $bytes, sheetTable(), $currency);
+    return RateListSheet::parse($name, $bytes, sheetTable(), $currency);
 }
 
 function refusedKeys(Closure $call): array
@@ -113,13 +113,28 @@ test('only csv and xlsx files of a sane size and content are read', function (st
     'not utf8'     => ['r.csv', "code,first\nA\xFF,1\n", 'admin.import-not-text'],
     'fake xlsx'    => ['r.xlsx', "code,first\nA,1\n", 'admin.import-not-text'],
     'empty'        => ['r.csv', '', 'admin.import-empty'],
-    'too big'      => ['r.csv', str_repeat('a', RateSheet::MAX_BYTES + 1), 'admin.import-too-large'],
+    'too big'      => ['r.csv', str_repeat('a', RateListSheet::MAX_BYTES + 1), 'admin.import-too-large'],
 ]);
 
 test('at most 2,000 data rows are read', function () {
     $csv = "code,first\n" . implode("\n", array_map(static fn (int $n) => "R$n,1", range(1, 2001)));
 
     expect(refusedKeys(fn () => parsed('r.csv', $csv)))->toBe(['admin.too-many']);
+});
+
+test('a row after a long run of blank lines is refused, not dropped', function () {
+    $csv = "code,first\nA,1\n" . str_repeat("\n", 2100) . "B,2\n";
+
+    expect(refusedKeys(fn () => parsed('r.csv', $csv)))->toBe(['admin.too-many'])
+        ->and(parsed('r.csv', "code,first\nA,1\n" . str_repeat("\n", 2100)))->toHaveCount(1);
+});
+
+test('an xlsx row past the row limit is refused, a blank cell there is not', function () {
+    $late  = xlsxBytes([['code', 'first'], ['A', 1]], static fn ($sheet) => $sheet->setCellValue('A5000', 'B'));
+    $blank = xlsxBytes([['code', 'first'], ['A', 1]], static fn ($sheet) => $sheet->setCellValue('A5000', ''));
+
+    expect(refusedKeys(fn () => parsed('r.xlsx', $late)))->toBe(['admin.too-many'])
+        ->and(parsed('r.xlsx', $blank))->toHaveCount(1);
 });
 
 test('an xlsx is read from its first sheet, numbers as exact text', function () {
@@ -154,12 +169,12 @@ test('an xlsx whose parts unzip to too much is refused', function () {
     $path = tempnam(sys_get_temp_dir(), 'z');
     $zip->open($path, ZipArchive::OVERWRITE);
     $zip->addFromString('[Content_Types].xml', '<x/>');
-    $zip->addFromString('xl/big.xml', str_repeat('a', RateSheet::MAX_UNZIPPED + 1));
+    $zip->addFromString('xl/big.xml', str_repeat('a', RateListSheet::MAX_UNZIPPED + 1));
     $zip->close();
     $bytes = (string) file_get_contents($path);
     unlink($path);
 
-    expect(strlen($bytes))->toBeLessThan(RateSheet::MAX_BYTES)
+    expect(strlen($bytes))->toBeLessThan(RateListSheet::MAX_BYTES)
         ->and(refusedKeys(fn () => parsed('r.xlsx', $bytes)))->toBe(['admin.import-too-large']);
 });
 
@@ -170,7 +185,7 @@ test('a table is written as csv with money decimals, and read back unchanged', f
         ['code' => "line\nbreak", 'first' => 7],
     ];
 
-    $file = RateSheet::render('csv', sheetTable(), 'USD', $rows);
+    $file = RateListSheet::render('csv', sheetTable(), 'USD', $rows);
 
     expect($file['mime'])->toBe('text/csv')
         ->and($file['bytes'])->toStartWith("\xEF\xBB\xBFcode,first,included,rate\r\nNorth,12.50,3,1.25\r\n")
@@ -180,7 +195,7 @@ test('a table is written as csv with money decimals, and read back unchanged', f
 test('csv text that a spreadsheet would run as a formula is quoted on export and restored on import', function (string $text) {
     $rows = [['code' => $text, 'first' => 100]];
 
-    $file = RateSheet::render('csv', sheetTable(), 'USD', $rows);
+    $file = RateListSheet::render('csv', sheetTable(), 'USD', $rows);
 
     expect(ltrim(explode("\r\n", $file['bytes'])[1], '"'))->toStartWith("'")
         ->and(parsed('rows.csv', $file['bytes'])[0]['values']['code'])->toBe($text);
@@ -189,7 +204,7 @@ test('csv text that a spreadsheet would run as a formula is quoted on export and
 test('csv text that only looks quoted is left alone', function () {
     $rows = [['code' => "'plain", 'first' => 100]];
 
-    $file = RateSheet::render('csv', sheetTable(), 'USD', $rows);
+    $file = RateListSheet::render('csv', sheetTable(), 'USD', $rows);
 
     expect(explode("\r\n", $file['bytes'])[1])->toStartWith("'plain")
         ->and(parsed('rows.csv', $file['bytes'])[0]['values']['code'])->toBe("'plain");
@@ -198,7 +213,7 @@ test('csv text that only looks quoted is left alone', function () {
 test('a table is written as xlsx with text as strings and numbers as numbers, and read back unchanged', function () {
     $rows = [['code' => '=1+1', 'first' => 1250, 'included' => 3, 'rate' => '1.25'], ['code' => '00123', 'first' => 5]];
 
-    $file = RateSheet::render('xlsx', sheetTable(), 'USD', $rows);
+    $file = RateListSheet::render('xlsx', sheetTable(), 'USD', $rows);
     $path = tempnam(sys_get_temp_dir(), 'x');
     file_put_contents($path, $file['bytes']);
     $sheet = (new PhpOffice\PhpSpreadsheet\Reader\Xlsx())->load($path)->getActiveSheet();

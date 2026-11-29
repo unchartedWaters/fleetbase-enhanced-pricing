@@ -7,8 +7,8 @@ use Fleetbase\EnhancedPricing\Models\DatedChange;
 use Fleetbase\EnhancedPricing\Models\ManualCharge;
 use Fleetbase\EnhancedPricing\Models\Profile;
 use Fleetbase\EnhancedPricing\Models\ProfileVersion;
-use Fleetbase\EnhancedPricing\Models\RateCard;
-use Fleetbase\EnhancedPricing\Models\RateCardRow;
+use Fleetbase\EnhancedPricing\Models\RateList;
+use Fleetbase\EnhancedPricing\Models\RateListRow;
 use Fleetbase\EnhancedPricing\Store\PricingStore;
 use Fleetbase\EnhancedPricing\Store\StoreRefused;
 
@@ -54,9 +54,9 @@ final class Stores
         );
     }
 
-    public static function card(string $company = 'a', ?Customer $customer = null, string $label = 'Main'): RateCard
+    public static function rateList(string $company = 'a', ?Customer $customer = null, string $label = 'Main'): RateList
     {
-        return self::for($company)->saveCard($customer ?? self::customer($company), $label);
+        return self::for($company)->saveRateList($customer ?? self::customer($company), $label);
     }
 
     /**
@@ -95,31 +95,31 @@ final class Stores
      *     profile: Profile,
      *     version: ProfileVersion,
      *     customer: Customer,
-     *     card: RateCard,
-     *     row: RateCardRow,
+     *     rateList: RateList,
+     *     row: RateListRow,
      *     change: DatedChange,
      *     charge: ManualCharge,
      * }
      */
     public static function everything(string $company): array
     {
-        $store    = self::for($company);
-        $profile  = self::profile($company);
-        $customer = self::customer($company, $profile);
-        $card     = $store->saveCard($customer, 'Main branch');
-        $rows     = $store->saveRows($card, 'rows', [['values' => self::row()]]);
-        $change   = $store->addDatedChange($profile, 'subtotal_fees.percent.percentage', 1300, '2026-12-01');
-        $version  = $profile->currentVersion() ?? throw new \LogicException('no version');
-        $charge   = $store->addManualCharge(Database::order($company), $version, self::hourly());
+        $store         = self::for($company);
+        $profile       = self::profile($company);
+        $customer      = self::customer($company, $profile);
+        $rateList      = $store->saveRateList($customer, 'Main branch');
+        $rows          = $store->saveRows($rateList, 'rows', [['values' => self::row()]]);
+        $change        = $store->addDatedChange($profile, 'subtotal_fees.percent.percentage', 1300, '2026-12-01');
+        $version       = $profile->currentVersion() ?? throw new \LogicException('no version');
+        $charge        = $store->addManualCharge(Database::order($company), $version, self::hourly());
 
         return [
-            'profile'  => $profile,
-            'version'  => $version,
-            'customer' => $customer,
-            'card'     => $card,
-            'row'      => $rows[0],
-            'change'   => $change,
-            'charge'   => $charge,
+            'profile'   => $profile,
+            'version'   => $version,
+            'customer'  => $customer,
+            'rateList'  => $rateList,
+            'row'       => $rows[0],
+            'change'    => $change,
+            'charge'    => $charge,
         ];
     }
 

@@ -9,9 +9,9 @@ import { problemsWithin, withoutProblemsWithin, slug } from '../../utils/profile
 // returns a promise; a refusal is the server's body:
 // - invalid: every problem is listed and its field marked;
 // - stale: the stored entries that no longer fit are named, and saving anyway sends exactly
-//   the ones shown (decision 10), built on the same version as the save refused;
+//   the ones shown, built on the same version as the save refused;
 // - outdated: the newer version is named, and the person opens it (losing the draft) or replaces
-//   it (sent without built_on).
+//   it (built on that newer version).
 export default class PricingProfileEditorComponent extends Component {
     @tracked draft;
     @tracked section = 'general';
@@ -156,7 +156,7 @@ export default class PricingProfileEditorComponent extends Component {
     }
 
     @action replace() {
-        return this.send({ builtOn: null, acceptStale: [] });
+        return this.send({ builtOn: this.outdated?.number ?? null, acceptStale: [] });
     }
 
     @action openNewer() {
