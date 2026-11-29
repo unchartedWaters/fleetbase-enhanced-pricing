@@ -1,7 +1,7 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
-import { cancel, debounce } from '@ember/runloop';
+import { cancelDebounce, debounceTask } from 'ember-lifeline';
 
 // How long typing must stop before the search applies.
 const SEARCH_DELAY = 300;
@@ -10,12 +10,6 @@ const SEARCH_DELAY = 300;
 // whether it still fits the profile's current version.
 export default class PricingCustomersListComponent extends Component {
     @tracked text = this.args.query ?? '';
-    #timer = null;
-
-    willDestroy() {
-        super.willDestroy(...arguments);
-        cancel(this.#timer);
-    }
 
     get descending() {
         return this.args.sort === '-name';
@@ -32,13 +26,13 @@ export default class PricingCustomersListComponent extends Component {
 
     @action search(event) {
         this.text = event.target.value;
-        this.#timer = debounce(this, this.apply, SEARCH_DELAY);
+        debounceTask(this, 'apply', SEARCH_DELAY);
     }
 
     @action searchKey(event) {
         if (event.key === 'Enter') {
             event.preventDefault();
-            cancel(this.#timer);
+            cancelDebounce(this, 'apply');
             this.apply();
         }
     }
