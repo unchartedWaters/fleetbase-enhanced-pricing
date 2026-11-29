@@ -6,7 +6,7 @@ use Fleetbase\EnhancedPricing\Support\Authorizer;
 // Fleetbase checks permissions only for resource controllers, so every console controller asks
 // the authorizer itself. Portal users are refused on every console route; administrators pass.
 
-// Decision 21's four permissions, spelled as Fleetbase's three-word "service action resource":
+// The four permissions, spelled as Fleetbase's three-word "service action resource":
 // the console's abilities read only three words, and schema policies refuse other names.
 test('the permission schema makes the four permissions', function () {
     $schema = new EnhancedPricing();

@@ -4,7 +4,7 @@ namespace Fleetbase\EnhancedPricing\Auth\Schemas;
 
 /**
  * The extension's permissions, made by `php artisan fleetbase:create-permissions`: "see extension"
- * and the three below, each prefixed with the schema name (decision 21). Fleetbase permissions
+ * and the three below, each prefixed with the schema name. Fleetbase permissions
  * are three words, "service action resource", so each resource is one hyphenated word.
  */
 class EnhancedPricing

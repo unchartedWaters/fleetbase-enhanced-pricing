@@ -370,7 +370,7 @@ final class RateListSheet
         }
         $zip->close();
         if ($total > self::MAX_UNZIPPED) {
-            throw AdminRefused::invalid('import-too-large', ['max' => intdiv(self::MAX_BYTES, 1048576) . ' MB']);
+            throw AdminRefused::invalid('import-too-large', ['max' => intdiv(self::MAX_UNZIPPED, 1000000) . ' MB']);
         }
     }
 

@@ -71,7 +71,7 @@ final class ProfileState
 
     /**
      * The dated change in effect today at a path: the latest live one on or before today that
-     * still fits the profile. Stale changes are ignored, as pricing ignores them (decision 10.5).
+     * still fits the profile. Stale changes are ignored, as pricing ignores them.
      *
      * @return array{value: mixed, effective_from: string}|null
      */

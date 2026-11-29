@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 /**
  * Checks the extension's permissions in each controller. Fleetbase's AuthorizationGuard checks
  * permissions only for resource controllers, and these controllers aren't, so each one asks
- * here first (plan, Endpoints).
+ * here first.
  *
  * Fleet-Ops' managed users (drivers, customers and contacts) are refused on every console route:
  * a customer signed in to the portal has a console session too. An administrator passes, as

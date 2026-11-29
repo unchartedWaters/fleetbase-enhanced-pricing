@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Builder;
  * The admin page's customers of a profile, and one customer's overrides next to the global values,
  * its stale marks, and its rate lists and rows. The page shows overrides read-only and edits a rate list's rows
  * through RateListGrid. A loader saves a customer's profile and overrides here, then its rate lists' rows
- * through RateListGrid (plan, Console changes in the order form).
+ * through RateListGrid.
  */
 final class Customers
 {

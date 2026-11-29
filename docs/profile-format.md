@@ -235,7 +235,8 @@ save, so one bad row refuses the save and names its row. A save from a grid that
 has changed since it was opened is refused rather than deleting their rows.
 
 A grid can also take a CSV (comma-separated, UTF-8) or Excel `.xlsx` file of at most 2 MB and
-2,000 rows. The first row names the columns by key or `name`. A cell that is a formula or a date
+2,000 rows. An `.xlsx` is also refused when its archive has more than 200 entries
+or unpacks to more than 20,000,000 bytes. The first row names the columns by key or `name`. A cell that is a formula or a date
 is refused, money must be written without a symbol or grouping and with no more decimals than the
 currency has, and a file with a problem is refused whole. A file adds and updates rows by their
 key, or replaces the table's rows when asked, but never replaces them with nothing. A file with a
@@ -890,9 +891,13 @@ is saved when an earlier-dated change has already raised the maximum. For a
 customer the same check also applies that customer's overrides, which beat any
 dated value.
 
+A new change must be dated after today in the profile's `scheduling_timezone`
+and no later than two years from today. An earlier date is refused with
+`enhanced-pricing.store.change-too-soon`, a later one with `change-too-far`.
+
 Dated changes are stored apart from the profile, so a loader rerun does not
-undo one. `Store/ChangeStore.php` stores, replaces and cancels them (a new one
-is dated from tomorrow to two years ahead), and `Store/StaleCheck.php` checks
+undo one. `Store/ChangeStore.php` stores, replaces and cancels them (see
+below), and `Store/StaleCheck.php` checks
 overrides and changes again when a new profile version is saved. The check
 above runs in three places, all through `ChangeValidator::timeline`:
 

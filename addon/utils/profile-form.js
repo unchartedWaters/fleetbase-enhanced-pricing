@@ -281,7 +281,7 @@ export function problemsWithin(problems, prefix) {
     return list(problems).filter((problem) => within(problem.path ?? '', prefix));
 }
 
-// Problem paths are positions (decision 28), so a move or a removal makes them point at the wrong
+// Problem paths are positions, so a move or a removal makes them point at the wrong
 // element: the editor clears the marks of that section instead.
 export function withoutProblemsWithin(problems, prefix) {
     return list(problems).filter((problem) => !within(problem.path ?? '', prefix));

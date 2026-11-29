@@ -3,7 +3,7 @@ import { MenuItem } from '@fleetbase/ember-core/contracts';
 // The console's header item for the admin page. Its id is the extension's name, because the
 // header shows an item only to users who can "{id} see extension" (ember-ui smart-nav-menu), and
 // the extension's permissions are named enhanced-pricing (server/src/Auth/Schemas). The order
-// form fields and the order details panel arrive with the order inputs (plan, step 7).
+// form fields and the order details panel arrive with the order inputs.
 export default {
     setupExtension(app, universe) {
         const menuService = universe.getService('universe/menu-service');

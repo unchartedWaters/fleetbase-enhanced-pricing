@@ -17,9 +17,9 @@ use Fleetbase\EnhancedPricing\Store\StoreContext;
  * a customer, or from the profile's global values, saving nothing.
  *
  * It gets what pricing will get: the current version, the customer's overrides, and the live
- * dated changes that still fit. A stale dated change is left out and listed (decision 10.5). A
- * customer with stale overrides gets its problems instead of a quote (decision 10.4). A row must
- * be the customer's, of the service rate's table, and without problems (decision 11).
+ * dated changes that still fit. A stale dated change is left out and listed. A
+ * customer with stale overrides gets its problems instead of a quote. A row must
+ * be the customer's, of the service rate's table, and without problems.
  */
 final class Preview
 {

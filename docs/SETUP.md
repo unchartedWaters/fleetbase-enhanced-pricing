@@ -59,7 +59,7 @@ Then, in the Fleetbase API, run the migrations and create the extension's
 permissions:
 
 ```bash
-php artisan migrate
+php artisan migrate --force
 php artisan fleetbase:create-permissions
 ```
 
@@ -72,7 +72,7 @@ in the console's IAM settings:
 | `enhanced-pricing see extension` | the Pricing item in the console header, the profile editor's field list and the holiday calendars (bundled data, no customer's) |
 | `enhanced-pricing manage pricing-profile` | reading and saving profiles, their versions and dated changes; reading customers, their overrides and rate lists, and exporting rows; previewing quotes |
 | `enhanced-pricing manage rate-list` | reading profiles, customers' overrides and rate lists; putting a customer on a profile with its overrides; saving, importing and exporting rate list rows; previewing quotes |
-| `enhanced-pricing manage manual-charge` | manual charges on orders (a later release) |
+| `enhanced-pricing manage manual-charge` | manual charges on orders (a later release); until then it grants nothing except counting as `see extension` |
 
 Any of the three `manage` permissions also counts as `see extension`, but
 `manage manual-charge` alone opens nothing that reads customers: the quote
@@ -117,6 +117,24 @@ optional query parameters:
 | `q` | keeps customers whose name contains the text, in any letter case |
 | `stale` | `1` keeps only customers with problems; any other value keeps all |
 | `sort` | `name` (the default) or `-name` for the reverse |
+
+All console routes are under `/enhanced-pricing/int/v1`, behind the console
+session. Installation administrators and users with `enhanced-pricing *` pass
+every row below; drivers, customers and contacts are refused everywhere. Either
+means `manage pricing-profile` or `manage rate-list`.
+
+| Route | Permission |
+| --- | --- |
+| `GET admin/form`, `GET admin/holiday-calendars[/{country}]` | `see extension` |
+| `GET admin/profiles[/{key}]`, `GET admin/rate-lists[/{uuid}]`, `GET admin/rate-lists/{uuid}/export`, `POST admin/preview` | either |
+| `POST admin/profiles`, `PUT admin/profiles/{key}`, `GET` and `POST admin/dated-changes`, `DELETE admin/dated-changes/{uuid}` | `manage pricing-profile` |
+| `PUT admin/customers/{customer}`, `PUT admin/rate-lists/{uuid}/rows`, `POST admin/rate-lists/{uuid}/import` | `manage rate-list` |
+
+Each save of a profile makes a new version, numbered from 1, and a saved version
+is never changed. A save that names a `built_on` older than the current version
+is refused with `version-outdated`. Every record belongs to one company: a
+record that points at another company's record, or at one that does not exist,
+is refused, and another company's record reads as not found.
 
 A write that collides with another made at the same moment answers 409
 `{"refused": "conflict"}`; a failure the server did not expect answers 500

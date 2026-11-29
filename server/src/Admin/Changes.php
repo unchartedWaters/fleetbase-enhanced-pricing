@@ -12,7 +12,7 @@ use Fleetbase\EnhancedPricing\Store\StoreRefused;
 
 /**
  * The admin page's dated changes. The page schedules and cancels changes to a subtotal fee's
- * global percentage or amount only (plan, Endpoints); a loader changes any other value. Every
+ * global percentage or amount only; a loader changes any other value. Every
  * stored change of the profile is listed, read-only, with its state.
  */
 final class Changes
