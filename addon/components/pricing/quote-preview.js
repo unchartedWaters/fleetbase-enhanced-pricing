@@ -2,7 +2,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { localPickup, distanceToMeters, defaultWeightUnit, WEIGHT_UNITS } from '../../utils/preview';
-import { cancel, debounce } from '@ember/runloop';
+import { cancelDebounce, debounceTask } from 'ember-lifeline';
 
 // The quote preview: a sample order priced by the real engine (POST admin/preview), for a
 // customer with its overrides, rate list row and dated changes, or for the profile's own values.
@@ -38,7 +38,6 @@ export default class PricingQuotePreviewComponent extends Component {
     @tracked customer = '';
     @tracked chosen = null;
     @tracked found = null;
-    #timer = null;
     #searched = 0;
     @tracked customerDetails = null;
     @tracked row = '';
@@ -63,11 +62,6 @@ export default class PricingQuotePreviewComponent extends Component {
         }
     }
 
-    willDestroy() {
-        super.willDestroy(...arguments);
-        cancel(this.#timer);
-    }
-
     // The customers in the select: the first ones of the profile, or the matches of the search,
     // at most CUSTOMER_CHOICES, and the one chosen even when a later search leaves it out.
     get customerChoices() {
@@ -78,14 +72,14 @@ export default class PricingQuotePreviewComponent extends Component {
 
     @action searchCustomers(event) {
         const text = event.target.value;
-        this.#timer = debounce(this, this.runSearch, text.trim(), SEARCH_DELAY);
+        debounceTask(this, 'runSearch', text.trim(), SEARCH_DELAY);
     }
 
     @action searchKey(event) {
         // Enter applies the search; it must not price the order.
         if (event.key === 'Enter') {
             event.preventDefault();
-            cancel(this.#timer);
+            cancelDebounce(this, 'runSearch');
             this.runSearch(event.target.value.trim());
         }
     }
