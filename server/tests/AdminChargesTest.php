@@ -40,7 +40,19 @@ function chargeRefusal(Closure $call): array
  */
 function hourlyInput(string $quantity = '1.75'): array
 {
-    return ['charge_key' => 'hourly', 'quantity' => $quantity];
+    return zoned(['charge_key' => 'hourly', 'quantity' => $quantity]);
+}
+
+/**
+ * The request with the pickup place's timezone the console sends, unless it names one.
+ *
+ * @param array<string, mixed> $input
+ *
+ * @return array<string, mixed>
+ */
+function zoned(array $input): array
+{
+    return $input + ['timezone' => 'America/Edmonton'];
 }
 
 test('a charge is priced from the profile, stored with its version and billed as stored', function () {
@@ -75,7 +87,7 @@ test('an entered amount is kept, and a line name replaces the engine\'s', functi
 
     $added = adminCharges()->add(
         Database::order('a'),
-        ['charge_key' => 'entered', 'amount' => 1000, 'line_name' => 'Gate fee'],
+        zoned(['charge_key' => 'entered', 'amount' => 1000, 'line_name' => 'Gate fee']),
         null,
     );
 
@@ -100,7 +112,7 @@ test('the engine\'s rules refuse a charge at the field they are about', function
 ) {
     Stores::customer('a');
 
-    $body = chargeRefusal(fn () => adminCharges()->add(Database::order('a'), $input, null));
+    $body = chargeRefusal(fn () => adminCharges()->add(Database::order('a'), zoned($input), null));
 
     expect($body['status'])->toBe(422)
         ->and($body['problems'][0])->toMatchArray(['key' => "enhanced-pricing.pricing.$key", 'path' => $path])
@@ -151,7 +163,7 @@ test('a request with the wrong kind of value or too much text is refused', funct
 ) {
     Stores::customer('a');
 
-    $body = chargeRefusal(fn () => adminCharges()->add(Database::order('a'), $input, null));
+    $body = chargeRefusal(fn () => adminCharges()->add(Database::order('a'), zoned($input), null));
 
     expect($body['status'])->toBe(422)
         ->and($body['problems'][0])->toMatchArray(['key' => "enhanced-pricing.admin.$key", 'path' => $path]);
@@ -196,6 +208,54 @@ test('an unknown order, another company\'s order and a deleted one are not found
         return Database::order('a');
     }],
 ]);
+
+test('the pricing date is the pickup\'s date in the timezone sent', function (string $zone, int $amount) {
+    $profile = Stores::profile('a');
+    Stores::customer('a', $profile);
+    Stores::for('a')->addDatedChange($profile, 'manual_charges.hourly.amount', 9000, '2026-11-04');
+    // 03:00 UTC on the 4th is still the evening of the 3rd in Edmonton, but morning on the 4th in Berlin.
+    Capsule::table('orders')->where('uuid', Database::order('a'))->update(['scheduled_at' => '2026-11-04 03:00:00']);
+
+    $added = adminCharges()->add(Database::order('a'), zoned(['charge_key' => 'hourly', 'quantity' => '1', 'timezone' => $zone]), null);
+
+    expect($added['amount'])->toBe($amount);
+})->with([
+    'before the change in Edmonton' => ['America/Edmonton', 4200],
+    'after the change in Berlin'    => ['Europe/Berlin', 9000],
+]);
+
+test('an order with no scheduled time is priced from when it was created', function () {
+    $profile = Stores::profile('a');
+    Stores::customer('a', $profile);
+    Stores::for('a')->addDatedChange($profile, 'manual_charges.hourly.amount', 9000, '2026-11-04');
+    Capsule::table('orders')->where('uuid', Database::order('a'))->update(['created_at' => '2026-11-04 12:00:00']);
+
+    $added = adminCharges()->add(Database::order('a'), hourlyInput('1'), null);
+
+    expect($added['amount'])->toBe(9000);
+});
+
+test('a charge needs the pickup timezone, and a made-up one is refused', function (array $extra, string $key) {
+    Stores::customer('a');
+
+    $body = chargeRefusal(fn () => adminCharges()->add(Database::order('a'), ['charge_key' => 'hourly', 'quantity' => '1'] + $extra, null));
+
+    expect($body['status'])->toBe(422)
+        ->and($body['problems'][0])->toMatchArray(['key' => $key, 'path' => 'timezone'])
+        ->and(ManualCharge::query()->count())->toBe(0);
+})->with([
+    'none'       => [[], 'enhanced-pricing.admin.field-required'],
+    'not a zone' => [['timezone' => 'EST'], 'enhanced-pricing.pricing.timezone-invalid'],
+]);
+
+test('an order placed by a vendor takes no charge, even when its uuid is a priced customer\'s', function () {
+    Stores::customer('a');
+    Capsule::table('orders')->where('uuid', Database::order('a'))->update(['customer_type' => 'Fleetbase\\FleetOps\\Models\\Vendor']);
+
+    $body = chargeRefusal(fn () => adminCharges()->add(Database::order('a'), hourlyInput(), null));
+
+    expect($body['problems'][0]['key'])->toBe('enhanced-pricing.admin.order-not-priced');
+});
 
 test('an order whose customer is not set up for pricing takes no charge', function () {
     Stores::profile('a');
@@ -252,7 +312,7 @@ test('the list shows the order\'s charges, removed ones too, newest first', func
     Stores::customer('a');
     Stores::customer('b');
     $old     = adminCharges('2026-11-01T09:00:00Z')->add(Database::order('a'), hourlyInput('1'), null);
-    $new     = adminCharges('2026-11-02T09:00:00Z')->add(Database::order('a'), ['charge_key' => 'entered', 'amount' => 900], null);
+    $new     = adminCharges('2026-11-02T09:00:00Z')->add(Database::order('a'), zoned(['charge_key' => 'entered', 'amount' => 900]), null);
     $middle  = adminCharges('2026-11-01T18:00:00Z')->add(Database::order('a'), hourlyInput('2'), null);
     adminCharges(company: 'b')->add(Database::order('b'), hourlyInput(), null);
     adminCharges()->remove($middle['uuid'], Database::user('a'));

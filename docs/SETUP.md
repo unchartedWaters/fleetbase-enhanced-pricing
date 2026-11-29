@@ -73,12 +73,14 @@ in the console's IAM settings:
 | `enhanced-pricing see extension` | the Pricing item in the console header, the profile editor's field list and the holiday calendars (bundled data, no customer's) |
 | `enhanced-pricing manage pricing-profile` | reading and saving profiles, their versions and dated changes; reading customers, their overrides and rate lists, and exporting rows; previewing quotes |
 | `enhanced-pricing manage rate-list` | reading profiles, customers' overrides and rate lists; putting a customer on a profile with its overrides; saving, importing and exporting rate list rows; previewing quotes |
-| `enhanced-pricing manage manual-charge` | reading and changing an order's manual charges: listing, adding and removing them; it also counts as `see extension` |
+| `enhanced-pricing manage manual-charge` | adding and removing an order's manual charges, and listing them; it also counts as `see extension` |
 
 Any of the three `manage` permissions also counts as `see extension`, but
 `manage manual-charge` alone opens nothing that reads customers: the quote
-preview needs `manage pricing-profile` or `manage rate-list`. In turn, neither
-of those, nor `see extension`, opens an order's manual charges.
+preview needs `manage pricing-profile` or `manage rate-list`. Those two can
+list an order's manual charges, as they already read every customer's prices,
+but only `manage manual-charge` adds or removes one. `see extension` alone
+opens none.
 
 It also makes two policies: `EnhancedPricingManager`, with all of them, and
 `EnhancedPricingRateLists`, with the Pricing page and rate lists.
@@ -129,23 +131,27 @@ means `manage pricing-profile` or `manage rate-list`.
 | --- | --- |
 | `GET admin/form`, `GET admin/holiday-calendars[/{country}]` | `see extension` |
 | `GET admin/profiles[/{key}]`, `GET admin/rate-lists[/{uuid}]`, `GET admin/rate-lists/{uuid}/export`, `POST admin/preview` | either |
+| `GET admin/orders/{order}/manual-charges` | either, or `manage manual-charge` |
 | `POST admin/profiles`, `PUT admin/profiles/{key}`, `GET` and `POST admin/dated-changes`, `DELETE admin/dated-changes/{uuid}` | `manage pricing-profile` |
 | `PUT admin/customers/{customer}`, `PUT admin/rate-lists/{uuid}/rows`, `POST admin/rate-lists/{uuid}/import` | `manage rate-list` |
-| `GET admin/orders/{order}/manual-charges`, `POST admin/orders/{order}/manual-charges`, `DELETE admin/manual-charges/{uuid}` | `manage manual-charge` |
+| `POST admin/orders/{order}/manual-charges`, `DELETE admin/manual-charges/{uuid}` | `manage manual-charge` |
 
 `GET admin/orders/{order}/manual-charges` lists the order's manual charges,
 removed ones too, newest first, each with its `state` (`active` or `removed`),
 amount in minor units, line name, note, who added and removed it, and the
 `profile_version_uuid` it was priced from. `POST` adds one and answers 201 with
-it: the body is `charge_key`, plus `quantity` for a charge with a quantity or
-`amount` (a whole number of minor units) for a charge whose amount is entered,
-and optionally `line_name` (up to 191 characters, instead of the profile's
+it: the body is `charge_key` and `timezone` (the pickup place's IANA timezone,
+which the caller looks up; none is guessed), plus `quantity` for a charge with a
+quantity or `amount` (a whole number of minor units) for a charge whose amount
+is entered, and optionally `line_name` (up to 191 characters, instead of the profile's
 name) and `note` (up to 255). The amount is worked out as the engine prices a
 manual charge, from the current version of the order's customer's profile, the
-customer's overrides and the dated changes in effect today in the profile's
-scheduling timezone, and is stored with the charge. An order whose customer
-isn't set up for pricing takes no charge (422 `order-not-priced`), and an order
-takes at most 20 charges that are not removed. A `DELETE` removes a charge,
+customer's overrides and the dated changes in effect on the pricing date, and
+is stored with the charge. The pricing date is the order's pickup time
+(`scheduled_at`, else `created_at`) on the clock of the `timezone` sent. The
+customer is the order's `customer_uuid` when its `customer_type` is a Fleet-Ops
+contact. An order placed by a vendor, or by a customer not set up for pricing,
+takes no charge (422 `order-not-priced`), and an order takes at most 20 charges that are not removed. A `DELETE` removes a charge,
 once; it stays in the list. A charge is never edited.
 
 Each save of a profile makes a new version, numbered from 1, and a saved version

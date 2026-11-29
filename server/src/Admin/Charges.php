@@ -12,24 +12,31 @@ use Fleetbase\EnhancedPricing\Pricing\PricingFailed;
 use Fleetbase\EnhancedPricing\Pricing\PricingRequest;
 use Fleetbase\EnhancedPricing\Pricing\RequestResolver;
 use Fleetbase\EnhancedPricing\Profile\Problem;
-use Fleetbase\EnhancedPricing\Profile\ProfileReferences as R;
 use Fleetbase\EnhancedPricing\Store\PricingStore;
 use Fleetbase\EnhancedPricing\Store\StoreContext;
 use Fleetbase\EnhancedPricing\Store\StoreRefused;
 use Fleetbase\EnhancedPricing\Support\Exact;
+use Illuminate\Support\Facades\Config;
 
 /**
  * An order's manual charges, as the console adds, removes and lists them.
  *
  * A charge is priced when it is added, by the engine's own manual charge rules, from what pricing
- * will use for the order's customer today: the current version of the customer's profile, the
- * customer's overrides and the live dated changes that still fit. The charge keeps that version's
- * uuid and the amount, which it bills from then on. The order's customer is the order's
- * customer_uuid; a customer not set up for pricing has no profile, so its orders take no charge.
- * "Today" is the date in the profile's scheduling timezone, as the order's pickup isn't read here.
+ * will use for the order's customer: the current version of the customer's profile, the customer's
+ * overrides and the live dated changes that still fit on the pricing date. The pricing date is the
+ * order's pickup time (scheduled_at, else created_at) on the clock of the pickup place's timezone,
+ * which the caller looks up and sends: nothing here finds a place's timezone, and none is guessed.
+ * The charge keeps the version's uuid and the amount, which it bills from then on. The order's
+ * customer is its customer_uuid when customer_type is a Fleet-Ops contact; a vendor's order, or a
+ * customer not set up for pricing, has no profile, so the order takes no charge.
  */
 final class Charges
 {
+    /**
+     * What Fleet-Ops stores in orders.customer_type for a contact.
+     */
+    public const CONTACT = 'Fleetbase\\FleetOps\\Models\\Contact';
+
     private const NOTE_MAX = 255;
 
     private readonly StoreContext $context;
@@ -68,17 +75,21 @@ final class Charges
     }
 
     /**
-     * @param array<string, mixed> $input charge_key, quantity, amount, line_name, note
+     * @param array<string, mixed> $input charge_key, timezone, quantity, amount, line_name, note
      *
      * @return array<string, mixed>
      */
     public function add(string $orderUuid, array $input, ?string $userUuid): array
     {
         $key      = $input['charge_key'] ?? null;
+        $timezone = $input['timezone'] ?? null;
         $quantity = $input['quantity'] ?? null;
         $amount   = $input['amount'] ?? null;
         if (is_string($key) === false || $key === '') {
             throw AdminRefused::invalid('field-required', [], 'charge_key');
+        }
+        if (is_string($timezone) === false || $timezone === '') {
+            throw AdminRefused::invalid('field-required', [], 'timezone');
         }
         if ($quantity !== null && (is_int($quantity) || is_float($quantity) || is_string($quantity)) === false) {
             throw AdminRefused::invalid('field-invalid', [], 'quantity');
@@ -89,10 +100,10 @@ final class Charges
         $lineName = self::text($input, 'line_name', LineBook::MAX_NAME);
         $note     = self::text($input, 'note', self::NOTE_MAX);
 
-        $add = function () use ($orderUuid, $key, $quantity, $amount, $lineName, $note, $userUuid): ManualCharge {
+        $add = function () use ($orderUuid, $key, $timezone, $quantity, $amount, $lineName, $note, $userUuid): ManualCharge {
             $order    = $this->context->order($orderUuid) ?? throw AdminRefused::notFound();
             $contact  = $order->customer_uuid ?? null;
-            $customer = is_string($contact)
+            $customer = is_string($contact) && self::isContact($order->customer_type ?? null)
                 ? Customer::firstOf(Customer::ofCompany($this->company)->where('customer_uuid', $contact))
                 : null;
             $profile  = $customer?->profile();
@@ -105,13 +116,12 @@ final class Charges
             $state    = new ProfileState($this->context, $locked);
             $version  = $locked->currentVersion() ?? throw AdminRefused::invalid('profile-unreadable');
             $labels   = ['customer' => $this->names->customers([$customer->customer_uuid])[$customer->customer_uuid] ?? ''];
-            $timezone = R::text($state->normalized['scheduling_timezone']);
 
             try {
                 $resolved = (new RequestResolver())->resolve(new PricingRequest(
                     profile: $state->definition,
                     serviceRate: '',
-                    pickupAt: $this->context->now(),
+                    pickupAt: $this->pickupAt($order),
                     timezone: $timezone,
                     overrides: $customer->overrides ?? [],
                     datedChanges: $state->fittingChanges(),
@@ -185,6 +195,30 @@ final class Charges
     }
 
     /**
+     * The order's pickup time: scheduled_at, else created_at, which Fleet-Ops stores in the
+     * application timezone; the time now for a row with neither.
+     */
+    private function pickupAt(object $order): \DateTimeImmutable
+    {
+        $stored = $order->scheduled_at ?? $order->created_at ?? null;
+        if (is_string($stored) === false || $stored === '') {
+            return $this->context->now();
+        }
+        $zone = Config::get('app.timezone', 'UTC');
+
+        try {
+            return new \DateTimeImmutable($stored, new \DateTimeZone(is_string($zone) ? $zone : 'UTC'));
+        } catch (\Exception) {
+            throw AdminRefused::invalid('order-not-priced');
+        }
+    }
+
+    private static function isContact(mixed $type): bool
+    {
+        return is_string($type) && ltrim($type, '\\') === self::CONTACT;
+    }
+
+    /**
      * An optional text field: null when left out or empty.
      *
      * @param array<string, mixed> $input
@@ -211,6 +245,7 @@ final class Charges
     private static function refusal(PricingFailed $failed): AdminRefused
     {
         $path = match (true) {
+            str_contains($failed->key, 'timezone')      => 'timezone',
             str_contains($failed->key, 'quantity')      => 'quantity',
             str_contains($failed->key, 'amount')        => 'amount',
             str_contains($failed->key, 'manual-charge') => 'charge_key',

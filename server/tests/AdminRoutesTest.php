@@ -85,14 +85,15 @@ test('every console action asks the authorizer before anything else', function (
 
 // A preview reads any customer's overrides and rate list rows, so "see extension" (which a charges-only user
 // holds) is not enough. The form spec and holiday calendars are bundled data with no customer in them.
-// An order's manual charges, to read as much as to change, need "manage manual-charge" and nothing less.
+// An order's manual charges are added and removed with "manage manual-charge"; the profile and rate list
+// permissions may read them too.
 test('only reading rights open the preview, only seeing opens the bundled data, only charges open charges', function () {
     $needs = [
         'POST /enhanced-pricing/int/v1/admin/preview'                        => 'PROFILES, Authorizer::RATE_LISTS',
         'GET /enhanced-pricing/int/v1/admin/form'                            => 'SEE',
         'GET /enhanced-pricing/int/v1/admin/holiday-calendars'               => 'SEE',
         'GET /enhanced-pricing/int/v1/admin/holiday-calendars/{country}'     => 'SEE',
-        'GET /enhanced-pricing/int/v1/admin/orders/{order}/manual-charges'   => 'CHARGES',
+        'GET /enhanced-pricing/int/v1/admin/orders/{order}/manual-charges'   => 'CHARGES, Authorizer::PROFILES, Authorizer::RATE_LISTS',
         'POST /enhanced-pricing/int/v1/admin/orders/{order}/manual-charges'  => 'CHARGES',
         'DELETE /enhanced-pricing/int/v1/admin/manual-charges/{uuid}'        => 'CHARGES',
     ];

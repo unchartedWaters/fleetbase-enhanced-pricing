@@ -139,8 +139,8 @@ final class StoreContext
     }
 
     /**
-     * The company's own order, not deleted, as Fleet-Ops' orders table holds it (uuid and
-     * customer_uuid), or null.
+     * The company's own order, not deleted, as Fleet-Ops' orders table holds it (uuid, the polymorphic
+     * customer_uuid and customer_type, and scheduled_at and created_at), or null.
      */
     public function order(string $uuid): ?object
     {
@@ -150,7 +150,7 @@ final class StoreContext
             ->where('uuid', $uuid)
             ->where('company_uuid', $this->company)
             ->whereNull('deleted_at')
-            ->first(['uuid', 'customer_uuid']);
+            ->first(['uuid', 'customer_uuid', 'customer_type', 'scheduled_at', 'created_at']);
     }
 
     public function connection(): ConnectionInterface

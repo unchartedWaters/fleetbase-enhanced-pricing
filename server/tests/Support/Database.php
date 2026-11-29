@@ -111,6 +111,7 @@ final class Database
                 'uuid'          => self::order($company),
                 'company_uuid'  => $uuid,
                 'customer_uuid' => self::customer($company),
+                'customer_type' => 'Fleetbase\\FleetOps\\Models\\Contact',
             ]);
         }
     }
@@ -171,6 +172,9 @@ final class Database
             $table->string('uuid', 191)->unique();
             $table->string('company_uuid', 191)->nullable();
             $table->string('customer_uuid', 191)->nullable();
+            $table->string('customer_type', 191)->nullable();
+            $table->timestamp('scheduled_at')->nullable();
+            $table->timestamp('created_at')->nullable();
             $table->timestamp('deleted_at')->nullable();
         });
     }
