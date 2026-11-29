@@ -700,6 +700,50 @@ Manual charge lines count for all three lists.
 - `flat`, `per_entity`: the amount for each entity billed under one of
   `applies_to`. Manual charge lines have no entities.
 
+### Taxes
+
+The profile has no tax setting. A tax is a percentage subtotal fee, one for
+each tax, so a profile can charge several, each with its own name, billing
+code and rate. For example GST of 5% and a state tax of 7%:
+
+```json
+[
+  {
+    "key": "gst",
+    "name": "GST",
+    "product": "GST",
+    "applies_to": ["ROUTE", "PARCEL", "FUEL"],
+    "mode": "percentage",
+    "percentage": 500,
+    "charge": "per_order"
+  },
+  {
+    "key": "state",
+    "name": "State sales tax",
+    "product": "STATE_TAX",
+    "applies_to": ["ROUTE", "PARCEL", "FUEL"],
+    "mode": "percentage",
+    "percentage": 700,
+    "charge": "per_order"
+  }
+]
+```
+
+Each tax is a line of its own, `GST (5% of 330.00)`, and each is rounded half
+up on its own. List the taxes after the fees they apply to, as the rule order
+requires.
+
+- A tax is charged on the lines for the products in its `applies_to`. A tax
+  that lists another tax's product, which must come before it, is charged on
+  that tax too. Without it, taxes are each charged on the same lines.
+- A tax is charged on no product it doesn't list, so list a new product in
+  each tax that should apply to it.
+- `percentage` can be overridden for a customer, so `0` leaves a customer
+  exempt from that tax. A dated change of `percentage` moves a tax to a new
+  rate on a date.
+- A tax line is a quote line like any other. It has no marker, so tell it
+  from a fee by its product code.
+
 ## Product lists and rule order
 
 A fee or subtotal fee only sees lines made before it. So, for every fee and
