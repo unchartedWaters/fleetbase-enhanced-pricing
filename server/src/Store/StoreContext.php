@@ -9,6 +9,7 @@ use Fleetbase\EnhancedPricing\Models\ProfileVersion;
 use Fleetbase\EnhancedPricing\Profile\InvalidProfile;
 use Fleetbase\EnhancedPricing\Profile\ProfileValidator;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Support\Facades\Config;
 
 /**
  * What every part of the store shares: the company, the clock, the profile lock and the checks
@@ -135,6 +136,21 @@ final class StoreContext
         $result = $this->connection()->transaction($work);
 
         return $result;
+    }
+
+    /**
+     * The company's own order, not deleted, as Fleet-Ops' orders table holds it (uuid and
+     * customer_uuid), or null.
+     */
+    public function order(string $uuid): ?object
+    {
+        $table = Config::get('enhanced-pricing.orders_table', 'orders');
+
+        return $this->connection()->table(is_string($table) ? $table : 'orders')
+            ->where('uuid', $uuid)
+            ->where('company_uuid', $this->company)
+            ->whereNull('deleted_at')
+            ->first(['uuid', 'customer_uuid']);
     }
 
     public function connection(): ConnectionInterface

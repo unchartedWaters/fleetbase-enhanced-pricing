@@ -4,12 +4,11 @@ namespace Fleetbase\EnhancedPricing\Store;
 
 use Fleetbase\EnhancedPricing\Models\ManualCharge;
 use Fleetbase\EnhancedPricing\Models\ProfileVersion;
-use Illuminate\Support\Facades\Config;
 
 /**
  * Manual charges, for PricingStore: only on the company's own orders, at most 20 not removed on
- * one order, and removed once. Working out a charge's amount and taking the order's pricing lock
- * arrive with the manual charge endpoints.
+ * one order, and removed once. The caller works out the charge's amount and holds the profile
+ * lock while it adds (Admin\Charges does both), so two charges added at once can't pass the limit.
  */
 final class ChargeStore
 {
@@ -29,7 +28,7 @@ final class ChargeStore
     public function add(string $orderUuid, ProfileVersion $version, array $fields, ?string $userUuid): ManualCharge
     {
         $this->context->own($version);
-        if ($this->isOrder($orderUuid) === false) {
+        if ($this->context->order($orderUuid) === null) {
             throw StoreRefused::refuse('order-not-found', [], 'order_uuid');
         }
         $count = ManualCharge::ofCompany($this->context->company)
@@ -62,16 +61,5 @@ final class ChargeStore
         }
 
         return $charge->refresh();
-    }
-
-    private function isOrder(string $uuid): bool
-    {
-        $table = Config::get('enhanced-pricing.orders_table', 'orders');
-
-        return $this->context->connection()->table(is_string($table) ? $table : 'orders')
-            ->where('uuid', $uuid)
-            ->where('company_uuid', $this->context->company)
-            ->whereNull('deleted_at')
-            ->exists();
     }
 }

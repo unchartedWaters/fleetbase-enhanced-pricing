@@ -26,5 +26,8 @@ Route::prefix('enhanced-pricing/int/v1')
         $router->get('admin/dated-changes', 'DatedChangeController@index');
         $router->post('admin/dated-changes', 'DatedChangeController@store');
         $router->delete('admin/dated-changes/{uuid}', 'DatedChangeController@destroy');
+        $router->get('admin/orders/{order}/manual-charges', 'ManualChargeController@index');
+        $router->post('admin/orders/{order}/manual-charges', 'ManualChargeController@store');
+        $router->delete('admin/manual-charges/{uuid}', 'ManualChargeController@destroy');
         $router->post('admin/preview', 'PreviewController@preview');
     });

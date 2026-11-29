@@ -1,0 +1,271 @@
+<?php
+
+use Fleetbase\EnhancedPricing\Admin\AdminRefused;
+use Fleetbase\EnhancedPricing\Admin\Charges;
+use Fleetbase\EnhancedPricing\Models\ManualCharge;
+use Fleetbase\EnhancedPricing\Pricing\ManualChargeInput;
+use Fleetbase\EnhancedPricing\Store\ChargeStore;
+use Fleetbase\EnhancedPricing\Tests\Support\Database;
+use Fleetbase\EnhancedPricing\Tests\Support\Orders;
+use Fleetbase\EnhancedPricing\Tests\Support\Profiles;
+use Fleetbase\EnhancedPricing\Tests\Support\Stores;
+use Illuminate\Database\Capsule\Manager as Capsule;
+
+// The console's manual charges: added to a customer's order at the amount the engine works out, removed
+// once, and listed with the removed ones, only for the company's own orders.
+
+beforeEach(function () {
+    Database::fresh();
+    Database::seed();
+});
+
+function adminCharges(string $now = Stores::NOW, string $company = 'a'): Charges
+{
+    return new Charges(Database::company($company), static fn () => new DateTimeImmutable($now));
+}
+
+function chargeRefusal(Closure $call): array
+{
+    try {
+        $call();
+    } catch (AdminRefused $refused) {
+        return ['status' => $refused->status] + $refused->body;
+    }
+
+    throw new LogicException('not refused');
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function hourlyInput(string $quantity = '1.75'): array
+{
+    return ['charge_key' => 'hourly', 'quantity' => $quantity];
+}
+
+test('a charge is priced from the profile, stored with its version and billed as stored', function () {
+    Stores::customer('a');
+    $version = Stores::profileOf('a')->currentVersion();
+
+    $added = adminCharges()->add(Database::order('a'), hourlyInput() + ['note' => 'Waited'], Database::user('a'));
+
+    expect($added)->toMatchArray([
+        'order_uuid'           => Database::order('a'),
+        'charge_key'           => 'hourly',
+        'product'              => 'HOURLY',
+        'quantity'             => '1.75',
+        'amount'               => 7350,
+        'line_name'            => 'Hourly charge (1.75 h)',
+        'note'                 => 'Waited',
+        'profile_version_uuid' => $version?->uuid,
+        'state'                => 'active',
+        'added_at'             => '2026-11-02T12:00:00+00:00',
+        'removed_at'           => null,
+        'removed_by'           => null,
+    ])
+        ->and($added['added_by']['name'])->toBe('User a');
+    $quote = Orders::price(['manual' => [
+        ManualChargeInput::added($added['charge_key'], $added['product'], $added['line_name'], $added['amount']),
+    ]]);
+    expect(Orders::lines($quote)[1])->toBe(['HOURLY', 'Hourly charge (1.75 h)', 1, 7350, 7350]);
+});
+
+test('an entered amount is kept, and a line name replaces the engine\'s', function () {
+    Stores::customer('a');
+
+    $added = adminCharges()->add(
+        Database::order('a'),
+        ['charge_key' => 'entered', 'amount' => 1000, 'line_name' => 'Gate fee'],
+        null,
+    );
+
+    expect($added)->toMatchArray(['amount' => 1000, 'quantity' => null, 'line_name' => 'Gate fee', 'added_by' => null]);
+});
+
+test('the customer\'s overrides price the charge, and a new version is the one it is stored with', function () {
+    $profile = Stores::profile('a');
+    Stores::customer('a', $profile, ['manual_charges.hourly.amount' => 5000]);
+    Stores::for('a')->addVersion($profile, Profiles::variant(2));
+
+    $added = adminCharges()->add(Database::order('a'), hourlyInput('2'), null);
+
+    expect($added['amount'])->toBe(10000)
+        ->and($added['profile_version_uuid'])->toBe(Stores::profileOf('a')->currentVersion()?->uuid);
+});
+
+test('the engine\'s rules refuse a charge at the field they are about', function (
+    array $input,
+    string $key,
+    string $path,
+) {
+    Stores::customer('a');
+
+    $body = chargeRefusal(fn () => adminCharges()->add(Database::order('a'), $input, null));
+
+    expect($body['status'])->toBe(422)
+        ->and($body['problems'][0])->toMatchArray(['key' => "enhanced-pricing.pricing.$key", 'path' => $path])
+        ->and(ManualCharge::query()->count())->toBe(0);
+})->with([
+    'an unknown charge'         => [['charge_key' => 'nope'], 'unknown-manual-charge', 'charge_key'],
+    'a quantity off its step'   => [hourlyInput('1.1'), 'manual-charge-quantity-invalid', 'quantity'],
+    'no quantity'               => [['charge_key' => 'hourly'], 'manual-charge-quantity-invalid', 'quantity'],
+    'a quantity too large'      => [hourlyInput('24.25'), 'manual-charge-quantity-invalid', 'quantity'],
+    'an amount on a set charge' => [hourlyInput() + ['amount' => 100], 'manual-charge-amount-not-entered', 'amount'],
+    'an amount below its limit' => [['charge_key' => 'entered', 'amount' => 700], 'manual-charge-amount-out-of-range', 'amount'],
+    'no entered amount'         => [['charge_key' => 'entered'], 'manual-charge-amount-required', 'amount'],
+    'a quantity on an entered'  => [
+        ['charge_key' => 'entered', 'amount' => 1000, 'quantity' => '1'],
+        'manual-charge-takes-no-quantity',
+        'quantity',
+    ],
+]);
+
+test('a charge that is not offered to the customer is refused', function () {
+    Stores::customer('a', null, ['manual_charges.hourly.offered' => false]);
+
+    $body = chargeRefusal(fn () => adminCharges()->add(Database::order('a'), hourlyInput(), null));
+
+    expect($body['problems'][0])->toMatchArray([
+        'key'  => 'enhanced-pricing.pricing.manual-charge-not-offered',
+        'path' => 'charge_key',
+    ]);
+});
+
+test('a charge above the largest line amount is refused, as it would stop the order pricing', function () {
+    Stores::for()->saveCustomer(
+        Database::customer('a'),
+        Stores::profile(),
+        ['manual_charges.hourly.amount' => 100000000],
+        acceptLargeChange: true,
+    );
+
+    $body = chargeRefusal(fn () => adminCharges()->add(Database::order('a'), hourlyInput('2'), null));
+
+    expect($body['problems'][0])->toMatchArray(['key' => 'enhanced-pricing.pricing.amount-too-large', 'path' => 'amount']);
+});
+
+test('a request with the wrong kind of value or too much text is refused', function (
+    array $input,
+    string $key,
+    string $path,
+) {
+    Stores::customer('a');
+
+    $body = chargeRefusal(fn () => adminCharges()->add(Database::order('a'), $input, null));
+
+    expect($body['status'])->toBe(422)
+        ->and($body['problems'][0])->toMatchArray(['key' => "enhanced-pricing.admin.$key", 'path' => $path]);
+})->with([
+    'no key'           => [['quantity' => '1'], 'field-required', 'charge_key'],
+    'a key as a list'  => [['charge_key' => ['hourly']], 'field-required', 'charge_key'],
+    'a list quantity'  => [['charge_key' => 'hourly', 'quantity' => [1]], 'field-invalid', 'quantity'],
+    'a true quantity'  => [['charge_key' => 'hourly', 'quantity' => true], 'field-invalid', 'quantity'],
+    'a text amount'    => [['charge_key' => 'entered', 'amount' => '1000'], 'field-invalid', 'amount'],
+    'a decimal amount' => [['charge_key' => 'entered', 'amount' => 1000.5], 'field-invalid', 'amount'],
+    'a list note'      => [hourlyInput() + ['note' => ['x']], 'field-invalid', 'note'],
+    'a long line name' => [hourlyInput() + ['line_name' => str_repeat('x', 192)], 'text-too-long', 'line_name'],
+    'a long note'      => [hourlyInput() + ['note' => str_repeat('x', 256)], 'text-too-long', 'note'],
+]);
+
+test('a line name of 191 characters and a note of 255 are kept', function () {
+    Stores::customer('a');
+
+    $added = adminCharges()->add(
+        Database::order('a'),
+        hourlyInput() + ['line_name' => str_repeat('é', 191), 'note' => str_repeat('é', 255)],
+        null,
+    );
+
+    expect(mb_strlen($added['line_name']))->toBe(191)->and(mb_strlen($added['note']))->toBe(255);
+});
+
+test('an unknown order, another company\'s order and a deleted one are not found', function (string $order) {
+    Stores::customer('a');
+    Stores::customer('b');
+    $notFound = ['status' => 404, 'refused' => 'not-found'];
+
+    expect(chargeRefusal(fn () => adminCharges()->add($order, hourlyInput(), null)))->toBe($notFound)
+        ->and(chargeRefusal(fn () => adminCharges()->list($order)))->toBe($notFound)
+        ->and(ManualCharge::query()->count())->toBe(0);
+})->with([
+    'an unknown order'         => ['no-such-order'],
+    'another company\'s order' => [fn () => Database::order('b')],
+    'a deleted order'          => [function () {
+        Capsule::table('orders')->where('uuid', Database::order('a'))->update(['deleted_at' => '2026-01-01 00:00:00']);
+
+        return Database::order('a');
+    }],
+]);
+
+test('an order whose customer is not set up for pricing takes no charge', function () {
+    Stores::profile('a');
+
+    $body = chargeRefusal(fn () => adminCharges()->add(Database::order('a'), hourlyInput(), null));
+
+    expect($body['status'])->toBe(422)
+        ->and($body['problems'][0]['key'])->toBe('enhanced-pricing.admin.order-not-priced');
+});
+
+test('an order takes at most 20 charges not removed', function () {
+    Stores::customer('a');
+    $add     = fn () => adminCharges()->add(Database::order('a'), hourlyInput(), null);
+    $charges = array_map($add, range(1, ChargeStore::MAX_PER_ORDER));
+
+    $body = chargeRefusal($add);
+
+    expect($body['status'])->toBe(422)
+        ->and($body['problems'][0])->toMatchArray([
+            'key'    => 'enhanced-pricing.store.too-many-charges',
+            'params' => ['max' => 20],
+        ])
+        ->and(ManualCharge::query()->count())->toBe(20);
+
+    adminCharges()->remove($charges[0]['uuid'], null);
+    expect($add()['state'])->toBe('active');
+});
+
+test('a charge is removed once, keeping who removed it', function () {
+    Stores::customer('a');
+    $added = adminCharges()->add(Database::order('a'), hourlyInput(), null);
+
+    $removed = adminCharges('2026-11-03T08:00:00Z')->remove($added['uuid'], Database::user('a'));
+    $again   = chargeRefusal(fn () => adminCharges()->remove($added['uuid'], null));
+
+    expect($removed)->toMatchArray(['state' => 'removed', 'removed_at' => '2026-11-03T08:00:00+00:00'])
+        ->and($removed['removed_by']['name'])->toBe('User a')
+        ->and($again['status'])->toBe(422)
+        ->and($again['problems'][0]['key'])->toBe('enhanced-pricing.store.charge-removed');
+});
+
+test('an unknown charge, or another company\'s, can\'t be removed', function () {
+    Stores::customer('b');
+    $other = adminCharges(company: 'b')->add(Database::order('b'), hourlyInput(), null);
+
+    expect(chargeRefusal(fn () => adminCharges()->remove($other['uuid'], null)))
+        ->toBe(['status' => 404, 'refused' => 'not-found'])
+        ->and(chargeRefusal(fn () => adminCharges()->remove('no-such-charge', null)))
+        ->toBe(['status' => 404, 'refused' => 'not-found'])
+        ->and(ManualCharge::query()->whereNotNull('removed_at')->count())->toBe(0);
+});
+
+test('the list shows the order\'s charges, removed ones too, newest first', function () {
+    Stores::customer('a');
+    Stores::customer('b');
+    $old     = adminCharges('2026-11-01T09:00:00Z')->add(Database::order('a'), hourlyInput('1'), null);
+    $new     = adminCharges('2026-11-02T09:00:00Z')->add(Database::order('a'), ['charge_key' => 'entered', 'amount' => 900], null);
+    $middle  = adminCharges('2026-11-01T18:00:00Z')->add(Database::order('a'), hourlyInput('2'), null);
+    adminCharges(company: 'b')->add(Database::order('b'), hourlyInput(), null);
+    adminCharges()->remove($middle['uuid'], Database::user('a'));
+
+    $listed = adminCharges()->list(Database::order('a'))['charges'];
+
+    expect(array_column($listed, 'uuid'))->toBe([$new['uuid'], $middle['uuid'], $old['uuid']])
+        ->and(array_column($listed, 'state'))->toBe(['active', 'removed', 'active'])
+        ->and($listed[1]['removed_by']['name'])->toBe('User a')
+        ->and(adminCharges()->list(Database::order('a'))['charges'][2]['amount'])->toBe(4200)
+        ->and(adminCharges(company: 'b')->list(Database::order('b'))['charges'])->toHaveCount(1);
+});
+
+test('an order with no charges lists none', function () {
+    expect(adminCharges()->list(Database::order('a')))->toBe(['charges' => []]);
+});

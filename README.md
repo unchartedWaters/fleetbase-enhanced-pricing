@@ -52,6 +52,8 @@ The rest of setup, including the permissions, is in
   versions, the profile editor, subtotal fees and their dated changes, each
   customer's overrides (read-only) and rate lists (rows can be edited, imported
   and exported), and a quote preview.
+- Console endpoints to list, add and remove an order's manual charges, priced
+  by the engine's rules and stored with the charge.
 - Tests for every rule, and the worked examples priced end to end.
 
 Pricing orders as they are made, and the order form and order details

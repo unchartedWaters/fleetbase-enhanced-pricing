@@ -209,7 +209,7 @@ final class Changes
      * The store writes times in UTC without a zone (StoreContext::timestamp); the console reads
      * ISO times, as Profiles sends them.
      */
-    private static function time(?string $stored): ?string
+    public static function time(?string $stored): ?string
     {
         if ($stored === null) {
             return null;

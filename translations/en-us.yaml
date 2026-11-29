@@ -147,10 +147,12 @@ enhanced-pricing:
     holiday-unknown-country: "There is no holiday calendar for this country."
     holiday-unknown-region: "Choose a state or province this country has."
     holiday-years: "Give between 1 and {max} years, each from {first} to {last}."
+    order-not-priced: "This order's customer isn't set up for pricing, so the order can't take manual charges."
     profile-unreadable: "The profile's current version can't be read. Save a new version first."
     replace-empty: "The file has no rows, so replacing would remove every row. Add the rows, or merge instead."
     row-not-usable: "The row must be one of the customer's rows, from the service rate's rate structure, with no problems."
     rows-changed: "Another change was saved to these rows after you opened them. Reload the screen and make your change again."
+    text-too-long: "Use at most {max} characters."
     too-many: "Send at most {max}."
   console:
     title: "Pricing"
