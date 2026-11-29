@@ -171,7 +171,7 @@ enhanced-pricing:
       title: "Pricing profiles"
       new: "New profile"
       empty: "No pricing profiles yet. Create one to start pricing orders."
-      tax-notice: "Prices here are before tax, so a Ledger invoice for a priced order starts without tax. When invoices sync both ways, QuickBooks is Primary and works out the tax (the QuickBooks plugin's defaults), the next QuickBooks sync copies the tax QuickBooks charges, the new total and the QuickBooks invoice number onto the Ledger invoice. Check that a Ledger invoice shows tax before sending a customer its public link, and don't set up a payment gateway in Ledger."
+      tax-notice: "Prices here are before tax, unless the profile has tax lines of its own, so a Ledger invoice for a priced order starts without any other tax. When invoices sync both ways, QuickBooks is Primary and works out the tax (the QuickBooks plugin's defaults), the next QuickBooks sync copies the tax QuickBooks charges, the new total and the QuickBooks invoice number onto the Ledger invoice. Check that a Ledger invoice shows tax before sending a customer its public link, and don't set up a payment gateway in Ledger."
     profile:
       key: "Code"
       key-help: "A short code for this profile, also used in its web address and API path. Filled in from the name; lowercase letters, digits, _ and -. Each profile needs its own, and it can't change later."

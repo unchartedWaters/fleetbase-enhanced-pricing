@@ -167,9 +167,16 @@ A write that collides with another made at the same moment answers 409
 
 ## Invoices and tax
 
-Prices from the engine are before tax, and the engine adds no tax lines.
-Fleetbase Ledger writes each quote line with a tax rate of 0, so a Ledger
-invoice for a priced order starts with a total without tax.
+Prices from the engine are before tax, unless the profile has tax lines of
+its own. The engine adds none by itself; a profile adds one for each tax, such
+as GST and a state tax, as percentage subtotal fees (see Taxes in the
+[profile format](profile-format.md)). Fleetbase Ledger writes each quote line,
+tax lines too, with a tax rate of 0, so a Ledger invoice for a priced order
+starts with a total without any other tax.
+
+If QuickBooks works out the tax and the profile has tax lines too, check in
+QuickBooks that the products for the tax lines are not taxable, or the tax may
+be charged on the tax.
 
 Tax is worked out in QuickBooks. When invoices sync both ways, QuickBooks is
 Primary and QuickBooks works out the tax (the QuickBooks plugin's default
@@ -179,15 +186,15 @@ number onto the Ledger invoice. A draft invoice is sent once it leaves draft.
 Whether QuickBooks charges tax on a line depends on the tax codes of the
 line's QuickBooks product and customer; see the plugin's setup guide. An
 invoice the plugin cannot send, for example outside the US when a line has no
-tax code, keeps the total without tax.
+tax code, keeps the total without that tax.
 
 So check that a Ledger invoice shows tax before sending a customer its public
 invoice link, and check again after editing it in Ledger, until the next sync
 has run. Don't set up a payment gateway in Ledger, or a customer could pay the
-total without tax before the sync.
+total without that tax before the sync.
 
 With invoices sent To QuickBooks only, no tax is copied back, and the Ledger
-total stays without tax. If the plugin is set so that Fleetbase works out the
+total stays without that tax. If the plugin is set so that Fleetbase works out the
 tax, it sends Ledger's tax of 0, so the invoice gets no tax or fails to sync.
 
 ## Publishing
