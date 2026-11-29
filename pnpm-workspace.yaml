@@ -21,6 +21,7 @@ overrides:
   "babel-traverse@6": "npm:@babel/traverse@7.23.2"
   "braces@2": "3.0.3"
   "ansi-html@<0.0.8": "0.0.9"
+  "broccoli-rollup@2": "5.0.0"
 allowBuilds:
   '@fortawesome/fontawesome-common-types': false
   '@fortawesome/fontawesome-svg-core': false
