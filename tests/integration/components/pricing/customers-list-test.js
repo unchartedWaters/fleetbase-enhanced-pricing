@@ -26,6 +26,17 @@ module('Integration | Component | pricing/customers-list', (hooks) => {
         assert.deepEqual(this.opened, [first.uuid]);
     });
 
+    test('a customer on the default profile is badged', async function (assert) {
+        this.page = fixture('customers');
+        this.page.customers[0].uses_default = true;
+
+        await render(hbs`<Pricing::CustomersList @page={{this.page}} />`);
+
+        const [first, second] = this.page.customers;
+        assert.dom(`[data-test-customer="${first.uuid}"] [data-test-default-profile]`).hasText('Default profile');
+        assert.dom(`[data-test-customer="${second.uuid}"] [data-test-default-profile]`).doesNotExist();
+    });
+
     test('a long list is paged', async function (assert) {
         this.page = { ...fixture('customers'), total: 120, page: 2, per_page: 50 };
         this.pages = [];

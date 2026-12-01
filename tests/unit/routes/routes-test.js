@@ -22,6 +22,9 @@ module('Unit | Route | console routes', (hooks) => {
 
                 return answer === undefined ? Promise.reject({ refused: 'not-found' }) : Promise.resolve(JSON.parse(JSON.stringify(answer)));
             }
+            settings() {
+                return this.get('admin/settings');
+            }
             form() {
                 return Promise.resolve(fixture('form'));
             }
@@ -72,15 +75,16 @@ module('Unit | Route | console routes', (hooks) => {
     });
 
     test("the profiles page lists the company's profiles", async function (assert) {
-        api(this.owner, { 'admin/profiles': fixture('profiles') });
+        api(this.owner, { 'admin/profiles': fixture('profiles'), 'admin/settings': { default_profile: 'main', order_pricing_enabled: false, profiles: [{ key: 'main', name: 'Main' }] } });
         this.owner.register('route:test-profiles', ProfilesIndexRoute);
 
         const model = await this.owner.lookup('route:test-profiles').model();
 
         assert.deepEqual(
-            model.map((profile) => profile.key),
+            model.profiles.map((profile) => profile.key),
             ['main']
         );
+        assert.strictEqual(model.settings.default_profile, 'main');
     });
 
     test('a new profile starts with every section empty and its general fields blank', async function (assert) {

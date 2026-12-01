@@ -1,10 +1,17 @@
 <div class="space-y-6">
     <section>
-        <p class="text-sm text-gray-600 dark:text-gray-300">
-            {{t "extended-service-rates.console.customers.checked-version" number=@customer.checked_version}}
-            ·
-            {{t "extended-service-rates.console.customers.current-version" number=@customer.profile.current_version}}
-        </p>
+        {{#if @customer.uses_default}}
+            <p class="text-sm text-gray-600 dark:text-gray-300" data-test-uses-default>
+                <span class="mr-2 rounded bg-blue-100 px-1.5 text-xs text-blue-900 dark:bg-blue-900 dark:text-blue-100">{{t "extended-service-rates.customers.default-profile"}}</span>
+                {{t "extended-service-rates.customers.default-help"}}
+            </p>
+        {{else}}
+            <p class="text-sm text-gray-600 dark:text-gray-300">
+                {{t "extended-service-rates.console.customers.checked-version" number=@customer.checked_version}}
+                ·
+                {{t "extended-service-rates.console.customers.current-version" number=@customer.profile.current_version}}
+            </p>
+        {{/if}}
         {{#if @customer.problems}}
             <div class="mt-2 rounded-lg border border-yellow-300 bg-yellow-50 p-3 dark:border-yellow-700 dark:bg-yellow-950" data-test-customer-problems>
                 <p class="mb-1 text-sm font-semibold">{{t "extended-service-rates.console.customers.stale-help"}}</p>

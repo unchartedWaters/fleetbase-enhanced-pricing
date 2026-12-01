@@ -165,6 +165,18 @@ extended-service-rates:
     input-invalid: "The order's pricing details can't be read."
     pickup-unknown: "The order has no pickup time, so it can't be priced."
     service-rate-not-chosen: "Choose a rate method for this order."
+  settings:
+    title: "Default profile"
+    help: "One profile applies to every order. A customer can be an exception by being given a profile of its own."
+    default-profile: "Default profile"
+    none: "None"
+    price-automatically: "Price orders automatically"
+    choose-first: "Choose a default profile to turn on automatic pricing."
+    save: "Save settings"
+    saved: "Settings saved."
+  customers:
+    default-profile: "Default profile"
+    default-help: "This customer uses the default profile, so there are no customer values here. Give it its own profile to make it an exception."
   console:
     title: "Extended Service Rates"
     cancel: "Cancel"

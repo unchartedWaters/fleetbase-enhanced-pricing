@@ -64,6 +64,16 @@ export default class PricingApiService extends Service {
         return this.get('admin/order-form-options', { customer: customerUuid ?? '' });
     }
 
+    // The default profile settings (GET/PUT admin/settings): { default_profile: key|null,
+    // order_pricing_enabled, profiles: [{ key, name }] }. A save takes either or both of the first two.
+    settings() {
+        return this.get('admin/settings');
+    }
+
+    saveSettings(body) {
+        return this.put('admin/settings', body);
+    }
+
     segment(value) {
         return encodeURIComponent(String(value));
     }
