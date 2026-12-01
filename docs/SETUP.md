@@ -87,6 +87,32 @@ It also makes two policies: `ExtendedServiceRatesManager`, with all of them, and
 Administrators have every permission. Drivers, customers and contacts are
 refused on every Extended Service Rates endpoint, whatever they hold.
 
+## Pricing orders automatically
+
+Open the **Extended Service Rates** page, pick the default profile and tick
+**Price orders automatically**. There is one company-wide default profile; a
+customer set up with its own profile is an exception and is priced from that
+one. Then:
+
+- An order made without a quote is priced from the profile after it is
+  created, and the order gets a purchase of the Extended price.
+- The order form shows the Extended price in its quote list.
+- A quote picked explicitly from a built-in Service Rate always wins: the
+  order is not priced again.
+- A pricing failure never blocks an order. The order's pricing status, and
+  the reason when it failed, are recorded on the order.
+
+## Requirements and known limits
+
+- A queue worker must run for order-time pricing: the listener is queued, so
+  with no worker orders are created but stay unpriced.
+- When Ledger is installed, its invoices are enriched with billing codes (each
+  invoice item carries `meta.billing_code`).
+- Buying again after the invoice was sent or paid is not handled; it needs a
+  change in Fleet-Ops and Ledger (an upstream ask).
+- The QuickBooks plugin may read the invoice items' meta for the product
+  mapping; this has not been verified.
+
 ## Loading customers, overrides and rate lists
 
 The Extended Service Rates page shows customers and their overrides, and edits, imports and
@@ -268,7 +294,11 @@ console source, built for production. It then runs the release's own
   refused, and a quote preview matches the worked example
   (`api_smoke.py`);
 - in Chromium, the Extended Service Rates page lists and opens the profile, and the quote
-  preview form prices the same quote (`console_smoke.mjs`).
+  preview form prices the same quote (`console_smoke.mjs`);
+- with that profile as the default, an order created without a quote is
+  priced by the queue: it has a purchase rate whose quote has
+  `meta.extended_service_rates` and items adding up to the amount, and, with
+  Ledger, an invoice whose items have `meta.billing_code` (`api_smoke.py`).
 
 The scripts are in `.github/fleetbase-compat/`. Screenshots and logs are
 kept as the run's `fleetbase-<version>-results` artifact for 90 days; a run
