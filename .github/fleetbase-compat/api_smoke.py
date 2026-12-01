@@ -13,6 +13,7 @@ check. Python's standard library only.
 import json
 import os
 import secrets
+import shlex
 import subprocess
 import sys
 import time
@@ -69,7 +70,7 @@ def drain_queue():
     """Runs the command in SMOKE_QUEUE_DRAIN, if set, so a missing worker cannot stall the check."""
     command = os.environ.get("SMOKE_QUEUE_DRAIN")
     if command:
-        subprocess.run(command, shell=True, check=False, timeout=120)
+        subprocess.run(shlex.split(command), check=False, timeout=120)
 
 
 def check_automatic_pricing(base, token, profile_uuid):
