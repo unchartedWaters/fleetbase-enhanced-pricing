@@ -84,7 +84,7 @@ final class FleetOpsQuoteSink implements QuoteSink
         if ($quote === null || $order === null) {
             throw new \RuntimeException('The quote or the order is not the company\'s.');
         }
-        $bought = $order instanceof Model ? $order->getAttribute('purchase_rate_uuid') : null;
+        $bought = $order->getAttribute('purchase_rate_uuid');
         if (is_string($bought) && $bought !== '') {
             throw new AlreadyPurchased('The order already has a purchase rate.');
         }
