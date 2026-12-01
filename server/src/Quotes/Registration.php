@@ -17,9 +17,9 @@ final class Registration
         'Fleetbase\FleetOps\Http\Controllers\Internal\v1\ServiceRateController@getServicesForRoute' => 'rates',
     ];
 
-    public static function register(?Dispatcher $events = null): void
+    public static function register(Dispatcher $events): void
     {
-        ($events ?? app(Dispatcher::class))->listen(RouteMatched::class, static function (RouteMatched $matched): void {
+        $events->listen(RouteMatched::class, static function (RouteMatched $matched): void {
             $kind = self::ROUTES[$matched->route->getActionName()] ?? null;
             if ($kind !== null) {
                 $matched->route->middleware(AppendExtendedQuote::class . ':' . $kind);
