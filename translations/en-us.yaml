@@ -133,6 +133,12 @@ extended-service-rates:
     version-outdated: "The profile has a newer version, {current}. Start from the newest version."
   order:
     pricing-error: The order could not be priced because of an error. It was not changed.
+    skipped:
+      already-purchased: The order already has a purchased quote, so it was not priced.
+      disabled: Order pricing is turned off for this company.
+      no-profile: The customer has no pricing profile and the company has no default one.
+      unknown: The order was skipped for a reason that is not known.
+      unsupported-customer: The order's customer can't be priced.
   admin:
     default-profile-unknown: "Choose one of the company's profiles as the default."
     order-pricing-needs-default: "Choose a default profile before pricing orders."
@@ -152,6 +158,7 @@ extended-service-rates:
     holiday-unknown-country: "There is no holiday calendar for this country."
     holiday-unknown-region: "Choose a state or province this country has."
     holiday-years: "Give between 1 and {max} years, each from {first} to {last}."
+    order-already-priced: "This order is already priced, so it can't be priced again."
     order-not-priced: "This order's customer isn't set up for pricing, so the order can't take manual charges."
     profile-unreadable: "The profile's current version can't be read. Save a new version first."
     replace-empty: "The file has no rows, so replacing would remove every row. Add the rows, or merge instead."
