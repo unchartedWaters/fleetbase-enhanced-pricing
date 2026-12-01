@@ -1,21 +1,26 @@
-"""Checks the Enhanced Pricing extension through a running Fleetbase API.
+"""Checks the Extended Service Rates extension through a running Fleetbase API.
 
 Usage: python3 api_smoke.py <api base url> <extension checkout> <credentials out file>
 
 Run after api/deploy.sh. It signs up the first user (who becomes the administrator), then uses
 the extension's console endpoints the way the Pricing page does: the form, saving a profile, a
 refused save, the profile list and a quote preview, whose lines must match the worked example in
-server/tests/WorkedExamplesTest.php. It writes the user's email and password for the console
+server/tests/WorkedExamplesTest.php. Then it makes the profile the company's default, creates an order
+without a quote and waits for the queued automatic pricing (see check_automatic_pricing). It writes the user's email and password for the console
 check. Python's standard library only.
 """
 
 import json
+import os
 import secrets
+import shlex
+import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 
-PREFIX = "/enhanced-pricing/int/v1/admin"
+PREFIX = "/extended-service-rates/int/v1/admin"
 
 
 def call(base, method, path, body=None, token=None):
@@ -45,6 +50,78 @@ def expect(condition, message, detail=None):
             print(json.dumps(detail, indent=2)[:4000] if not isinstance(detail, str) else detail)
         sys.exit(1)
     print("ok   " + message)
+
+
+def find_all(value, key):
+    """Returns every value stored under key anywhere in decoded JSON."""
+    found = []
+    if isinstance(value, dict):
+        for name, child in value.items():
+            if name == key:
+                found.append(child)
+            found += find_all(child, key)
+    elif isinstance(value, list):
+        for child in value:
+            found += find_all(child, key)
+    return found
+
+
+def drain_queue():
+    """Runs the command in SMOKE_QUEUE_DRAIN, if set, so a missing worker cannot stall the check."""
+    command = os.environ.get("SMOKE_QUEUE_DRAIN")
+    if command:
+        subprocess.run(shlex.split(command), check=False, timeout=120)
+
+
+def check_automatic_pricing(base, token, profile_uuid):
+    """Turns on automatic pricing, creates an order with no quote and checks what the queue made.
+
+    The order must get a purchase rate whose quote carries meta.extended_service_rates and items
+    adding up to its amount. When Ledger is installed (its invoice route answers) the order's
+    invoice items must carry meta.billing_code.
+    """
+    status, body = call(base, "PUT", PREFIX + "/settings", {
+        "default_profile": "ci-example", "order_pricing_enabled": True,
+    }, token=token)
+    expect(status == 200, "the default profile is set and automatic pricing is on", [status, body])
+
+    place = lambda lat, lng: {"name": "CI place", "latitude": lat, "longitude": lng, "country": "US"}
+    status, body = call(base, "POST", "/fleet-ops/int/v1/orders", {
+        "type": "default",
+        "payload": {"pickup": place(40.7128, -74.0060), "dropoff": place(40.7306, -73.9352),
+                    "entities": [{"name": "Parcel", "weight": 5, "weight_unit": "kg"}]},
+    }, token=token)
+    order_uuid = body.get("uuid") if isinstance(body, dict) else None
+    expect(status in (200, 201) and order_uuid, "an order is created without a quote", [status, body])
+
+    purchase, deadline = None, time.time() + 120
+    while time.time() < deadline:
+        drain_queue()
+        status, body = call(base, "GET", "/fleet-ops/int/v1/orders/" + order_uuid, token=token)
+        rate = body.get("purchase_rate") if isinstance(body, dict) else None
+        if isinstance(rate, dict) and rate.get("uuid"):
+            purchase = rate
+            break
+        time.sleep(5)
+    expect(purchase is not None, "the order gets a purchase rate from the queue", [status, body])
+
+    quote = purchase.get("service_quote") or {}
+    meta = quote.get("meta") or {}
+    amounts = [item.get("amount") for item in quote.get("items") or []]
+    expect(isinstance(meta, dict) and "extended_service_rates" in meta,
+           "the purchased quote carries meta.extended_service_rates", quote)
+    expect(amounts and sum(amounts) == quote.get("amount") == purchase.get("amount"),
+           "the quote's items add up to the amount", quote)
+
+    status, body = call(base, "GET", "/ledger/int/v1/invoices?order_uuid=" + order_uuid, token=token)
+    if status == 200:
+        invoices = body.get("invoices", []) if isinstance(body, dict) else []
+        items = [item for invoice in invoices for item in invoice.get("items") or []]
+        expect(items and all(isinstance(item.get("meta"), dict) and item["meta"].get("billing_code")
+                             for item in items),
+               "the invoice's items carry meta.billing_code", invoices)
+    else:
+        print("skip Ledger invoice check (the invoice route answered %s)" % status)
 
 
 def main():
@@ -117,6 +194,11 @@ def main():
     ]
     matches = lines == worked_example and quote["total"] == 4033 and quote["currency"] == "USD"
     expect(matches, "the quote matches the worked example (USD 40.33)", quote)
+
+    status, body = call(base, "GET", PREFIX + "/profiles/ci-example", token=token)
+    profile_uuid = body.get("uuid") if isinstance(body, dict) else None
+    expect(profile_uuid, "the profile has a uuid for the settings", [status, body])
+    check_automatic_pricing(base, token, profile_uuid)
 
     print("API checks passed.")
 

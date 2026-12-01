@@ -1,6 +1,6 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Support;
+namespace Fleetbase\ExtendedServiceRates\Support;
 
 use Fleetbase\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -18,7 +18,7 @@ use Illuminate\Http\Request;
  */
 final class Authorizer
 {
-    public const SERVICE = 'enhanced-pricing';
+    public const SERVICE = 'extended-service-rates';
 
     public const SEE = 'see extension';
 
@@ -32,7 +32,7 @@ final class Authorizer
     public const MANAGED_TYPES = ['driver', 'customer', 'contact'];
 
     /**
-     * @param list<string> $held  full permission names, such as "enhanced-pricing manage rate-list"
+     * @param list<string> $held  full permission names, such as "extended-service-rates manage rate-list"
      * @param list<string> $anyOf permissions without the service, such as self::PROFILES
      */
     public static function allows(?string $userType, array $held, array $anyOf): bool

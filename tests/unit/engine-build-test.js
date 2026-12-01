@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 
-const ENGINE = '@unchartedwaters/enhanced-pricing-engine';
+const ENGINE = '@unchartedwaters/extended-service-rates-engine';
 
 // ember-asset-loader's app modules read a meta tag the Fleetbase console never renders.
 // Bundled into this engine, they stop the lazy engine from booting and every screen stays blank.

@@ -1,22 +1,23 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Admin;
+namespace Fleetbase\ExtendedServiceRates\Admin;
 
-use Fleetbase\EnhancedPricing\Models\Customer;
-use Fleetbase\EnhancedPricing\Models\ManualCharge;
-use Fleetbase\EnhancedPricing\Pricing\LineBook;
-use Fleetbase\EnhancedPricing\Pricing\ManualChargeInput;
-use Fleetbase\EnhancedPricing\Pricing\ManualCharges;
-use Fleetbase\EnhancedPricing\Pricing\OrderContext;
-use Fleetbase\EnhancedPricing\Pricing\PricingFailed;
-use Fleetbase\EnhancedPricing\Pricing\PricingRequest;
-use Fleetbase\EnhancedPricing\Pricing\RequestResolver;
-use Fleetbase\EnhancedPricing\Profile\Problem;
-use Fleetbase\EnhancedPricing\Profile\ProfileReferences as R;
-use Fleetbase\EnhancedPricing\Store\PricingStore;
-use Fleetbase\EnhancedPricing\Store\StoreContext;
-use Fleetbase\EnhancedPricing\Store\StoreRefused;
-use Fleetbase\EnhancedPricing\Support\Exact;
+use Fleetbase\ExtendedServiceRates\Models\Customer;
+use Fleetbase\ExtendedServiceRates\Models\ManualCharge;
+use Fleetbase\ExtendedServiceRates\Models\Settings;
+use Fleetbase\ExtendedServiceRates\Pricing\LineBook;
+use Fleetbase\ExtendedServiceRates\Pricing\ManualChargeInput;
+use Fleetbase\ExtendedServiceRates\Pricing\ManualCharges;
+use Fleetbase\ExtendedServiceRates\Pricing\OrderContext;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingRequest;
+use Fleetbase\ExtendedServiceRates\Pricing\RequestResolver;
+use Fleetbase\ExtendedServiceRates\Profile\Problem;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileReferences as R;
+use Fleetbase\ExtendedServiceRates\Store\PricingStore;
+use Fleetbase\ExtendedServiceRates\Store\StoreContext;
+use Fleetbase\ExtendedServiceRates\Store\StoreRefused;
+use Fleetbase\ExtendedServiceRates\Support\Exact;
 use Illuminate\Support\Facades\Config;
 
 /**
@@ -107,8 +108,8 @@ final class Charges
             $customer = is_string($contact) && self::isContact($order->customer_type ?? null)
                 ? Customer::firstOf(Customer::ofCompany($this->company)->where('customer_uuid', $contact))
                 : null;
-            $profile  = $customer?->profile();
-            if ($customer === null || $profile === null) {
+            $profile  = $customer?->effectiveProfile() ?? Settings::defaultProfile($this->company);
+            if ($profile === null) {
                 throw AdminRefused::invalid('order-not-priced');
             }
             // Version saves and charge adds take this lock in turn, so the version read here is the
@@ -119,7 +120,9 @@ final class Charges
             $zone     = $timezone === null || $timezone === ''
                 ? R::text($state->normalized['scheduling_timezone'])
                 : $timezone;
-            $labels   = ['customer' => $this->names->customers([$customer->customer_uuid])[$customer->customer_uuid] ?? ''];
+            $labels   = $customer === null ? [] : [
+                'customer' => $this->names->customers([$customer->customer_uuid])[$customer->customer_uuid] ?? '',
+            ];
 
             try {
                 $resolved = (new RequestResolver())->resolve(new PricingRequest(

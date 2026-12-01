@@ -1,8 +1,8 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Profile\ProfileValidator;
-use Fleetbase\EnhancedPricing\Tests\Support\Orders;
-use Fleetbase\EnhancedPricing\Tests\Support\Profiles;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 
 // Taxes are percentage subtotal fees, one per tax, each with its own name, code and rate. The
 // engine has no tax setting, so this holds every rule a tax relies on. Every fee and subtotal fee

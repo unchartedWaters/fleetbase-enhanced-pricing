@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import { setupTest } from 'dummy/tests/helpers';
-import PricingApi from '@unchartedwaters/enhanced-pricing-engine/services/pricing-api';
+import PricingApi from '@unchartedwaters/extended-service-rates-engine/services/pricing-api';
 import Service from '@ember/service';
 
 // Every console call goes to the extension's own endpoints and keeps the server's refusal body,
@@ -51,7 +51,7 @@ module('Unit | Service | pricing-api', (hooks) => {
             ]
         );
         for (const call of calls) {
-            assert.deepEqual(call.options, { namespace: 'enhanced-pricing/int/v1', rawError: true });
+            assert.deepEqual(call.options, { namespace: 'extended-service-rates/int/v1', rawError: true });
         }
     });
 
@@ -69,6 +69,21 @@ module('Unit | Service | pricing-api', (hooks) => {
                 ['get', 'admin/holiday-calendars', {}],
                 ['get', 'admin/holiday-calendars/CA', { region: 'QC', years: '2026,2027' }],
                 ['get', 'admin/holiday-calendars/US', { region: 'TX', years: '2026' }],
+            ]
+        );
+    });
+
+    test('the default profile settings are read and saved at admin/settings', async function (assert) {
+        const { service, calls } = api(this.owner, () => Promise.resolve({}));
+
+        await service.settings();
+        await service.saveSettings({ default_profile: null, order_pricing_enabled: false });
+
+        assert.deepEqual(
+            calls.map((call) => [call.method, call.path, call.data]),
+            [
+                ['get', 'admin/settings', {}],
+                ['put', 'admin/settings', { default_profile: null, order_pricing_enabled: false }],
             ]
         );
     });

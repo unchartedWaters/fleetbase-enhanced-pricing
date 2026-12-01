@@ -6,10 +6,10 @@
             </div>
             <select class="form-select form-input-sm w-full max-w-md" disabled={{@env.readOnly}} data-test-variant {{on "change" this.setVariant}}>
                 {{#unless this.variant}}
-                    <option value="" selected>{{t "enhanced-pricing.console.input.none"}}</option>
+                    <option value="" selected>{{t "extended-service-rates.console.input.none"}}</option>
                 {{/unless}}
                 {{#each this.variants as |variant|}}
-                    <option value={{variant}} selected={{eq variant this.variant}}>{{t (concat "enhanced-pricing.console.variant." variant)}}</option>
+                    <option value={{variant}} selected={{eq variant this.variant}}>{{t (concat "extended-service-rates.console.variant." variant)}}</option>
                 {{/each}}
             </select>
         </div>
@@ -21,9 +21,9 @@
         <div class="rounded border border-yellow-300 bg-yellow-50 p-2 text-sm dark:border-yellow-700 dark:bg-yellow-900" data-test-unknown={{entry.path}}>
             <span class="font-mono">{{entry.name}}</span>
             <code class="ml-2 text-xs">{{pricing-json entry.value}}</code>
-            <p class="text-xs">{{t "enhanced-pricing.console.editor.unknown-field"}}</p>
+            <p class="text-xs">{{t "extended-service-rates.console.editor.unknown-field"}}</p>
             {{#unless @env.readOnly}}
-                <Button class="mt-1" @size="xs" @type="danger" @text={{t "enhanced-pricing.console.editor.remove-field"}} @onClick={{fn this.removeUnknown entry.name}} data-test-remove-unknown />
+                <Button class="mt-1" @size="xs" @type="danger" @text={{t "extended-service-rates.console.editor.remove-field"}} @onClick={{fn this.removeUnknown entry.name}} data-test-remove-unknown />
             {{/unless}}
         </div>
     {{/each}}

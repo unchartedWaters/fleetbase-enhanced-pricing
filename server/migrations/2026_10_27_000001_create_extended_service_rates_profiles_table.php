@@ -11,7 +11,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('enhanced_pricing_profiles', function (Blueprint $table) {
+        Schema::create('extended_service_rates_profiles', function (Blueprint $table) {
             $table->uuid('uuid')->primary();
             $table->char('company_uuid', 36);
             $table->string('key');
@@ -29,6 +29,6 @@ return new class extends Migration {
 
     public function down(): void
     {
-        Schema::dropIfExists('enhanced_pricing_profiles');
+        Schema::dropIfExists('extended_service_rates_profiles');
     }
 };

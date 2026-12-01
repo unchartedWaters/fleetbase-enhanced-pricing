@@ -1,6 +1,6 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Pricing;
+namespace Fleetbase\ExtendedServiceRates\Pricing;
 
 /**
  * Everything one order is priced from. The caller supplies the pickup's timezone (from the

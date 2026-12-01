@@ -1,9 +1,9 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Admin;
+namespace Fleetbase\ExtendedServiceRates\Admin;
 
-use Fleetbase\EnhancedPricing\Profile\Problem;
-use Fleetbase\EnhancedPricing\Store\StoreRefused;
+use Fleetbase\ExtendedServiceRates\Profile\Problem;
+use Fleetbase\ExtendedServiceRates\Store\StoreRefused;
 
 /**
  * A console request refused, with the HTTP status and the body the console reads. fetch() gives
@@ -35,18 +35,18 @@ final class AdminRefused extends \RuntimeException
 
     public static function conflict(): self
     {
-        return self::problems([new Problem('', 'enhanced-pricing.admin.conflict')], 'conflict', 409);
+        return self::problems([new Problem('', 'extended-service-rates.admin.conflict')], 'conflict', 409);
     }
 
     /**
      * A problem found by the console endpoints themselves, with English text under
-     * enhanced-pricing.admin.
+     * extended-service-rates.admin.
      *
      * @param array<string, scalar|null> $params
      */
     public static function invalid(string $name, array $params = [], string $path = ''): self
     {
-        return self::problems([new Problem($path, 'enhanced-pricing.admin.' . $name, $params)]);
+        return self::problems([new Problem($path, 'extended-service-rates.admin.' . $name, $params)]);
     }
 
     /**
@@ -63,10 +63,10 @@ final class AdminRefused extends \RuntimeException
     public static function fromStore(StoreRefused $refused): self
     {
         $keys = array_map(static fn (Problem $problem): string => $problem->key, $refused->problems);
-        if (in_array('enhanced-pricing.store.version-outdated', $keys, true)) {
+        if (in_array('extended-service-rates.store.version-outdated', $keys, true)) {
             return self::problems($refused->problems, 'outdated', 409);
         }
-        if (in_array('enhanced-pricing.store.large-change', $keys, true)) {
+        if (in_array('extended-service-rates.store.large-change', $keys, true)) {
             return self::problems($refused->problems, 'large-change');
         }
 

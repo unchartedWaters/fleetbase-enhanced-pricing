@@ -1,6 +1,6 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Providers\EnhancedPricingServiceProvider;
+use Fleetbase\ExtendedServiceRates\Providers\ExtendedServiceRatesServiceProvider;
 use Illuminate\Container\Container;
 use Illuminate\Events\Dispatcher;
 use Illuminate\Routing\Router;
@@ -46,26 +46,29 @@ test('the console endpoints are the admin page\'s, behind the console session', 
     $routes = adminRoutes();
 
     expect(array_keys($routes))->toBe([
-        'DELETE /enhanced-pricing/int/v1/admin/dated-changes/{uuid}',
-        'DELETE /enhanced-pricing/int/v1/admin/manual-charges/{uuid}',
-        'GET /enhanced-pricing/int/v1/admin/dated-changes',
-        'GET /enhanced-pricing/int/v1/admin/form',
-        'GET /enhanced-pricing/int/v1/admin/holiday-calendars',
-        'GET /enhanced-pricing/int/v1/admin/holiday-calendars/{country}',
-        'GET /enhanced-pricing/int/v1/admin/orders/{order}/manual-charges',
-        'GET /enhanced-pricing/int/v1/admin/profiles',
-        'GET /enhanced-pricing/int/v1/admin/profiles/{key}',
-        'GET /enhanced-pricing/int/v1/admin/rate-lists',
-        'GET /enhanced-pricing/int/v1/admin/rate-lists/{uuid}',
-        'GET /enhanced-pricing/int/v1/admin/rate-lists/{uuid}/export',
-        'POST /enhanced-pricing/int/v1/admin/dated-changes',
-        'POST /enhanced-pricing/int/v1/admin/orders/{order}/manual-charges',
-        'POST /enhanced-pricing/int/v1/admin/preview',
-        'POST /enhanced-pricing/int/v1/admin/profiles',
-        'POST /enhanced-pricing/int/v1/admin/rate-lists/{uuid}/import',
-        'PUT /enhanced-pricing/int/v1/admin/customers/{customer}',
-        'PUT /enhanced-pricing/int/v1/admin/profiles/{key}',
-        'PUT /enhanced-pricing/int/v1/admin/rate-lists/{uuid}/rows',
+        'DELETE /extended-service-rates/int/v1/admin/dated-changes/{uuid}',
+        'DELETE /extended-service-rates/int/v1/admin/manual-charges/{uuid}',
+        'GET /extended-service-rates/int/v1/admin/dated-changes',
+        'GET /extended-service-rates/int/v1/admin/form',
+        'GET /extended-service-rates/int/v1/admin/holiday-calendars',
+        'GET /extended-service-rates/int/v1/admin/holiday-calendars/{country}',
+        'GET /extended-service-rates/int/v1/admin/order-form-options',
+        'GET /extended-service-rates/int/v1/admin/orders/{order}/manual-charges',
+        'GET /extended-service-rates/int/v1/admin/profiles',
+        'GET /extended-service-rates/int/v1/admin/profiles/{key}',
+        'GET /extended-service-rates/int/v1/admin/rate-lists',
+        'GET /extended-service-rates/int/v1/admin/rate-lists/{uuid}',
+        'GET /extended-service-rates/int/v1/admin/rate-lists/{uuid}/export',
+        'GET /extended-service-rates/int/v1/admin/settings',
+        'POST /extended-service-rates/int/v1/admin/dated-changes',
+        'POST /extended-service-rates/int/v1/admin/orders/{order}/manual-charges',
+        'POST /extended-service-rates/int/v1/admin/preview',
+        'POST /extended-service-rates/int/v1/admin/profiles',
+        'POST /extended-service-rates/int/v1/admin/rate-lists/{uuid}/import',
+        'PUT /extended-service-rates/int/v1/admin/customers/{customer}',
+        'PUT /extended-service-rates/int/v1/admin/profiles/{key}',
+        'PUT /extended-service-rates/int/v1/admin/rate-lists/{uuid}/rows',
+        'PUT /extended-service-rates/int/v1/admin/settings',
     ]);
     foreach ($routes as $name => $route) {
         expect($route['middleware'])->toBe(['fleetbase.protected'], $name);
@@ -89,13 +92,14 @@ test('every console action asks the authorizer before anything else', function (
 // permissions may read them too.
 test('only reading rights open the preview, only seeing opens the bundled data, only charges open charges', function () {
     $needs = [
-        'POST /enhanced-pricing/int/v1/admin/preview'                        => 'PROFILES, Authorizer::RATE_LISTS',
-        'GET /enhanced-pricing/int/v1/admin/form'                            => 'SEE',
-        'GET /enhanced-pricing/int/v1/admin/holiday-calendars'               => 'SEE',
-        'GET /enhanced-pricing/int/v1/admin/holiday-calendars/{country}'     => 'SEE',
-        'GET /enhanced-pricing/int/v1/admin/orders/{order}/manual-charges'   => 'CHARGES, Authorizer::PROFILES, Authorizer::RATE_LISTS',
-        'POST /enhanced-pricing/int/v1/admin/orders/{order}/manual-charges'  => 'CHARGES',
-        'DELETE /enhanced-pricing/int/v1/admin/manual-charges/{uuid}'        => 'CHARGES',
+        'POST /extended-service-rates/int/v1/admin/preview'                        => 'PROFILES, Authorizer::RATE_LISTS',
+        'GET /extended-service-rates/int/v1/admin/form'                            => 'SEE',
+        'GET /extended-service-rates/int/v1/admin/holiday-calendars'               => 'SEE',
+        'GET /extended-service-rates/int/v1/admin/order-form-options'              => 'SEE',
+        'GET /extended-service-rates/int/v1/admin/holiday-calendars/{country}'     => 'SEE',
+        'GET /extended-service-rates/int/v1/admin/orders/{order}/manual-charges'   => 'CHARGES, Authorizer::PROFILES, Authorizer::RATE_LISTS',
+        'POST /extended-service-rates/int/v1/admin/orders/{order}/manual-charges'  => 'CHARGES',
+        'DELETE /extended-service-rates/int/v1/admin/manual-charges/{uuid}'        => 'CHARGES',
     ];
     foreach (adminRoutes() as $name => $route) {
         [$class, $method] = explode('@', $route['action']);
@@ -112,7 +116,7 @@ test('only reading rights open the preview, only seeing opens the bundled data, 
 });
 
 test('the provider loads the routes', function () {
-    $source = (string) file_get_contents((new ReflectionClass(EnhancedPricingServiceProvider::class))->getFileName());
+    $source = (string) file_get_contents((new ReflectionClass(ExtendedServiceRatesServiceProvider::class))->getFileName());
 
     expect($source)->toContain("\$this->loadRoutesFrom(__DIR__ . '/../routes.php');");
 });

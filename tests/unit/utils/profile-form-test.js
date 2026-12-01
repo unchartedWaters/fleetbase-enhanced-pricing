@@ -18,7 +18,7 @@ import {
     mapToEntries,
     entriesToMap,
     slug,
-} from '@unchartedwaters/enhanced-pricing-engine/utils/profile-form';
+} from '@unchartedwaters/extended-service-rates-engine/utils/profile-form';
 
 // The profile editor draws every element of a profile from the server's field spec. These are
 // the rules it follows: which fields an element has, how a variant switch keeps shared fields,
@@ -166,7 +166,7 @@ module('Unit | Utility | profile-form', () => {
 
         assert.deepEqual(
             problemsAt(problems, 'fees.0.minimum').map((problem) => problem.key),
-            ['enhanced-pricing.profile.out-of-range']
+            ['extended-service-rates.profile.out-of-range']
         );
         assert.strictEqual(problemsWithin(problems, 'fees').length, 1);
         assert.strictEqual(problemsWithin(problems, 'fees.0').length, 1);

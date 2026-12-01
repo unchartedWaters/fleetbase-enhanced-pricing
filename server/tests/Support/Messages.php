@@ -1,9 +1,9 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Tests\Support;
+namespace Fleetbase\ExtendedServiceRates\Tests\Support;
 
-use Fleetbase\EnhancedPricing\Pricing\PricingFailed;
-use Fleetbase\EnhancedPricing\Profile\Problem;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
+use Fleetbase\ExtendedServiceRates\Profile\Problem;
 use Symfony\Component\Yaml\Yaml;
 
 /**
@@ -18,7 +18,7 @@ final class Messages
     {
         $parsed = Yaml::parseFile(__DIR__ . '/../../../translations/en-us.yaml');
 
-        return is_array($parsed['enhanced-pricing'] ?? null) ? $parsed['enhanced-pricing'] : [];
+        return is_array($parsed['extended-service-rates'] ?? null) ? $parsed['extended-service-rates'] : [];
     }
 
     /**
@@ -30,8 +30,8 @@ final class Messages
     public static function english(string $key, array $params): string
     {
         $all     = self::translations();
-        $section = str_starts_with($key, 'enhanced-pricing.profile.') ? 'profile' : 'pricing';
-        $name    = substr($key, strlen("enhanced-pricing.$section."));
+        $section = str_starts_with($key, 'extended-service-rates.profile.') ? 'profile' : 'pricing';
+        $name    = substr($key, strlen("extended-service-rates.$section."));
         $text    = $all[$section][$name] ?? null;
         expect($text)->toBeString("$key has no English text");
         foreach ($params as $param => $value) {

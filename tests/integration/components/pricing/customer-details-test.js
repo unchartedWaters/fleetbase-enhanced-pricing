@@ -18,6 +18,14 @@ module('Integration | Component | pricing/customer-details', (hooks) => {
         assert.dom('[data-test-override="fees.heavy.minimum"] [data-test-default]').hasText('Not set');
     });
 
+    test('a customer on the default profile says so and has no profile', async function (assert) {
+        this.customer = { ...fixture('customer'), uses_default: true, profile: null, overrides: [], rate_lists: [] };
+
+        await render(hbs`<Pricing::CustomerDetails @customer={{this.customer}} />`);
+
+        assert.dom('[data-test-uses-default]').includesText('Default profile');
+    });
+
     test('a dated change in effect is shown with its date', async function (assert) {
         this.customer = fixture('customer');
         this.customer.overrides[1].change = { value: 1300, effective_from: '2026-12-01' };
@@ -42,8 +50,8 @@ module('Integration | Component | pricing/customer-details', (hooks) => {
 
     test('a stale customer and a stale row show their problems', async function (assert) {
         this.customer = fixture('customer');
-        this.customer.problems = [{ path: 'fees.heavy.minimum', key: 'enhanced-pricing.profile.unknown-override', params: { path: 'fees.heavy.minimum' } }];
-        this.customer.rate_lists[0].rows[1].problems = [{ path: 'values.first', key: 'enhanced-pricing.store.row-missing-value', params: { column: 'first' } }];
+        this.customer.problems = [{ path: 'fees.heavy.minimum', key: 'extended-service-rates.profile.unknown-override', params: { path: 'fees.heavy.minimum' } }];
+        this.customer.rate_lists[0].rows[1].problems = [{ path: 'values.first', key: 'extended-service-rates.store.row-missing-value', params: { column: 'first' } }];
 
         await render(hbs`<Pricing::CustomerDetails @customer={{this.customer}} />`);
 

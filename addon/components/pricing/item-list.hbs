@@ -20,14 +20,14 @@
                     <h3 class="text-base font-semibold text-gray-900 dark:text-white">
                         {{entry.title}}
                         {{#if entry.problems}}
-                            <span class="ml-2 rounded bg-red-100 px-1.5 text-xs text-red-700 dark:bg-red-900 dark:text-red-200">{{t "enhanced-pricing.console.editor.problem-count" count=entry.problems}}</span>
+                            <span class="ml-2 rounded bg-red-100 px-1.5 text-xs text-red-700 dark:bg-red-900 dark:text-red-200">{{t "extended-service-rates.console.editor.problem-count" count=entry.problems}}</span>
                         {{/if}}
                     </h3>
                     {{#unless @env.readOnly}}
                         <span class="flex items-center space-x-1">
                             <Button @size="xs" @icon="arrow-up" @disabled={{entry.first}} @onClick={{fn this.move entry.index -1}} data-test-move-up />
                             <Button @size="xs" @icon="arrow-down" @disabled={{entry.last}} @onClick={{fn this.move entry.index 1}} data-test-move-down />
-                            <Button @size="xs" @type="danger" @icon="trash" @text={{t "enhanced-pricing.console.editor.remove"}} @onClick={{fn this.remove entry.index}} data-test-remove />
+                            <Button @size="xs" @type="danger" @icon="trash" @text={{t "extended-service-rates.console.editor.remove"}} @onClick={{fn this.remove entry.index}} data-test-remove />
                         </span>
                     {{/unless}}
                 </header>
@@ -35,7 +35,7 @@
             </section>
         {{/if}}
     {{else}}
-        <p class="text-sm text-gray-500 dark:text-gray-400" data-test-list-empty>{{t "enhanced-pricing.console.editor.empty-list"}}</p>
+        <p class="text-sm text-gray-500 dark:text-gray-400" data-test-list-empty>{{t "extended-service-rates.console.editor.empty-list"}}</p>
     {{/each}}
 
     {{#if this.canAdd}}
@@ -44,21 +44,21 @@
                 {{#if @nested}}
                     <select class="form-select form-input-sm w-48" data-test-nested-add-variant {{on "change" this.chooseVariant}}>
                         {{#each this.variants as |variant|}}
-                            <option value={{variant}} selected={{eq variant this.chosenVariant}}>{{t (concat "enhanced-pricing.console.variant." variant)}}</option>
+                            <option value={{variant}} selected={{eq variant this.chosenVariant}}>{{t (concat "extended-service-rates.console.variant." variant)}}</option>
                         {{/each}}
                     </select>
                 {{else}}
                     <select class="form-select form-input-sm w-48" data-test-add-variant {{on "change" this.chooseVariant}}>
                         {{#each this.variants as |variant|}}
-                            <option value={{variant}} selected={{eq variant this.chosenVariant}}>{{t (concat "enhanced-pricing.console.variant." variant)}}</option>
+                            <option value={{variant}} selected={{eq variant this.chosenVariant}}>{{t (concat "extended-service-rates.console.variant." variant)}}</option>
                         {{/each}}
                     </select>
                 {{/if}}
             {{/if}}
             {{#if @nested}}
-                <Button @size="xs" @icon="plus" @text={{t "enhanced-pricing.console.editor.add"}} @onClick={{this.add}} data-test-nested-add />
+                <Button @size="xs" @icon="plus" @text={{t "extended-service-rates.console.editor.add"}} @onClick={{this.add}} data-test-nested-add />
             {{else}}
-                <Button @size="sm" @icon="plus" @text={{t "enhanced-pricing.console.editor.add"}} @onClick={{this.add}} data-test-add />
+                <Button @size="sm" @icon="plus" @text={{t "extended-service-rates.console.editor.add"}} @onClick={{this.add}} data-test-add />
             {{/if}}
         </div>
     {{/if}}

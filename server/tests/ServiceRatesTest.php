@@ -1,8 +1,8 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Pricing\PricingFailed;
-use Fleetbase\EnhancedPricing\Tests\Support\Orders;
-use Fleetbase\EnhancedPricing\Tests\Support\Profiles;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 
 // Service fees: tiers, per meter, fixed rate, minimums, rows and which service rates a customer
 // may order. Subtotal fees are turned off here so each test sees only the service fee.
@@ -60,7 +60,7 @@ test('a blank tier limit stops pricing only when the order reaches it', function
 })->with([
     'one entity'   => [1, null],
     'two entities' => [2, null],
-    'three'        => [3, 'enhanced-pricing.pricing.missing-tier-limit'],
+    'three'        => [3, 'extended-service-rates.pricing.missing-tier-limit'],
 ]);
 
 test('a tier that covers no entities makes no line', function () {
@@ -73,11 +73,11 @@ test('more entities than a closed last tier allows stops pricing', function () {
     $profile = Profiles::set($this->profile, 'service_rates.0.tiers.2.up_to', ['value' => 6]);
 
     Orders::price(['profile' => $profile, 'entities' => array_fill(0, 7, Orders::entity(5))]);
-})->throws(PricingFailed::class, 'enhanced-pricing.pricing.too-many-entities-for-tiers');
+})->throws(PricingFailed::class, 'extended-service-rates.pricing.too-many-entities-for-tiers');
 
 test('a tiered service rate needs at least one entity', function () {
     Orders::price(['profile' => $this->profile, 'entities' => []]);
-})->throws(PricingFailed::class, 'enhanced-pricing.pricing.no-entities');
+})->throws(PricingFailed::class, 'extended-service-rates.pricing.no-entities');
 
 test('the line name can come from a text column of the row', function () {
     $profile = Profiles::set($this->profile, 'service_rates.0.line_name', ['column' => 'code']);
@@ -118,7 +118,7 @@ test('a blank column that a rule needs stops pricing and names the customer, rat
         Orders::price(['profile' => $this->profile, 'row' => $row, 'entities' => [Orders::entity(5, 'separate')]]);
         $this->fail('Pricing should have stopped.');
     } catch (PricingFailed $failure) {
-        expect($failure->key)->toBe('enhanced-pricing.pricing.missing-row-amount')
+        expect($failure->key)->toBe('extended-service-rates.pricing.missing-row-amount')
             ->and($failure->params)->toMatchArray([
                 'customer'       => 'Example customer',
                 'rate_list'      => 'Main',
@@ -190,8 +190,8 @@ test('a per-meter rate refuses a missing or too long distance', function (?int $
     ]))
         ->toThrow(PricingFailed::class, $key);
 })->with([
-    'missing'  => [null, 'enhanced-pricing.pricing.distance-required'],
-    'too long' => [1000001, 'enhanced-pricing.pricing.distance-too-long'],
+    'missing'  => [null, 'extended-service-rates.pricing.distance-required'],
+    'too long' => [1000001, 'extended-service-rates.pricing.distance-too-long'],
 ]);
 
 test('a per-meter rate prices a distance of zero at its minimum distance and base fee', function () {
@@ -256,22 +256,22 @@ test('the maximum distance is checked before rounding', function () {
     $profile = Profiles::set($this->profile, 'service_rates.1.per_meter.rounding', 'nearest');
 
     Orders::price(['profile' => $profile, 'service_rate' => 'distance', 'row' => null, 'distance_meters' => 1000400]);
-})->throws(PricingFailed::class, 'enhanced-pricing.pricing.distance-too-long');
+})->throws(PricingFailed::class, 'extended-service-rates.pricing.distance-too-long');
 
 test('a service rate with a rate structure needs a row', function () {
     Orders::price(['profile' => $this->profile, 'row' => null]);
-})->throws(PricingFailed::class, 'enhanced-pricing.pricing.row-required');
+})->throws(PricingFailed::class, 'extended-service-rates.pricing.row-required');
 
 test('a row value of the wrong type stops pricing', function () {
     Orders::price(['profile' => $this->profile, 'row' => ['first' => '27.00'] + Orders::ROW_1]);
-})->throws(PricingFailed::class, 'enhanced-pricing.pricing.row-invalid');
+})->throws(PricingFailed::class, 'extended-service-rates.pricing.row-invalid');
 
 test('a row missing a required column stops pricing', function () {
     $row = Orders::ROW_1;
     unset($row['third']);
 
     Orders::price(['profile' => $this->profile, 'row' => $row]);
-})->throws(PricingFailed::class, 'enhanced-pricing.pricing.row-invalid');
+})->throws(PricingFailed::class, 'extended-service-rates.pricing.row-invalid');
 
 test(
     'service rates a customer may not order',
@@ -282,7 +282,7 @@ test(
         }
 
         expect(fn () => Orders::price(['profile' => $profile, 'overrides' => $overrides, 'service_rate' => $rate]))
-            ->toThrow(PricingFailed::class, 'enhanced-pricing.pricing.' . $key);
+            ->toThrow(PricingFailed::class, 'extended-service-rates.pricing.' . $key);
     },
 )->with([
     'disabled in the profile'  => [['service_rates.0.enabled' => false], [], 'tiered', 'service-rate-disabled'],
@@ -300,11 +300,11 @@ test('an override can enable a service rate the profile disables', function () {
 
 test('an unknown service rate stops pricing', function () {
     Orders::price(['profile' => $this->profile, 'service_rate' => 'nope']);
-})->throws(PricingFailed::class, 'enhanced-pricing.pricing.unknown-service-rate');
+})->throws(PricingFailed::class, 'extended-service-rates.pricing.unknown-service-rate');
 
 test('an unknown entity type stops pricing', function () {
     Orders::price(['profile' => $this->profile, 'entities' => [Orders::entity(5, 'nope')]]);
-})->throws(PricingFailed::class, 'enhanced-pricing.pricing.unknown-entity-type');
+})->throws(PricingFailed::class, 'extended-service-rates.pricing.unknown-entity-type');
 
 test('an entity without a type is priced as the default type', function () {
     $quote = Orders::price(['profile' => $this->profile, 'entities' => [Orders::entity(5, null)]]);
@@ -314,10 +314,10 @@ test('an entity without a type is priced as the default type', function () {
 
 test('more than 1000 entities stops pricing', function () {
     Orders::price(['profile' => $this->profile, 'entities' => array_fill(0, 1001, Orders::entity(5))]);
-})->throws(PricingFailed::class, 'enhanced-pricing.pricing.too-many-entities');
+})->throws(PricingFailed::class, 'extended-service-rates.pricing.too-many-entities');
 
 test('an invalid profile is refused before pricing', function () {
     $profile = Profiles::set($this->profile, 'currency', 'dollars');
 
     Orders::price(['profile' => $profile]);
-})->throws(PricingFailed::class, 'enhanced-pricing.pricing.profile-invalid');
+})->throws(PricingFailed::class, 'extended-service-rates.pricing.profile-invalid');

@@ -2,7 +2,7 @@
 
 This package prices Fleet-Ops orders from pricing profiles: the profile
 checks, the pricing engine, the tables that store profiles, customers and
-rate lists, and the console's Pricing page. The order form fields and the
+rate lists, and the console's Extended Service Rates page. The order form fields and the
 order details panel come in later releases.
 
 ## Setup
@@ -29,7 +29,7 @@ order details panel come in later releases.
   the example profile; `server/tests/Support` builds profiles and requests.
 - `translations/en-us.yaml`: English text for every key the server returns.
 - `server/src/{Admin,Store,Http,Models}`: the stored tables and the console's
-  endpoints; `addon/`: the Ember engine (the Pricing page).
+  endpoints; `addon/`: the Ember engine (the Extended Service Rates page).
 
 ## Behavior
 
@@ -46,8 +46,8 @@ order details panel come in later releases.
   10,000 lines, stops pricing.
 - A value comes from the customer's override, else the latest dated change on
   or before the pickup's local date, else the profile.
-- Every check returns translation keys under `enhanced-pricing.profile` or
-  `enhanced-pricing.pricing`, never English. A test fails when a key in the
+- Every check returns translation keys under `extended-service-rates.profile` or
+  `extended-service-rates.pricing`, never English. A test fails when a key in the
   code has no English text.
 - A change to the profile format updates
   [docs/profile-format.md](docs/profile-format.md) and the tests together. A

@@ -1,10 +1,10 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Pricing\PricingFailed;
-use Fleetbase\EnhancedPricing\Profile\ChangeValidator;
-use Fleetbase\EnhancedPricing\Profile\ProfileValidator;
-use Fleetbase\EnhancedPricing\Tests\Support\Orders;
-use Fleetbase\EnhancedPricing\Tests\Support\Profiles;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
+use Fleetbase\ExtendedServiceRates\Profile\ChangeValidator;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 
 // Dated changes to global values: which values can change, which change is in effect on a date,
 // and how they meet a customer's overrides.
@@ -42,33 +42,33 @@ test('other values cannot change by date', function (array $change, string $key)
 })->with([
     'a switch'        => [
         ['path' => 'fees.peak.enabled', 'value' => false, 'effective_from' => '2027-04-01'],
-        'enhanced-pricing.profile.not-dated',
+        'extended-service-rates.profile.not-dated',
     ],
     'a product list'  => [
         ['path' => 'fees.peak.applies_to', 'value' => ['TIERED'], 'effective_from' => '2027-04-01'],
-        'enhanced-pricing.profile.not-dated',
+        'extended-service-rates.profile.not-dated',
     ],
     'the rounding'    => [
         ['path' => 'service_rates.distance.per_meter.rounding', 'value' => 'none', 'effective_from' => '2027-04-01'],
-        'enhanced-pricing.profile.not-dated',
+        'extended-service-rates.profile.not-dated',
     ],
     'allowed rates'   => [
         ['path' => 'allowed_service_rates', 'value' => [], 'effective_from' => '2027-04-01'],
-        'enhanced-pricing.profile.not-dated',
+        'extended-service-rates.profile.not-dated',
     ],
     'an unknown path' => [
         ['path' => 'fees.nope.amount', 'value' => 1, 'effective_from' => '2027-04-01'],
-        'enhanced-pricing.profile.unknown-reference',
+        'extended-service-rates.profile.unknown-reference',
     ],
     'a bad date'      => [
         ['path' => 'fees.peak.amount', 'value' => 1, 'effective_from' => '2027-02-30'],
-        'enhanced-pricing.profile.wrong-type',
+        'extended-service-rates.profile.wrong-type',
     ],
     'a bad value'     => [
         ['path' => 'fees.peak.amount', 'value' => 'a lot', 'effective_from' => '2027-04-01'],
-        'enhanced-pricing.profile.wrong-type',
+        'extended-service-rates.profile.wrong-type',
     ],
-    'a missing field' => [['path' => 'fees.peak.amount', 'value' => 1], 'enhanced-pricing.profile.missing-field'],
+    'a missing field' => [['path' => 'fees.peak.amount', 'value' => 1], 'extended-service-rates.profile.missing-field'],
 ]);
 
 test('the latest change on or before the pricing date wins', function (string $pickup, int $total) {
@@ -111,11 +111,11 @@ test('a change and an override that together break a check stop pricing', functi
         'overrides' => ['subtotal_fees.percent.minimum' => 800],
         'changes'   => [['path' => 'subtotal_fees.percent.maximum', 'value' => 500, 'effective_from' => '2027-01-01']],
     ]);
-})->throws(PricingFailed::class, 'enhanced-pricing.pricing.profile-invalid-for-order');
+})->throws(PricingFailed::class, 'extended-service-rates.pricing.profile-invalid-for-order');
 
 test('pricing refuses changes that do not fit the profile', function () {
     Orders::price(['changes' => [['path' => 'fees.peak.enabled', 'value' => false, 'effective_from' => '2027-01-01']]]);
-})->throws(PricingFailed::class, 'enhanced-pricing.pricing.changes-invalid');
+})->throws(PricingFailed::class, 'extended-service-rates.pricing.changes-invalid');
 
 test('the quote records the values that came from overrides and changes', function () {
     $quote = Orders::price([
@@ -143,7 +143,7 @@ test('two changes to one value on the same date are refused', function () {
     ]);
 
     expect(array_map(static fn ($problem) => [$problem->path, $problem->key], $problems))
-        ->toBe([['1.effective_from', 'enhanced-pricing.profile.duplicate']]);
+        ->toBe([['1.effective_from', 'extended-service-rates.profile.duplicate']]);
 });
 
 test('changes valid alone that break a check together are named at the date they do', function () {
@@ -157,7 +157,7 @@ test('changes valid alone that break a check together are named at the date they
     expect(array_map(static fn ($problem) => [$problem->path, $problem->key, $problem->params], $problems))
         ->toBe([[
             '0.effective_from',
-            'enhanced-pricing.profile.change-timeline-invalid',
+            'extended-service-rates.profile.change-timeline-invalid',
             ['date' => '2027-06-01', 'path' => 'fees.heavy.minimum'],
         ]]);
 });

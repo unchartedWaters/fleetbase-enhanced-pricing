@@ -1,8 +1,8 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Profile;
+namespace Fleetbase\ExtendedServiceRates\Profile;
 
-use Fleetbase\EnhancedPricing\Profile\Schema as S;
+use Fleetbase\ExtendedServiceRates\Profile\Schema as S;
 
 /**
  * Checks between the parts of a profile whose shape is already valid: unique keys, references to

@@ -1,12 +1,12 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Admin\AdminRefused;
-use Fleetbase\EnhancedPricing\Admin\Preview;
-use Fleetbase\EnhancedPricing\Admin\PreviewInput;
-use Fleetbase\EnhancedPricing\Pricing\PricingEngine;
-use Fleetbase\EnhancedPricing\Tests\Support\Database;
-use Fleetbase\EnhancedPricing\Tests\Support\Orders;
-use Fleetbase\EnhancedPricing\Tests\Support\Stores;
+use Fleetbase\ExtendedServiceRates\Admin\AdminRefused;
+use Fleetbase\ExtendedServiceRates\Admin\Preview;
+use Fleetbase\ExtendedServiceRates\Admin\PreviewInput;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingEngine;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Database;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Stores;
 
 // The admin page's quote preview: a sample order priced by the real engine from what is stored
 // for the customer, saving nothing.
@@ -101,7 +101,7 @@ test('a failure comes back with its message key', function () {
     $preview = adminPreview()->price(previewInput(previewCustomer() + ['entities' => []]));
 
     expect($preview['quote'])->toBeNull()
-        ->and($preview['failed']['key'])->toBe('enhanced-pricing.pricing.no-entities');
+        ->and($preview['failed']['key'])->toBe('extended-service-rates.pricing.no-entities');
 });
 
 test('a customer\'s overrides and live dated changes are used', function () {
@@ -151,7 +151,7 @@ test('a row must be the customer\'s, of the service rate\'s table, and without p
             'distance_meters' => 5000,
         ] + $ids))))->toMatchArray(['status' => 422, 'refused' => 'invalid']);
 
-    $row->problems = [['path' => 'values.first', 'key' => 'enhanced-pricing.profile.wrong-type', 'params' => []]];
+    $row->problems = [['path' => 'values.first', 'key' => 'extended-service-rates.profile.wrong-type', 'params' => []]];
     $row->save();
 
     $input = previewInput(['customer' => $other->uuid, 'row' => $row->uuid]);

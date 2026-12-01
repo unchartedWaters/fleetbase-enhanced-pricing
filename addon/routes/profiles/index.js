@@ -5,8 +5,8 @@ export default class ProfilesIndexRoute extends Route {
     @service pricingApi;
 
     async model() {
-        const { profiles } = await this.pricingApi.get('admin/profiles');
+        const [{ profiles }, settings] = await Promise.all([this.pricingApi.get('admin/profiles'), this.pricingApi.settings()]);
 
-        return profiles;
+        return { profiles, settings };
     }
 }

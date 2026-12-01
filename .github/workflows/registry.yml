@@ -4,7 +4,7 @@ name: Fleetbase Extension Registry Publish
 # This workflow only checks the tarball those steps pack.
 # `flb publish` runs `npm publish` against https://registry.fleetbase.io,
 # and that registry reads composer.json from the tarball for
-# unchartedwaters/enhanced-pricing-api. check_registry_manifest.py fails the
+# unchartedwaters/extended-service-rates-api. check_registry_manifest.py fails the
 # run if a dry-run pack would omit composer.json, extension.json, or
 # the PHP package under server/.
 

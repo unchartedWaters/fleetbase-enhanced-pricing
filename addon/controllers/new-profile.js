@@ -18,7 +18,7 @@ export default class NewProfileController extends Controller {
     @action async save(payload) {
         const created = await this.pricingApi.post('admin/profiles', payload);
         this.dirty = false;
-        this.notifications.success(this.intl.t('enhanced-pricing.console.editor.created', { name: created.name }));
+        this.notifications.success(this.intl.t('extended-service-rates.console.editor.created', { name: created.name }));
 
         return this.hostRouter.transitionTo(route('profiles.details.index'), created.key);
     }

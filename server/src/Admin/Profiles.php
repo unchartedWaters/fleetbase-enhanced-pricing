@@ -1,12 +1,13 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Admin;
+namespace Fleetbase\ExtendedServiceRates\Admin;
 
-use Fleetbase\EnhancedPricing\Models\Customer;
-use Fleetbase\EnhancedPricing\Models\Profile;
-use Fleetbase\EnhancedPricing\Models\ProfileVersion;
-use Fleetbase\EnhancedPricing\Store\PricingStore;
-use Fleetbase\EnhancedPricing\Store\StoreRefused;
+use Fleetbase\ExtendedServiceRates\Models\Customer;
+use Fleetbase\ExtendedServiceRates\Models\Profile;
+use Fleetbase\ExtendedServiceRates\Models\ProfileVersion;
+use Fleetbase\ExtendedServiceRates\Models\Settings;
+use Fleetbase\ExtendedServiceRates\Store\PricingStore;
+use Fleetbase\ExtendedServiceRates\Store\StoreRefused;
 
 /**
  * The admin page's profiles: the list, any version, and the editor's create and save. Every write
@@ -42,7 +43,15 @@ final class Profiles
                 $versions[$profile->uuid] = $version;
             }
         }
-        $customers = Counts::by(Customer::ofCompany($this->company), 'profile_uuid');
+        $withProfile = Customer::ofCompany($this->company);
+        $withProfile->getQuery()->whereNotNull('profile_uuid');
+        $customers = Counts::by($withProfile, 'profile_uuid');
+        // Customers with no profile of their own are the default profile's.
+        $default = Settings::of($this->company)?->default_profile_uuid;
+        if ($default !== null) {
+            $customers[$default] = ($customers[$default] ?? 0)
+                + Customer::ofCompany($this->company)->whereNull('profile_uuid')->count();
+        }
         $names     = $this->names->users(array_values(array_map(
             static fn (ProfileVersion $version): ?string => $version->created_by_uuid,
             $versions,
@@ -154,7 +163,7 @@ final class Profiles
      * The stale entries, each named so a person can tell which it is: a customer by name, a dated
      * change by its path and date, a row by its customer, rate list and key.
      *
-     * @param list<array{kind: string, uuid: string, problems: list<\Fleetbase\EnhancedPricing\Profile\Problem>}> $stale
+     * @param list<array{kind: string, uuid: string, problems: list<\Fleetbase\ExtendedServiceRates\Profile\Problem>}> $stale
      *
      * @return list<array<string, mixed>>
      */

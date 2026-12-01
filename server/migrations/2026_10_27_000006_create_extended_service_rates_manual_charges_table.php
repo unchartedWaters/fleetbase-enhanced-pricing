@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('enhanced_pricing_manual_charges', function (Blueprint $table) {
+        Schema::create('extended_service_rates_manual_charges', function (Blueprint $table) {
             $table->uuid('uuid')->primary();
             $table->char('company_uuid', 36);
             $table->char('order_uuid', 36);
@@ -30,13 +30,13 @@ return new class extends Migration {
             $table->foreign('company_uuid', 'ep_charges_company_fk')
                 ->references('uuid')->on('companies')->cascadeOnDelete();
             $table->foreign('profile_version_uuid', 'ep_charges_version_fk')
-                ->references('uuid')->on('enhanced_pricing_profile_versions')->restrictOnDelete();
+                ->references('uuid')->on('extended_service_rates_profile_versions')->restrictOnDelete();
             $table->index(['company_uuid', 'order_uuid'], 'ep_charges_company_order_index');
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('enhanced_pricing_manual_charges');
+        Schema::dropIfExists('extended_service_rates_manual_charges');
     }
 };

@@ -1,9 +1,9 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Tests\Support;
+namespace Fleetbase\ExtendedServiceRates\Tests\Support;
 
-use Fleetbase\EnhancedPricing\Pricing\Quote;
-use Fleetbase\EnhancedPricing\Pricing\QuoteLine;
+use Fleetbase\ExtendedServiceRates\Pricing\Quote;
+use Fleetbase\ExtendedServiceRates\Pricing\QuoteLine;
 
 /**
  * The example profile with a `billing_code` column on its rate structure, read by the tiered rate.

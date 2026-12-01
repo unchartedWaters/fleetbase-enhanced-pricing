@@ -1,9 +1,9 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Admin;
+namespace Fleetbase\ExtendedServiceRates\Admin;
 
-use Fleetbase\EnhancedPricing\Pricing\EntityInput;
-use Fleetbase\EnhancedPricing\Pricing\ManualChargeInput;
+use Fleetbase\ExtendedServiceRates\Pricing\EntityInput;
+use Fleetbase\ExtendedServiceRates\Pricing\ManualChargeInput;
 
 /**
  * Reads the preview form's order: service rate, pickup time and timezone, distance, attributes,

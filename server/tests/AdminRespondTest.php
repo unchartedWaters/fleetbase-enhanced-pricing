@@ -1,11 +1,11 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Admin\AdminRefused;
-use Fleetbase\EnhancedPricing\Http\Controllers\Internal\v1\ConsoleController;
-use Fleetbase\EnhancedPricing\Http\Controllers\Internal\v1\ProfileController;
-use Fleetbase\EnhancedPricing\Models\CrossCompanyReference;
-use Fleetbase\EnhancedPricing\Models\Profile;
-use Fleetbase\EnhancedPricing\Tests\Support\Messages;
+use Fleetbase\ExtendedServiceRates\Admin\AdminRefused;
+use Fleetbase\ExtendedServiceRates\Http\Controllers\Internal\v1\ConsoleController;
+use Fleetbase\ExtendedServiceRates\Http\Controllers\Internal\v1\ProfileController;
+use Fleetbase\ExtendedServiceRates\Models\CrossCompanyReference;
+use Fleetbase\ExtendedServiceRates\Models\Profile;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Messages;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -76,7 +76,7 @@ test('a unique key collision is a translated conflict', function () {
     expect($status)->toBe(409)
         ->and($body)->toBe([
             'refused'  => 'conflict',
-            'problems' => [['path' => '', 'key' => 'enhanced-pricing.admin.conflict', 'params' => []]],
+            'problems' => [['path' => '', 'key' => 'extended-service-rates.admin.conflict', 'params' => []]],
         ])
         ->and(Messages::translations()['admin']['conflict'] ?? null)->toBeString();
 });
@@ -102,9 +102,9 @@ test('a save must name the version it was built on, as a whole number', function
     };
 
     expect(ProfileController::builtOn(Request::create('/', 'PUT', ['built_on' => 3])))->toBe(3)
-        ->and($refusal([]))->toMatchArray(['path' => 'built_on', 'key' => 'enhanced-pricing.admin.field-required'])
+        ->and($refusal([]))->toMatchArray(['path' => 'built_on', 'key' => 'extended-service-rates.admin.field-required'])
         ->and($refusal(['built_on' => '3']))->toMatchArray([
             'path' => 'built_on',
-            'key'  => 'enhanced-pricing.admin.field-invalid',
+            'key'  => 'extended-service-rates.admin.field-invalid',
         ]);
 });

@@ -1,16 +1,16 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Admin;
+namespace Fleetbase\ExtendedServiceRates\Admin;
 
-use Fleetbase\EnhancedPricing\Models\Customer;
-use Fleetbase\EnhancedPricing\Models\Profile;
-use Fleetbase\EnhancedPricing\Models\RateList;
-use Fleetbase\EnhancedPricing\Models\RateListRow;
-use Fleetbase\EnhancedPricing\Profile\Problem;
-use Fleetbase\EnhancedPricing\Store\PricingStore;
-use Fleetbase\EnhancedPricing\Store\RowCheck;
-use Fleetbase\EnhancedPricing\Store\StoreContext;
-use Fleetbase\EnhancedPricing\Store\StoreRefused;
+use Fleetbase\ExtendedServiceRates\Models\Customer;
+use Fleetbase\ExtendedServiceRates\Models\Profile;
+use Fleetbase\ExtendedServiceRates\Models\RateList;
+use Fleetbase\ExtendedServiceRates\Models\RateListRow;
+use Fleetbase\ExtendedServiceRates\Profile\Problem;
+use Fleetbase\ExtendedServiceRates\Store\PricingStore;
+use Fleetbase\ExtendedServiceRates\Store\RowCheck;
+use Fleetbase\ExtendedServiceRates\Store\StoreContext;
+use Fleetbase\ExtendedServiceRates\Store\StoreRefused;
 use Illuminate\Database\UniqueConstraintViolationException;
 
 /**
@@ -180,7 +180,7 @@ final class RateListGrid
 
     private static function rowsChanged(): AdminRefused
     {
-        return new AdminRefused(409, ['refused' => 'rows-changed', 'problems' => [(new Problem('', 'enhanced-pricing.admin.rows-changed'))->toArray()]]);
+        return new AdminRefused(409, ['refused' => 'rows-changed', 'problems' => [(new Problem('', 'extended-service-rates.admin.rows-changed'))->toArray()]]);
     }
 
     /**
@@ -226,7 +226,7 @@ final class RateListGrid
     private function target(string $customerUuid, string $tableKey): array
     {
         $customer = $this->customer($customerUuid);
-        $profile  = $customer->profile() ?? throw AdminRefused::notFound();
+        $profile  = $customer->effectiveProfile() ?? throw AdminRefused::notFound();
         $table    = RowCheck::table((new ProfileState($this->context, $profile))->normalized, $tableKey);
         if ($table === null) {
             throw AdminRefused::problems([StoreRefused::problem('row-unknown-table', ['table' => $tableKey], 'table_key')]);

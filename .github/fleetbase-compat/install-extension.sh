@@ -19,11 +19,11 @@ php -r '
     ));
     file_put_contents($file, json_encode($json, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
 '
-composer config repositories.enhanced-pricing \
-    '{"type": "path", "url": "/fleetbase/extensions/enhanced-pricing", "options": {"symlink": false}}'
+composer config repositories.extended-service-rates \
+    '{"type": "path", "url": "/fleetbase/extensions/extended-service-rates", "options": {"symlink": false}}'
 
 # shellcheck disable=SC2016 # PHP code, as above.
-version="$(php -r 'echo json_decode(file_get_contents("/fleetbase/extensions/enhanced-pricing/composer.json"), true)["version"];')"
-composer require --update-no-dev --no-interaction --no-scripts --no-progress --no-ansi "unchartedwaters/enhanced-pricing-api:${version}"
+version="$(php -r 'echo json_decode(file_get_contents("/fleetbase/extensions/extended-service-rates/composer.json"), true)["version"];')"
+composer require --update-no-dev --no-interaction --no-scripts --no-progress --no-ansi "unchartedwaters/extended-service-rates-api:${version}"
 composer dump-autoload --optimize --no-dev --no-ansi
 rm -rf /tmp/composer

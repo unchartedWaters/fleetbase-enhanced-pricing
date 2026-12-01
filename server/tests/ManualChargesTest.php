@@ -1,9 +1,9 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Pricing\ManualChargeInput;
-use Fleetbase\EnhancedPricing\Pricing\PricingFailed;
-use Fleetbase\EnhancedPricing\Tests\Support\Orders;
-use Fleetbase\EnhancedPricing\Tests\Support\Profiles;
+use Fleetbase\ExtendedServiceRates\Pricing\ManualChargeInput;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 
 // Manual charges: flat, per quantity and entered, with their limits, offers, dates and stored
 // amounts. Subtotal fees are turned off.
@@ -29,7 +29,7 @@ test('a quantity must be a positive multiple of its step, up to its maximum', fu
         'profile' => $this->profile,
         'manual'  => [ManualChargeInput::new('hourly', quantity: $quantity)],
     ]);
-})->throws(PricingFailed::class, 'enhanced-pricing.pricing.manual-charge-quantity-invalid')->with([
+})->throws(PricingFailed::class, 'extended-service-rates.pricing.manual-charge-quantity-invalid')->with([
     'not a step'   => ['1.1'],
     'zero'         => ['0'],
     'negative'     => ['-1'],
@@ -57,10 +57,10 @@ test(
             ->toThrow(PricingFailed::class, $error);
     },
 )->with([
-    'entered with a quantity' => ['entered', '1', 1000, 'enhanced-pricing.pricing.manual-charge-takes-no-quantity'],
-    'entered with no amount'  => ['entered', null, null, 'enhanced-pricing.pricing.manual-charge-amount-required'],
-    'entered below minimum'   => ['entered', null, 799, 'enhanced-pricing.pricing.manual-charge-amount-out-of-range'],
-    'flat with an amount'     => ['hourly', '1', 1000, 'enhanced-pricing.pricing.manual-charge-amount-not-entered'],
+    'entered with a quantity' => ['entered', '1', 1000, 'extended-service-rates.pricing.manual-charge-takes-no-quantity'],
+    'entered with no amount'  => ['entered', null, null, 'extended-service-rates.pricing.manual-charge-amount-required'],
+    'entered below minimum'   => ['entered', null, 799, 'extended-service-rates.pricing.manual-charge-amount-out-of-range'],
+    'flat with an amount'     => ['hourly', '1', 1000, 'extended-service-rates.pricing.manual-charge-amount-not-entered'],
 ]);
 
 test('a charge that is not offered is refused, unless an override offers it', function () {
@@ -69,7 +69,7 @@ test('a charge that is not offered is refused, unless an override offers it', fu
     $overrides = ['manual_charges.entered.offered' => true];
 
     expect(fn () => Orders::price(['profile' => $profile, 'manual' => [$charge]]))
-        ->toThrow(PricingFailed::class, 'enhanced-pricing.pricing.manual-charge-not-offered');
+        ->toThrow(PricingFailed::class, 'extended-service-rates.pricing.manual-charge-not-offered');
 
     expect(Orders::price(['profile' => $profile, 'manual' => [$charge], 'overrides' => $overrides])->total())
         ->toBe(3700);
@@ -79,7 +79,7 @@ test('a charge outside its dates is refused when added', function () {
     $profile = Profiles::set($this->profile, 'manual_charges.0.effective_until', '2027-03-02');
 
     Orders::price(['profile' => $profile, 'manual' => [ManualChargeInput::new('hourly', quantity: '1')]]);
-})->throws(PricingFailed::class, 'enhanced-pricing.pricing.manual-charge-not-in-effect');
+})->throws(PricingFailed::class, 'extended-service-rates.pricing.manual-charge-not-in-effect');
 
 test('an added charge bills what was stored, whatever the profile now says', function () {
     $profile = Profiles::set($this->profile, 'manual_charges.0.amount', 5000);
@@ -102,7 +102,7 @@ test('an added charge whose product the profile no longer has stops pricing', fu
         'profile' => $this->profile,
         'manual'  => [ManualChargeInput::added('hourly', 'GONE', 'Hourly charge (1 h)', 4200)],
     ]);
-})->throws(PricingFailed::class, 'enhanced-pricing.pricing.manual-charge-product-unknown');
+})->throws(PricingFailed::class, 'extended-service-rates.pricing.manual-charge-product-unknown');
 
 test('an added charge whose key the profile no longer has stops pricing', function () {
     $profile = Profiles::remove($this->profile, 'manual_charges.0');
@@ -111,14 +111,14 @@ test('an added charge whose key the profile no longer has stops pricing', functi
         'profile' => $profile,
         'manual'  => [ManualChargeInput::added('hourly', 'HOURLY', 'Hourly charge (1 h)', 4200)],
     ]);
-})->throws(PricingFailed::class, 'enhanced-pricing.pricing.unknown-manual-charge');
+})->throws(PricingFailed::class, 'extended-service-rates.pricing.unknown-manual-charge');
 
 test('an added charge with a negative amount stops pricing', function () {
     Orders::price([
         'profile' => $this->profile,
         'manual'  => [ManualChargeInput::added('hourly', 'HOURLY', 'Hourly charge (1 h)', -1)],
     ]);
-})->throws(PricingFailed::class, 'enhanced-pricing.pricing.manual-charge-amount-invalid');
+})->throws(PricingFailed::class, 'extended-service-rates.pricing.manual-charge-amount-invalid');
 
 test('the same charge can be on an order twice', function () {
     $charges = [
@@ -135,7 +135,7 @@ test('more than 20 manual charges on an order are refused', function () {
         'profile' => $this->profile,
         'manual'  => array_fill(0, 21, ManualChargeInput::new('entered', amount: 1000)),
     ]);
-})->throws(PricingFailed::class, 'enhanced-pricing.pricing.too-many-manual-charges');
+})->throws(PricingFailed::class, 'extended-service-rates.pricing.too-many-manual-charges');
 
 test('a manual charge line does not count for a per-entity fee', function () {
     $profile = Profiles::set($this->profile, 'fees.2.charge', 'per_entity');

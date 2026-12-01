@@ -1,6 +1,6 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Pricing;
+namespace Fleetbase\ExtendedServiceRates\Pricing;
 
 /**
  * One entity of the order's payload, as Fleet-Ops stores it: its entity type (from meta.rates),

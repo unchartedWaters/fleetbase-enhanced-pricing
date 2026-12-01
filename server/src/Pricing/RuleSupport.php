@@ -1,10 +1,10 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Pricing;
+namespace Fleetbase\ExtendedServiceRates\Pricing;
 
-use Fleetbase\EnhancedPricing\Profile\ProfileReferences as R;
-use Fleetbase\EnhancedPricing\Support\Exact;
-use Fleetbase\EnhancedPricing\Support\MinorUnits;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileReferences as R;
+use Fleetbase\ExtendedServiceRates\Support\Exact;
+use Fleetbase\ExtendedServiceRates\Support\MinorUnits;
 
 /**
  * What fees and subtotal fees share: the entities they count, their amount when it may be

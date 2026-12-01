@@ -1,6 +1,6 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Tests\Support;
+namespace Fleetbase\ExtendedServiceRates\Tests\Support;
 
 /**
  * The example profile from server/tests/Fixtures and small edits to it, so each test changes

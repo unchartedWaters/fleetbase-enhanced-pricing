@@ -87,13 +87,13 @@ export function cellsToValues(columns, cells, currency) {
             if (/^\d{1,9}$/.test(text)) {
                 values[column.key] = Number(text);
             } else {
-                errors[column.key] = 'enhanced-pricing.console.grid.integer-invalid';
+                errors[column.key] = 'extended-service-rates.console.grid.integer-invalid';
             }
         } else if (column.type === 'number') {
             if (/^\d{1,7}(\.\d{1,6})?$/.test(text)) {
                 values[column.key] = text;
             } else {
-                errors[column.key] = 'enhanced-pricing.console.grid.number-invalid';
+                errors[column.key] = 'extended-service-rates.console.grid.number-invalid';
             }
         } else {
             values[column.key] = text;

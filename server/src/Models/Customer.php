@@ -1,17 +1,18 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Models;
+namespace Fleetbase\ExtendedServiceRates\Models;
 
-use Fleetbase\EnhancedPricing\Profile\OverrideValidator;
-use Fleetbase\EnhancedPricing\Store\StoreRefused;
+use Fleetbase\ExtendedServiceRates\Profile\OverrideValidator;
+use Fleetbase\ExtendedServiceRates\Store\StoreRefused;
 
 /**
- * A Fleet-Ops customer set up for pricing: its profile and its overrides of the profile's values.
+ * A Fleet-Ops customer set up for pricing: its profile (none: the company default profile) and its
+ * overrides of the profile's values.
  * customer_uuid is the Fleet-Ops contact, named as on orders. checked_version and problems record
  * the last check of the overrides against a profile version; problems is NULL when they fit.
  *
  * @property string                          $customer_uuid
- * @property string                          $profile_uuid
+ * @property string|null                     $profile_uuid
  * @property array<string, mixed>|null       $overrides
  * @property int|null                        $checked_version
  * @property list<array<string, mixed>>|null $problems
@@ -21,7 +22,9 @@ final class Customer extends PricingModel
 {
     protected const PARENTS = ['profile_uuid' => Profile::class];
 
-    protected $table = 'enhanced_pricing_customers';
+    protected const NULLABLE_PARENTS = ['profile_uuid'];
+
+    protected $table = 'extended_service_rates_customers';
 
     protected $fillable = [
         'company_uuid',
@@ -43,7 +46,15 @@ final class Customer extends PricingModel
 
     public function profile(): ?Profile
     {
-        return Profile::firstOf(Profile::ofCompany($this->company_uuid)->whereKey($this->profile_uuid));
+        return $this->profile_uuid === null
+            ? null
+            : Profile::firstOf(Profile::ofCompany($this->company_uuid)->whereKey($this->profile_uuid));
+    }
+
+    /** The customer's own profile, else the company's default. */
+    public function effectiveProfile(): ?Profile
+    {
+        return $this->profile() ?? Settings::defaultProfile($this->company_uuid);
     }
 
     public function hasRateLists(): bool
@@ -70,7 +81,7 @@ final class Customer extends PricingModel
      */
     public function checkOverrides(): void
     {
-        $profile = $this->profile();
+        $profile = $this->effectiveProfile();
         $version = $profile?->currentVersion();
         if ($profile === null || $version === null) {
             throw new CrossCompanyReference(self::class, 'profile_uuid');

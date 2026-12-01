@@ -1,10 +1,10 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Pricing;
+namespace Fleetbase\ExtendedServiceRates\Pricing;
 
-use Fleetbase\EnhancedPricing\Profile\ProfileReferences as R;
-use Fleetbase\EnhancedPricing\Support\Exact;
-use Fleetbase\EnhancedPricing\Support\MinorUnits;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileReferences as R;
+use Fleetbase\ExtendedServiceRates\Support\Exact;
+use Fleetbase\ExtendedServiceRates\Support\MinorUnits;
 
 /**
  * Manual charges on the order, after the service fee. A new charge is priced from the profile and

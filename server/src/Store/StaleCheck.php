@@ -1,16 +1,16 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Store;
+namespace Fleetbase\ExtendedServiceRates\Store;
 
-use Fleetbase\EnhancedPricing\Models\Customer;
-use Fleetbase\EnhancedPricing\Models\DatedChange;
-use Fleetbase\EnhancedPricing\Models\PricingModel;
-use Fleetbase\EnhancedPricing\Models\Profile;
-use Fleetbase\EnhancedPricing\Models\RateList;
-use Fleetbase\EnhancedPricing\Models\RateListRow;
-use Fleetbase\EnhancedPricing\Profile\ChangeValidator;
-use Fleetbase\EnhancedPricing\Profile\OverrideValidator;
-use Fleetbase\EnhancedPricing\Profile\Problem;
+use Fleetbase\ExtendedServiceRates\Models\Customer;
+use Fleetbase\ExtendedServiceRates\Models\DatedChange;
+use Fleetbase\ExtendedServiceRates\Models\PricingModel;
+use Fleetbase\ExtendedServiceRates\Models\Profile;
+use Fleetbase\ExtendedServiceRates\Models\RateList;
+use Fleetbase\ExtendedServiceRates\Models\RateListRow;
+use Fleetbase\ExtendedServiceRates\Profile\ChangeValidator;
+use Fleetbase\ExtendedServiceRates\Profile\OverrideValidator;
+use Fleetbase\ExtendedServiceRates\Profile\Problem;
 
 /**
  * Checks every entry stored against a profile, its customers' overrides, its live dated changes

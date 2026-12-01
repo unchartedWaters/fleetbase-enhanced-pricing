@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('enhanced_pricing_profile_versions', function (Blueprint $table) {
+        Schema::create('extended_service_rates_profile_versions', function (Blueprint $table) {
             $table->uuid('uuid')->primary();
             $table->char('company_uuid', 36);
             $table->char('profile_uuid', 36);
@@ -23,13 +23,13 @@ return new class extends Migration {
             $table->foreign('company_uuid', 'ep_versions_company_fk')
                 ->references('uuid')->on('companies')->cascadeOnDelete();
             $table->foreign('profile_uuid', 'ep_versions_profile_fk')
-                ->references('uuid')->on('enhanced_pricing_profiles')->restrictOnDelete();
+                ->references('uuid')->on('extended_service_rates_profiles')->restrictOnDelete();
             $table->unique(['profile_uuid', 'version'], 'ep_versions_profile_version_unique');
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('enhanced_pricing_profile_versions');
+        Schema::dropIfExists('extended_service_rates_profile_versions');
     }
 };

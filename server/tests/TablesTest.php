@@ -1,18 +1,18 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Providers\EnhancedPricingServiceProvider;
-use Fleetbase\EnhancedPricing\Tests\Support\Database;
-use Fleetbase\EnhancedPricing\Tests\Support\Tables;
+use Fleetbase\ExtendedServiceRates\Providers\ExtendedServiceRatesServiceProvider;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Database;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Tables;
 use Illuminate\Database\Capsule\Manager as Capsule;
 use Illuminate\Support\Facades\Schema;
 
-// The seven tables: their names, keys and the MySQL statements they make.
+// The tables: their names, keys and the MySQL statements they make.
 
 beforeEach(function () {
     Database::fresh();
 });
 
-test('the migrations make the seven tables', function () {
+test('the migrations make every table', function () {
     foreach (Tables::names() as $table) {
         expect(Schema::hasTable($table))->toBeTrue("$table is missing");
     }
@@ -59,7 +59,7 @@ test('the database runs with foreign keys on', function () {
 });
 
 test('the provider loads the extension migrations', function () {
-    $source = (string) file_get_contents((new ReflectionClass(EnhancedPricingServiceProvider::class))->getFileName());
+    $source = (string) file_get_contents((new ReflectionClass(ExtendedServiceRatesServiceProvider::class))->getFileName());
 
     expect($source)->toContain('loadMigrationsFrom')
         ->and(is_dir(Database::MIGRATIONS))->toBeTrue();

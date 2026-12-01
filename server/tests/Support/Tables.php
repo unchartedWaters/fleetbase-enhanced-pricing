@@ -1,6 +1,6 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Tests\Support;
+namespace Fleetbase\ExtendedServiceRates\Tests\Support;
 
 use Illuminate\Database\MySqlConnection;
 use Illuminate\Support\Facades\Facade;
@@ -16,13 +16,15 @@ final class Tables
     public static function names(): array
     {
         return [
-            'enhanced_pricing_profiles',
-            'enhanced_pricing_profile_versions',
-            'enhanced_pricing_customers',
-            'enhanced_pricing_rate_lists',
-            'enhanced_pricing_rate_list_rows',
-            'enhanced_pricing_manual_charges',
-            'enhanced_pricing_dated_changes',
+            'extended_service_rates_profiles',
+            'extended_service_rates_profile_versions',
+            'extended_service_rates_customers',
+            'extended_service_rates_rate_lists',
+            'extended_service_rates_rate_list_rows',
+            'extended_service_rates_manual_charges',
+            'extended_service_rates_dated_changes',
+            'extended_service_rates_settings',
+            'extended_service_rates_order_pricings',
         ];
     }
 

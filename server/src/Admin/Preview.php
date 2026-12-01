@@ -1,16 +1,16 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Admin;
+namespace Fleetbase\ExtendedServiceRates\Admin;
 
-use Fleetbase\EnhancedPricing\Models\Customer;
-use Fleetbase\EnhancedPricing\Models\Profile;
-use Fleetbase\EnhancedPricing\Models\RateList;
-use Fleetbase\EnhancedPricing\Models\RateListRow;
-use Fleetbase\EnhancedPricing\Pricing\PricingEngine;
-use Fleetbase\EnhancedPricing\Pricing\PricingFailed;
-use Fleetbase\EnhancedPricing\Pricing\PricingRequest;
-use Fleetbase\EnhancedPricing\Profile\ProfileReferences as R;
-use Fleetbase\EnhancedPricing\Store\StoreContext;
+use Fleetbase\ExtendedServiceRates\Models\Customer;
+use Fleetbase\ExtendedServiceRates\Models\Profile;
+use Fleetbase\ExtendedServiceRates\Models\RateList;
+use Fleetbase\ExtendedServiceRates\Models\RateListRow;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingEngine;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingRequest;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileReferences as R;
+use Fleetbase\ExtendedServiceRates\Store\StoreContext;
 
 /**
  * The admin page's quote preview: a sample order priced by the real engine from what is stored for
@@ -50,8 +50,27 @@ final class Preview
     {
         $order    = new PreviewInput($input);
         $customer = $this->customer($input['customer'] ?? null);
-        $profile  = $customer === null ? $this->profile($input['profile'] ?? null) : $customer->profile();
-        $state    = new ProfileState($this->context, $profile ?? throw AdminRefused::notFound());
+        $profile  = $customer === null
+            ? $this->profile($input['profile'] ?? null)
+            : $customer->effectiveProfile() ?? throw AdminRefused::notFound();
+
+        return $this->priceFor($profile, $customer, $order);
+    }
+
+    /**
+     * The shared body of pricing: the profile's current version, the customer's overrides (if any)
+     * and the live dated changes that still fit. Preview and the order pricer both come here.
+     *
+     * @return array{
+     *     quote: array<string, mixed>|null,
+     *     failed: array<string, mixed>|null,
+     *     stale: list<array<string, mixed>>|null,
+     *     skipped_changes: list<array{path: string, effective_from: string}>
+     * }
+     */
+    public function priceFor(Profile $profile, ?Customer $customer, PreviewInput $order): array
+    {
+        $state    = new ProfileState($this->context, $profile);
         $changes  = [];
         $skipped  = [];
         foreach ($state->live as $change) {

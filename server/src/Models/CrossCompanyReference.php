@@ -1,6 +1,6 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Models;
+namespace Fleetbase\ExtendedServiceRates\Models;
 
 /**
  * A record that points at, or was handed, a record of another company, or at one that doesn't
@@ -10,6 +10,6 @@ final class CrossCompanyReference extends \DomainException
 {
     public function __construct(public readonly string $model, public readonly string $column)
     {
-        parent::__construct("enhanced-pricing.store.not-found: $model.$column");
+        parent::__construct("extended-service-rates.store.not-found: $model.$column");
     }
 }

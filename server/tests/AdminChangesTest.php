@@ -1,10 +1,10 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Admin\AdminRefused;
-use Fleetbase\EnhancedPricing\Admin\Changes;
-use Fleetbase\EnhancedPricing\Tests\Support\Database;
-use Fleetbase\EnhancedPricing\Tests\Support\Profiles as ExampleProfiles;
-use Fleetbase\EnhancedPricing\Tests\Support\Stores;
+use Fleetbase\ExtendedServiceRates\Admin\AdminRefused;
+use Fleetbase\ExtendedServiceRates\Admin\Changes;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Database;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles as ExampleProfiles;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Stores;
 
 // The admin page's dated changes: each subtotal fee's value today and its upcoming changes, the
 // customers a change won't reach, scheduling and cancelling a change to a subtotal fee's global
@@ -94,7 +94,7 @@ test('a change the store refuses comes back with its problems', function () {
     );
 
     expect($body['status'])->toBe(422)
-        ->and($body['problems'][0]['key'])->toBe('enhanced-pricing.store.change-too-soon');
+        ->and($body['problems'][0]['key'])->toBe('extended-service-rates.store.change-too-soon');
 });
 
 test('a change about ten times the value it replaces is refused until the person accepts it', function () {
@@ -105,7 +105,7 @@ test('a change about ten times the value it replaces is refused until the person
     $body = changeRefusal(fn () => $add(false));
 
     expect($body)->toMatchArray(['status' => 422, 'refused' => 'large-change'])
-        ->and($body['problems'][0]['key'])->toBe('enhanced-pricing.store.large-change')
+        ->and($body['problems'][0]['key'])->toBe('extended-service-rates.store.large-change')
         ->and($add(true))->toMatchArray(['value' => 11000, 'state' => 'upcoming']);
 });
 

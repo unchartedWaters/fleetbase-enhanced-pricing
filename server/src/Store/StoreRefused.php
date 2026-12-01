@@ -1,8 +1,8 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Store;
+namespace Fleetbase\ExtendedServiceRates\Store;
 
-use Fleetbase\EnhancedPricing\Profile\Problem;
+use Fleetbase\ExtendedServiceRates\Profile\Problem;
 
 /**
  * A write the store refused, with every problem found. A version refused because it leaves stored
@@ -17,7 +17,7 @@ final class StoreRefused extends \DomainException
      */
     public function __construct(public readonly array $problems, public readonly array $stale = [])
     {
-        parent::__construct('enhanced-pricing.store.refused');
+        parent::__construct('extended-service-rates.store.refused');
     }
 
     /**
@@ -33,7 +33,7 @@ final class StoreRefused extends \DomainException
      */
     public static function problem(string $name, array $params = [], string $path = ''): Problem
     {
-        return new Problem($path, 'enhanced-pricing.store.' . $name, $params);
+        return new Problem($path, 'extended-service-rates.store.' . $name, $params);
     }
 
     /**

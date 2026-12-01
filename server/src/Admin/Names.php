@@ -1,8 +1,8 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Admin;
+namespace Fleetbase\ExtendedServiceRates\Admin;
 
-use Fleetbase\EnhancedPricing\Models\Profile;
+use Fleetbase\ExtendedServiceRates\Models\Profile;
 
 /**
  * Names for the uuids the pricing tables store: Fleet-Ops customers (contacts) and the core users

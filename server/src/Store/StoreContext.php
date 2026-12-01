@@ -1,13 +1,13 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Store;
+namespace Fleetbase\ExtendedServiceRates\Store;
 
-use Fleetbase\EnhancedPricing\Models\CrossCompanyReference;
-use Fleetbase\EnhancedPricing\Models\PricingModel;
-use Fleetbase\EnhancedPricing\Models\Profile;
-use Fleetbase\EnhancedPricing\Models\ProfileVersion;
-use Fleetbase\EnhancedPricing\Profile\InvalidProfile;
-use Fleetbase\EnhancedPricing\Profile\ProfileValidator;
+use Fleetbase\ExtendedServiceRates\Models\CrossCompanyReference;
+use Fleetbase\ExtendedServiceRates\Models\PricingModel;
+use Fleetbase\ExtendedServiceRates\Models\Profile;
+use Fleetbase\ExtendedServiceRates\Models\ProfileVersion;
+use Fleetbase\ExtendedServiceRates\Profile\InvalidProfile;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Facades\Config;
 
@@ -144,7 +144,7 @@ final class StoreContext
      */
     public function order(string $uuid): ?object
     {
-        $table = Config::get('enhanced-pricing.orders_table', 'orders');
+        $table = Config::get('extended-service-rates.orders_table', 'orders');
 
         return $this->connection()->table(is_string($table) ? $table : 'orders')
             ->where('uuid', $uuid)

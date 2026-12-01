@@ -143,7 +143,7 @@ module('Integration | Component | pricing/rate-list-grid', (hooks) => {
     test("the server's refusal is shown at the cell it names, by the row number the person sees", async function (assert) {
         this.reply = () => ({
             refused: 'invalid',
-            problems: [{ path: '2.values.first', key: 'enhanced-pricing.store.row-wrong-type', params: { column: 'first', type: 'money' } }],
+            problems: [{ path: '2.values.first', key: 'extended-service-rates.store.row-wrong-type', params: { column: 'first', type: 'money' } }],
         });
         await open();
 
@@ -156,7 +156,7 @@ module('Integration | Component | pricing/rate-list-grid', (hooks) => {
     });
 
     test('a refusal that is about the whole table is listed under the grid', async function (assert) {
-        this.reply = () => ({ refused: 'rows-changed', problems: [{ path: '', key: 'enhanced-pricing.admin.rows-changed', params: {} }] });
+        this.reply = () => ({ refused: 'rows-changed', problems: [{ path: '', key: 'extended-service-rates.admin.rows-changed', params: {} }] });
         await open();
 
         await fillIn('[data-test-cell="1.code"]', 'RX');
@@ -313,7 +313,7 @@ module('Integration | Component | pricing/rate-list-grid', (hooks) => {
     });
 
     test("a file the server refuses lists its problems, and a file over 2 MB isn't sent", async function (assert) {
-        this.reply = () => ({ refused: 'invalid', problems: [{ path: '3.values.first', key: 'enhanced-pricing.store.row-wrong-type', params: { column: 'first', type: 'money' } }] });
+        this.reply = () => ({ refused: 'invalid', problems: [{ path: '3.values.first', key: 'extended-service-rates.store.row-wrong-type', params: { column: 'first', type: 'money' } }] });
         await open();
 
         await choose(this, new File(['x'], 'rows.csv'));

@@ -1,9 +1,9 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Admin\ProfileForm;
-use Fleetbase\EnhancedPricing\Profile\ProfileShapes;
-use Fleetbase\EnhancedPricing\Profile\ProfileValidator;
-use Fleetbase\EnhancedPricing\Tests\Support\Profiles;
+use Fleetbase\ExtendedServiceRates\Admin\ProfileForm;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileShapes;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 
 // The console's profile editor draws its forms from ProfileForm::spec(). These tests hold the spec
 // to the profile checks, so the form can't offer a field the checks refuse, miss one they need,
@@ -276,7 +276,7 @@ test('a field the form does not have is refused', function (
     $index = count(Profiles::example()[$section]) + ($section === 'products' ? 1 : 0);
 
     expect(formProblems($section, $item + ['not_a_field' => 1]))
-        ->toContain("$section.$index.not_a_field enhanced-pricing.profile.unknown-field");
+        ->toContain("$section.$index.not_a_field extended-service-rates.profile.unknown-field");
 })->with(formSamples());
 
 test('the fee, subtotal fee, manual charge, rate structure and per meter forms list the checks\' fields', function () {

@@ -1,11 +1,11 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Http\Controllers\Internal\v1;
+namespace Fleetbase\ExtendedServiceRates\Http\Controllers\Internal\v1;
 
-use Fleetbase\EnhancedPricing\Admin\AdminRefused;
-use Fleetbase\EnhancedPricing\Admin\ProfileForm;
-use Fleetbase\EnhancedPricing\Admin\Profiles;
-use Fleetbase\EnhancedPricing\Support\Authorizer;
+use Fleetbase\ExtendedServiceRates\Admin\AdminRefused;
+use Fleetbase\ExtendedServiceRates\Admin\ProfileForm;
+use Fleetbase\ExtendedServiceRates\Admin\Profiles;
+use Fleetbase\ExtendedServiceRates\Support\Authorizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

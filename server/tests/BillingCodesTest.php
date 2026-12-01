@@ -1,13 +1,13 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Models\RateListRow;
-use Fleetbase\EnhancedPricing\Pricing\PricingFailed;
-use Fleetbase\EnhancedPricing\Profile\ProfileValidator;
-use Fleetbase\EnhancedPricing\Tests\Support\BillingProfiles;
-use Fleetbase\EnhancedPricing\Tests\Support\Database;
-use Fleetbase\EnhancedPricing\Tests\Support\Orders;
-use Fleetbase\EnhancedPricing\Tests\Support\Profiles;
-use Fleetbase\EnhancedPricing\Tests\Support\Stores;
+use Fleetbase\ExtendedServiceRates\Models\RateListRow;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
+use Fleetbase\ExtendedServiceRates\Tests\Support\BillingProfiles;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Database;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Stores;
 
 // Billing codes. A service rate can take its line's billing code from a text column of the rate
 // rate list row (a route), so each route bills under its own code. Every other line, and a service rate
@@ -83,7 +83,7 @@ test('a route with no billing code stops pricing', function (mixed $blank) {
 
     Orders::price(['profile' => BillingProfiles::profile(), 'row' => $row]);
 })->with(['absent' => ['__absent__'], 'null' => [null], 'empty' => ['']])
-    ->throws(PricingFailed::class, 'enhanced-pricing.pricing.missing-billing-code');
+    ->throws(PricingFailed::class, 'extended-service-rates.pricing.missing-billing-code');
 
 test('a billing code that is not a code stops pricing', function (string $code) {
     Orders::price(['profile' => BillingProfiles::profile(), 'row' => Orders::ROW_1 + ['billing_code' => $code]]);
@@ -94,19 +94,19 @@ test('a billing code that is not a code stops pricing', function (string $code) 
     'too long'      => [str_repeat('A', 65)],
     'markup'        => ['<b>R</b>'],
     'newline'       => ["R-NORTH\n"],
-])->throws(PricingFailed::class, 'enhanced-pricing.pricing.billing-code-invalid');
+])->throws(PricingFailed::class, 'extended-service-rates.pricing.billing-code-invalid');
 
 test('a billing code that is another product\'s code stops pricing, whatever its case', function (string $code) {
     Orders::price(['profile' => BillingProfiles::profile(), 'row' => Orders::ROW_1 + ['billing_code' => $code]]);
 })->with(['same case' => ['PEAK'], 'other case' => ['peak']])
-    ->throws(PricingFailed::class, 'enhanced-pricing.pricing.billing-code-is-product');
+    ->throws(PricingFailed::class, 'extended-service-rates.pricing.billing-code-is-product');
 
 test('a product whose code differs from the rate\'s own only in case is still another product', function () {
     $twin    = ['code' => 'tiered', 'name' => 'Lowercase twin'];
     $profile = Profiles::append(BillingProfiles::profile(), 'products', $twin);
 
     Orders::price(['profile' => $profile, 'row' => Orders::ROW_1 + ['billing_code' => 'tiered']]);
-})->throws(PricingFailed::class, 'enhanced-pricing.pricing.billing-code-is-product');
+})->throws(PricingFailed::class, 'extended-service-rates.pricing.billing-code-is-product');
 
 test('a billing code may be the service rate\'s own product code', function () {
     $row   = Orders::ROW_1 + ['billing_code' => 'TIERED'];
@@ -116,7 +116,7 @@ test('a billing code may be the service rate\'s own product code', function () {
 });
 
 test('lines with the same product, name and amount but different billing codes stay apart', function () {
-    $book = new Fleetbase\EnhancedPricing\Pricing\LineBook('USD');
+    $book = new Fleetbase\ExtendedServiceRates\Pricing\LineBook('USD');
     $book->add([
         ['product' => 'P', 'billing_code' => 'A', 'name' => 'N', 'quantity' => 1, 'unit' => 100, 'source' => 's:1'],
         ['product' => 'P', 'billing_code' => 'B', 'name' => 'N', 'quantity' => 1, 'unit' => 100, 'source' => 's:2'],
@@ -147,7 +147,7 @@ test('the billing code column must be a text column of the service rate\'s table
     $problems = (new ProfileValidator())->check(Profiles::set(BillingProfiles::profile(), $path, $value));
 
     expect(array_map(static fn ($problem): array => [$problem->path, $problem->key], $problems))
-        ->toContain([$path, "enhanced-pricing.profile.$key"]);
+        ->toContain([$path, "extended-service-rates.profile.$key"]);
 })->with([
     'unknown column'     => [0, 'nope', 'unknown-reference'],
     'money column'       => [0, 'first', 'column-wrong-type'],
@@ -211,7 +211,7 @@ test('a version adding a product with a route\'s billing code marks the route st
     Stores::for()->addVersion($profile->refresh(), $next, acceptStale: true);
 
     expect(RateListRow::query()->find($row->uuid)?->problems[0]['key'] ?? null)
-        ->toBe('enhanced-pricing.store.row-billing-code-is-product');
+        ->toBe('extended-service-rates.store.row-billing-code-is-product');
 });
 
 test('a route row with a billing code saves', function () {
@@ -238,5 +238,5 @@ test('a version that starts reading billing codes marks routes without one stale
     Stores::for()->addVersion($profile->refresh(), BillingProfiles::profile(), acceptStale: true);
 
     expect(RateListRow::query()->find($row->uuid)?->problems[0]['key'] ?? null)
-        ->toBe('enhanced-pricing.store.row-missing-value');
+        ->toBe('extended-service-rates.store.row-missing-value');
 });

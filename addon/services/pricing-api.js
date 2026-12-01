@@ -4,7 +4,7 @@ import Service, { inject as service } from '@ember/service';
 // the server's body, which carries `refused` (not-found, invalid, outdated, stale, large-change,
 // forbidden); fetch's rawError keeps the body but not the status. Anything else, such as a
 // network failure, becomes { refused: 'error', message }.
-export const NAMESPACE = 'enhanced-pricing/int/v1';
+export const NAMESPACE = 'extended-service-rates/int/v1';
 
 const OPTIONS = { namespace: NAMESPACE, rawError: true };
 
@@ -56,6 +56,23 @@ export default class PricingApiService extends Service {
         },
         holidays: (country, region, years) => this.get(`admin/holiday-calendars/${this.segment(country)}`, { region, years: years.join(',') }),
     };
+
+    // The order form's inputs (GET admin/order-form-options): { enabled, service_rates: [{ key, name }],
+    // rows: [{ uuid, label }] (the customer's rate-list rows, empty without a customer or rows),
+    // attributes: [{ key, label, type }] }.
+    orderFormOptions(customerUuid) {
+        return this.get('admin/order-form-options', { customer: customerUuid ?? '' });
+    }
+
+    // The default profile settings (GET/PUT admin/settings): { default_profile: key|null,
+    // order_pricing_enabled, profiles: [{ key, name }] }. A save takes either or both of the first two.
+    settings() {
+        return this.get('admin/settings');
+    }
+
+    saveSettings(body) {
+        return this.put('admin/settings', body);
+    }
 
     segment(value) {
         return encodeURIComponent(String(value));

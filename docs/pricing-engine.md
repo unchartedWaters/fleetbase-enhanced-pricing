@@ -1,6 +1,6 @@
 # Pricing engine
 
-The engine prices one order from a pricing profile. It is a plain PHP class:
+The engine prices one order from a profile. It is a plain PHP class:
 it reads nothing from the database, calls no service and saves nothing. The
 caller gathers everything the order is priced from, and the same request
 always gives the same lines. The profile's JSON is described in
@@ -10,14 +10,14 @@ always gives the same lines. The profile's JSON is described in
 
 The example profile in
 [`server/tests/Fixtures/example-profile.json`](../server/tests/Fixtures/example-profile.json)
-has a per-meter service rate, `distance`. This prices a 7 km order with one
+has a per-meter rate method, `distance`. This prices a 7 km order with one
 42 kg entity, picked up in Toronto on a Wednesday:
 
 ```php
-use Fleetbase\EnhancedPricing\Pricing\EntityInput;
-use Fleetbase\EnhancedPricing\Pricing\PricingEngine;
-use Fleetbase\EnhancedPricing\Pricing\PricingFailed;
-use Fleetbase\EnhancedPricing\Pricing\PricingRequest;
+use Fleetbase\ExtendedServiceRates\Pricing\EntityInput;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingEngine;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingRequest;
 
 $request = new PricingRequest(
     profile: $profile,
@@ -83,7 +83,7 @@ try {
 }
 ```
 
-The 7 km is raised to the service rate's 10 km minimum: 10 × $2.10 plus the $14.00
+The 7 km is raised to the rate method's 10 km minimum: 10 × $2.10 plus the $14.00
 base fee is $35.00. The parcel fee charges $0.40 for each of the 12 kg over
 30 kg. The percentage subtotal fee is 11% of the lines for the products it
 names, which leave out distance, so it is 11% of the parcel fee's $4.80:
@@ -97,7 +97,7 @@ skipped for distance orders, and the other requires the additional fee.
 | Argument | Meaning |
 | --- | --- |
 | `profile` | the profile as saved, decoded from JSON |
-| `serviceRate` | the key of the service rate the order uses |
+| `serviceRate` | the key of the rate method the order uses |
 | `pickupAt` | the pickup time, in any timezone |
 | `timezone` | the pickup place's IANA timezone, such as `America/Toronto`; `EST` or `+05:00` stops pricing |
 | `entities` | a list of `EntityInput`, in the order's order |
@@ -149,9 +149,9 @@ In this order, the engine:
 3. checks the timezone;
 4. applies the overrides and the dated changes in effect on the pricing date,
    and checks the result again;
-5. finds the service rate, which must be enabled and, when the customer has
+5. finds the rate method, which must be enabled and, when the customer has
    `allowed_service_rates`, one of them;
-6. checks the row against the service rate's rate structure;
+6. checks the row against the rate method's rate structure;
 7. checks the order's attributes and entities.
 
 The first problem stops pricing with a `PricingFailed`. When the overrides or
@@ -171,7 +171,7 @@ it, such as `fee:heavy`. A line's `amount()` is always quantity × unit amount,
 so an invoice can show the line as it is.
 
 The billing code is the code the line is billed under. It is the product's
-code, except on the service fee lines of a service rate with a
+code, except on the service fee lines of a rate method with a
 `billing_code_column`, which take the route's own code from the rate list row
 (see [Profile format](profile-format.md#billing-codes-from-the-rate-list-row)).
 Fees match lines by product, never by billing code.
@@ -188,8 +188,8 @@ quote, it lets a price be explained later.
 
 ## Errors
 
-`PricingFailed` has a `key` under `enhanced-pricing.pricing` and `params`
-that name what was wrong. A rule, charge, service rate or attribute is named
+`PricingFailed` has a `key` under `extended-service-rates.pricing` and `params`
+that name what was wrong. A rule, charge, rate method or attribute is named
 by its `name`, with `rule_key` beside it where the key is needed. Errors
 raised while reading the order also carry the `customer`, `rate_list` and `row`
 labels, and the messages use them. The English text for each key is in
@@ -200,9 +200,9 @@ The profile checks can also be run alone, to show every problem before a
 profile is saved:
 
 ```php
-use Fleetbase\EnhancedPricing\Profile\ChangeValidator;
-use Fleetbase\EnhancedPricing\Profile\OverrideValidator;
-use Fleetbase\EnhancedPricing\Profile\ProfileValidator;
+use Fleetbase\ExtendedServiceRates\Profile\ChangeValidator;
+use Fleetbase\ExtendedServiceRates\Profile\OverrideValidator;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
 
 $problems = (new ProfileValidator())->check($profile);
 $problems = (new OverrideValidator())->check($profile, $overrides);
@@ -210,9 +210,9 @@ $problems = (new ChangeValidator())->check($profile, $changes);
 ```
 
 Each `Problem` has the `path` of the value, a translation `key` under
-`enhanced-pricing.profile` and its `params`. An `expected` parameter is a type
-code with its text under `enhanced-pricing.types`, and a `kind` parameter a
-code with its text under `enhanced-pricing.kinds`: show that text, not the
+`extended-service-rates.profile` and its `params`. An `expected` parameter is a type
+code with its text under `extended-service-rates.types`, and a `kind` parameter a
+code with its text under `extended-service-rates.kinds`: show that text, not the
 code.
 
 ## Money

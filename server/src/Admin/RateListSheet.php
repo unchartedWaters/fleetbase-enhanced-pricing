@@ -1,11 +1,11 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Admin;
+namespace Fleetbase\ExtendedServiceRates\Admin;
 
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
-use Fleetbase\EnhancedPricing\Store\StoreRefused;
-use Fleetbase\EnhancedPricing\Support\MinorUnits;
+use Fleetbase\ExtendedServiceRates\Store\StoreRefused;
+use Fleetbase\ExtendedServiceRates\Support\MinorUnits;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Reader\IReadFilter;

@@ -90,7 +90,7 @@ export function minorToDecimal(amount, currency) {
 }
 
 export function decimalToMinor(input, currency) {
-    return parseScaled(input, minorUnits(currency), 'enhanced-pricing.console.input.money-invalid');
+    return parseScaled(input, minorUnits(currency), 'extended-service-rates.console.input.money-invalid');
 }
 
 export function basisPointsToPercent(points) {
@@ -98,7 +98,7 @@ export function basisPointsToPercent(points) {
 }
 
 export function percentToBasisPoints(input) {
-    return parseScaled(input, 2, 'enhanced-pricing.console.input.percent-invalid');
+    return parseScaled(input, 2, 'extended-service-rates.console.input.percent-invalid');
 }
 
 export function formatMoney(amount, currency) {

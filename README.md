@@ -1,12 +1,12 @@
-# Fleetbase Enhanced Pricing
+# Fleetbase Extended Service Rates
 
-Enhanced Pricing is a [Fleetbase](https://www.fleetbase.io) extension that
-prices Fleet-Ops orders from pricing profiles. A profile describes a
-business's products, service rates, fees, subtotal fees and manual charges as
+Extended Service Rates is a [Fleetbase](https://www.fleetbase.io) extension that
+prices Fleet-Ops orders from profiles. A profile describes a
+business's products, rate methods, fees, subtotal fees and manual charges as
 configuration. Each customer can have their own rate lists and overrides, and
 any global value can change on a date set ahead of time.
 
-The extension names no business's products. Every product, service rate and fee
+The extension names no business's products. Every product, rate method and fee
 is configuration, so the same code prices a courier, a moving company or a
 rental business.
 
@@ -24,7 +24,7 @@ From the Fleetbase directory, install the extension from the Fleetbase
 registry:
 
 ```bash
-flb install @unchartedwaters/enhanced-pricing-engine
+flb install @unchartedwaters/extended-service-rates-engine
 ```
 
 `flb install` only adds the packages. From the Fleetbase API directory, run
@@ -32,8 +32,8 @@ flb install @unchartedwaters/enhanced-pricing-engine
 (both are part of Fleetbase's `api/deploy.sh`), then rebuild or restart the
 console so it includes the engine.
 
-An administrator then gives the `enhanced-pricing` permissions to roles or
-users in the console's IAM settings. Pricing appears in the console header,
+An administrator then gives the `extended-service-rates` permissions to roles or
+users in the console's IAM settings. Extended Service Rates appears in the console header,
 or under its "⋯" menu when the header is full.
 
 The rest of setup, including the permissions, is in
@@ -48,7 +48,7 @@ The rest of setup, including the permissions, is in
   row, in exact arithmetic, into invoice lines with quantities and unit
   amounts.
 - The tables that store profiles and their versions, customers, rate lists and
-  dated changes, and the console's **Pricing** page: profiles and their
+  dated changes, and the console's **Extended Service Rates** page: profiles and their
   versions, the profile editor, subtotal fees and their dated changes, each
   customer's overrides (read-only) and rate lists (rows can be edited, imported
   and exported), and a quote preview.
@@ -58,6 +58,21 @@ The rest of setup, including the permissions, is in
 
 Pricing orders as they are made, and the order form and order details
 screens, arrive in later releases.
+
+## How it fits with Service Rates
+
+Fleetbase already has Service Rates, its built-in pricing structures. Extended
+Service Rates adds to them; it does not replace them.
+
+- An order priced by this extension appears in the quote list as "Extended
+  Service Rates", next to the built-in Service Rates.
+- A company has one default profile. Customers on it are priced from it.
+- A customer can be an exception: put on another profile, or given overrides
+  and a rate list of their own.
+- When someone explicitly picks a built-in Service Rate, that pick always wins
+  and the extension does not price the order.
+- Inside a profile, the way the main delivery charge is worked out is called a
+  rate method, so it is not confused with Fleetbase's Service Rates.
 
 ## Documentation
 

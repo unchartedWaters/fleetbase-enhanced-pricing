@@ -1,8 +1,8 @@
 <div class="mb-3 flex flex-wrap items-center gap-4 text-sm">
-    <input type="search" class="form-input form-input-sm w-64" value={{this.text}} placeholder={{t "enhanced-pricing.console.customers.search"}} aria-label={{t "enhanced-pricing.console.customers.search"}} data-test-search {{on "input" this.search}} {{on "keydown" this.searchKey}} />
+    <input type="search" class="form-input form-input-sm w-64" value={{this.text}} placeholder={{t "extended-service-rates.console.customers.search"}} aria-label={{t "extended-service-rates.console.customers.search"}} data-test-search {{on "input" this.search}} {{on "keydown" this.searchKey}} />
     <label class="flex items-center">
         <input type="checkbox" class="form-checkbox mr-1" checked={{@stale}} data-test-stale-only {{on "change" this.toggleStale}} />
-        {{t "enhanced-pricing.console.customers.stale-only"}}
+        {{t "extended-service-rates.console.customers.stale-only"}}
     </label>
 </div>
 {{#if this.page.customers.length}}
@@ -12,13 +12,13 @@
                 <tr>
                     <th class="px-3 py-2 text-left" aria-sort={{if this.descending "descending" "ascending"}}>
                         <button type="button" class="font-semibold hover:underline" data-test-sort {{on "click" this.toggleSort}}>
-                            {{t "enhanced-pricing.console.customers.name"}}
+                            {{t "extended-service-rates.console.customers.name"}}
                             <span aria-hidden="true">{{if this.descending "▼" "▲"}}</span>
                         </button>
                     </th>
-                    <th class="px-3 py-2 text-right">{{t "enhanced-pricing.console.customers.overrides"}}</th>
-                    <th class="px-3 py-2 text-right">{{t "enhanced-pricing.console.customers.rate-lists"}}</th>
-                    <th class="px-3 py-2 text-left">{{t "enhanced-pricing.console.customers.checked"}}</th>
+                    <th class="px-3 py-2 text-right">{{t "extended-service-rates.console.customers.overrides"}}</th>
+                    <th class="px-3 py-2 text-right">{{t "extended-service-rates.console.customers.rate-lists"}}</th>
+                    <th class="px-3 py-2 text-left">{{t "extended-service-rates.console.customers.checked"}}</th>
                 </tr>
             </thead>
             <tbody>
@@ -26,15 +26,18 @@
                     <tr data-test-customer={{customer.uuid}}>
                         <td class="px-3 py-2">
                             <button type="button" class="font-semibold text-blue-600 hover:underline dark:text-blue-400" data-test-open {{on "click" (fn (optional @onOpen) customer.uuid)}}>
-                                {{or customer.name (t "enhanced-pricing.console.unknown-person")}}
+                                {{or customer.name (t "extended-service-rates.console.unknown-person")}}
                             </button>
+                            {{#if customer.uses_default}}
+                                <span class="ml-2 rounded bg-blue-100 px-1.5 text-xs text-blue-900 dark:bg-blue-900 dark:text-blue-100" data-test-default-profile>{{t "extended-service-rates.customers.default-profile"}}</span>
+                            {{/if}}
                         </td>
                         <td class="px-3 py-2 text-right" data-test-overrides>{{customer.overrides}}</td>
                         <td class="px-3 py-2 text-right" data-test-rate-lists>{{customer.rate_lists}}</td>
                         <td class="px-3 py-2">
-                            {{t "enhanced-pricing.console.customers.checked-version" number=customer.checked_version}}
+                            {{t "extended-service-rates.console.customers.checked-version" number=customer.checked_version}}
                             {{#if customer.problems}}
-                                <span class="ml-2 rounded bg-yellow-100 px-1.5 text-xs text-yellow-900 dark:bg-yellow-900 dark:text-yellow-100" data-test-stale>{{t "enhanced-pricing.console.customers.stale"}}</span>
+                                <span class="ml-2 rounded bg-yellow-100 px-1.5 text-xs text-yellow-900 dark:bg-yellow-900 dark:text-yellow-100" data-test-stale>{{t "extended-service-rates.console.customers.stale"}}</span>
                             {{/if}}
                         </td>
                     </tr>
@@ -43,19 +46,19 @@
         </table>
     </div>
 {{else if this.showPaging}}
-    <p class="py-6 text-sm text-gray-600 dark:text-gray-300" data-test-past-end>{{t "enhanced-pricing.console.customers.past-end"}}</p>
+    <p class="py-6 text-sm text-gray-600 dark:text-gray-300" data-test-past-end>{{t "extended-service-rates.console.customers.past-end"}}</p>
 {{else}}
-    <p class="py-6 text-sm text-gray-600 dark:text-gray-300" data-test-empty>{{t (if this.filtered "enhanced-pricing.console.customers.no-match" "enhanced-pricing.console.customers.empty")}}</p>
+    <p class="py-6 text-sm text-gray-600 dark:text-gray-300" data-test-empty>{{t (if this.filtered "extended-service-rates.console.customers.no-match" "extended-service-rates.console.customers.empty")}}</p>
 {{/if}}
 {{#if this.showPaging}}
     <div class="mt-3 flex items-center space-x-2 text-sm" data-test-paging>
         {{#if this.page.customers.length}}
-            <span>{{t "enhanced-pricing.console.paging" from=this.from to=this.to total=this.page.total}}</span>
+            <span>{{t "extended-service-rates.console.paging" from=this.from to=this.to total=this.page.total}}</span>
         {{/if}}
-        <Button @size="xs" @icon="chevron-left" @disabled={{not this.hasPrevious}} @onClick={{fn (optional @onPage) this.previous}} aria-label={{t "enhanced-pricing.console.customers.previous-page"}} data-test-previous />
-        <Button @size="xs" @icon="chevron-right" @disabled={{not this.hasNext}} @onClick={{fn (optional @onPage) this.next}} aria-label={{t "enhanced-pricing.console.customers.next-page"}} data-test-next />
+        <Button @size="xs" @icon="chevron-left" @disabled={{not this.hasPrevious}} @onClick={{fn (optional @onPage) this.previous}} aria-label={{t "extended-service-rates.console.customers.previous-page"}} data-test-previous />
+        <Button @size="xs" @icon="chevron-right" @disabled={{not this.hasNext}} @onClick={{fn (optional @onPage) this.next}} aria-label={{t "extended-service-rates.console.customers.next-page"}} data-test-next />
         {{#if this.hasPrevious}}
-            <Button @size="xs" @text={{t "enhanced-pricing.console.customers.first-page"}} @onClick={{fn (optional @onPage) 1}} data-test-first />
+            <Button @size="xs" @text={{t "extended-service-rates.console.customers.first-page"}} @onClick={{fn (optional @onPage) 1}} data-test-first />
         {{/if}}
     </div>
 {{/if}}

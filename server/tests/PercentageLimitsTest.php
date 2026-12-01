@@ -1,7 +1,7 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Tests\Support\Orders;
-use Fleetbase\EnhancedPricing\Tests\Support\Profiles;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 
 // A percentage fee with a cap ("10% up to $100") or a floor and a cap ("$10 minimum, 5%, up to
 // $50"). The percentage is worked out exactly and rounded once, half up, to the minor unit; the

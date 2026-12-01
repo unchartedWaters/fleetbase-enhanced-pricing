@@ -1,13 +1,13 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Models\CrossCompanyReference;
-use Fleetbase\EnhancedPricing\Models\DatedChange;
-use Fleetbase\EnhancedPricing\Models\ImmutableRecord;
-use Fleetbase\EnhancedPricing\Models\ManualCharge;
-use Fleetbase\EnhancedPricing\Models\ProfileVersion;
-use Fleetbase\EnhancedPricing\Tests\Support\Database;
-use Fleetbase\EnhancedPricing\Tests\Support\Profiles;
-use Fleetbase\EnhancedPricing\Tests\Support\Stores;
+use Fleetbase\ExtendedServiceRates\Models\CrossCompanyReference;
+use Fleetbase\ExtendedServiceRates\Models\DatedChange;
+use Fleetbase\ExtendedServiceRates\Models\ImmutableRecord;
+use Fleetbase\ExtendedServiceRates\Models\ManualCharge;
+use Fleetbase\ExtendedServiceRates\Models\ProfileVersion;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Database;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Stores;
 use Illuminate\Database\Capsule\Manager as Capsule;
 use Illuminate\Database\QueryException;
 
@@ -141,7 +141,7 @@ test('unique keys hold in the database', function (string $table, array $duplica
 
     expect(fn () => Capsule::table($table)->insert($row))->toThrow(QueryException::class, 'UNIQUE constraint failed');
 })->with([
-    'profile key per company' => ['enhanced_pricing_profiles', [
+    'profile key per company' => ['extended_service_rates_profiles', [
         'uuid'            => 'p2',
         'company_uuid'    => ['profile', 'company_uuid'],
         'key'             => 'main',
@@ -150,33 +150,33 @@ test('unique keys hold in the database', function (string $table, array $duplica
         'distance_unit'   => 'km',
         'current_version' => 1,
     ]],
-    'version per profile' => ['enhanced_pricing_profile_versions', [
+    'version per profile' => ['extended_service_rates_profile_versions', [
         'uuid'         => 'v2',
         'company_uuid' => ['profile', 'company_uuid'],
         'profile_uuid' => ['profile', 'uuid'],
         'version'      => 1,
         'definition'   => '{}',
     ]],
-    'customer per company' => ['enhanced_pricing_customers', [
+    'customer per company' => ['extended_service_rates_customers', [
         'uuid'          => 'c2',
         'company_uuid'  => ['customer', 'company_uuid'],
         'customer_uuid' => ['customer', 'customer_uuid'],
         'profile_uuid'  => ['profile', 'uuid'],
     ]],
-    'rate list label per customer' => ['enhanced_pricing_rate_lists', [
+    'rate list label per customer' => ['extended_service_rates_rate_lists', [
         'uuid'                  => 'k2',
         'company_uuid'          => ['rateList', 'company_uuid'],
         'pricing_customer_uuid' => ['customer', 'uuid'],
         'label'                 => 'Main branch',
     ]],
-    'row key per rate list and table' => ['enhanced_pricing_rate_list_rows', [
+    'row key per rate list and table' => ['extended_service_rates_rate_list_rows', [
         'uuid'            => 'r2',
         'company_uuid'    => ['row', 'company_uuid'],
         'rate_list_uuid'  => ['rateList', 'uuid'],
         'table_key'       => 'rows',
         'row_key'         => ['row', 'row_key'],
     ]],
-    'live change per path and date' => ['enhanced_pricing_dated_changes', [
+    'live change per path and date' => ['extended_service_rates_dated_changes', [
         'uuid'           => 'd2',
         'company_uuid'   => ['change', 'company_uuid'],
         'profile_uuid'   => ['profile', 'uuid'],
@@ -199,7 +199,7 @@ test('cancelled changes never block their date', function () {
         'added_at'       => '2026-11-02 12:00:00',
         'live'           => null,
     ];
-    Capsule::table('enhanced_pricing_dated_changes')->insert([$base + ['uuid' => 'd2'], $base + ['uuid' => 'd3']]);
+    Capsule::table('extended_service_rates_dated_changes')->insert([$base + ['uuid' => 'd2'], $base + ['uuid' => 'd3']]);
 
     expect(DatedChange::query()->count())->toBe(3);
 });
@@ -219,9 +219,9 @@ test('deleting a company row removes every pricing row of that company only', fu
 test('a profile with versions, charges or dated changes cannot be hard deleted', function () {
     $a = Stores::everything('a');
 
-    expect(fn () => Capsule::table('enhanced_pricing_profiles')->where('uuid', $a['profile']->uuid)->delete())
+    expect(fn () => Capsule::table('extended_service_rates_profiles')->where('uuid', $a['profile']->uuid)->delete())
         ->toThrow(QueryException::class)
-        ->and(fn () => Capsule::table('enhanced_pricing_profile_versions')->where('uuid', $a['version']->uuid)->delete())
+        ->and(fn () => Capsule::table('extended_service_rates_profile_versions')->where('uuid', $a['version']->uuid)->delete())
         ->toThrow(QueryException::class)
         ->and(ProfileVersion::query()->count())->toBe(1)
         ->and(ManualCharge::query()->count())->toBe(1)

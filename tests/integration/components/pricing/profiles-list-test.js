@@ -29,7 +29,7 @@ module('Integration | Component | pricing/profiles-list', (hooks) => {
 
         await render(hbs`<Pricing::ProfilesList @profiles={{this.profiles}} />`);
 
-        assert.dom('[data-test-empty]').hasText('No pricing profiles yet. Create one to start pricing orders.');
+        assert.dom('[data-test-empty]').hasText('No profiles yet. Create one to start pricing orders.');
     });
 
     test('the page says prices are before tax, which a QuickBooks sync adds to Ledger invoices', async function (assert) {

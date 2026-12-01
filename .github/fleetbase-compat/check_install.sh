@@ -10,9 +10,9 @@ compose=(docker compose --project-directory "$fleetbase" -f "$fleetbase/docker-c
 artisan() { "${compose[@]}" exec -T application php artisan "$@"; }
 fail() { echo "FAIL: $*"; exit 1; }
 
-"${compose[@]}" exec -T application composer show --no-ansi --format=json unchartedwaters/enhanced-pricing-api >/dev/null \
-    || fail "the API does not have unchartedwaters/enhanced-pricing-api"
-echo "ok   the API has unchartedwaters/enhanced-pricing-api"
+"${compose[@]}" exec -T application composer show --no-ansi --format=json unchartedwaters/extended-service-rates-api >/dev/null \
+    || fail "the API does not have unchartedwaters/extended-service-rates-api"
+echo "ok   the API has unchartedwaters/extended-service-rates-api"
 
 status="$(artisan migrate:status --no-ansi)"
 for file in "$extension"/server/migrations/*.php; do
@@ -25,17 +25,17 @@ if grep -qi pending <<<"$status"; then
 fi
 echo "ok   every extension migration ran and none are pending"
 
-routes="$(artisan route:list --no-ansi --path=enhanced-pricing)"
+routes="$(artisan route:list --no-ansi --path=extended-service-rates)"
 expected="$(grep -cE "\\\$router->(get|post|put|patch|delete)\\(" "$extension/server/src/routes.php")"
-found="$(grep -c 'enhanced-pricing/int/v1/' <<<"$routes" || true)"
-[ "$found" = "$expected" ] || { echo "$routes"; fail "expected $expected enhanced-pricing routes, found $found"; }
-echo "ok   all $expected enhanced-pricing routes are registered"
+found="$(grep -c 'extended-service-rates/int/v1/' <<<"$routes" || true)"
+[ "$found" = "$expected" ] || { echo "$routes"; fail "expected $expected extended-service-rates routes, found $found"; }
+echo "ok   all $expected extended-service-rates routes are registered"
 
 names="$("${compose[@]}" exec -T database mysql -N -uroot fleetbase -e \
-    "SELECT name FROM permissions WHERE name LIKE 'enhanced-pricing %' UNION ALL SELECT name FROM policies WHERE name LIKE 'EnhancedPricing%'")"
-for name in 'enhanced-pricing see extension' 'enhanced-pricing manage pricing-profile' \
-    'enhanced-pricing manage rate-list' 'enhanced-pricing manage manual-charge' \
-    EnhancedPricingManager EnhancedPricingRateLists; do
+    "SELECT name FROM permissions WHERE name LIKE 'extended-service-rates %' UNION ALL SELECT name FROM policies WHERE name LIKE 'ExtendedServiceRates%'")"
+for name in 'extended-service-rates see extension' 'extended-service-rates manage pricing-profile' \
+    'extended-service-rates manage rate-list' 'extended-service-rates manage manual-charge' \
+    ExtendedServiceRatesManager ExtendedServiceRatesRateLists; do
     grep -qxF "$name" <<<"$names" || { echo "$names"; fail "missing permission or policy: $name"; }
 done
 echo "ok   the extension's permissions and policies exist"

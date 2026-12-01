@@ -1,12 +1,12 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Models\CrossCompanyReference;
-use Fleetbase\EnhancedPricing\Models\DatedChange;
-use Fleetbase\EnhancedPricing\Models\ImmutableRecord;
-use Fleetbase\EnhancedPricing\Store\StoreRefused;
-use Fleetbase\EnhancedPricing\Tests\Support\Database;
-use Fleetbase\EnhancedPricing\Tests\Support\Profiles;
-use Fleetbase\EnhancedPricing\Tests\Support\Stores;
+use Fleetbase\ExtendedServiceRates\Models\CrossCompanyReference;
+use Fleetbase\ExtendedServiceRates\Models\DatedChange;
+use Fleetbase\ExtendedServiceRates\Models\ImmutableRecord;
+use Fleetbase\ExtendedServiceRates\Store\StoreRefused;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Database;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Stores;
 
 // Storing, replacing and cancelling dated changes. "Today" is 2026-11-02 in the profile's
 // scheduling timezone, UTC.
@@ -218,7 +218,7 @@ test('overrides that break the profile with a change already stored are refused,
         Stores::customer('a', $profile, ['fees.heavy.maximum' => 3000]);
         throw new RuntimeException('The overrides were accepted.');
     } catch (StoreRefused $e) {
-        expect($e->problems[0]->key)->toBe('enhanced-pricing.store.override-breaks-change')
+        expect($e->problems[0]->key)->toBe('extended-service-rates.store.override-breaks-change')
             ->and($e->problems[0]->params['date'])->toBe('2027-06-01')
             ->and($e->problems[0]->params['customer'])->toBe(Database::customer('a'));
     }

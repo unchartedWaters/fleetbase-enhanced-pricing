@@ -1,6 +1,6 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Models;
+namespace Fleetbase\ExtendedServiceRates\Models;
 
 /**
  * One of a customer's rate lists, for example one per branch or site.
@@ -13,7 +13,7 @@ final class RateList extends PricingModel
 {
     protected const PARENTS = ['pricing_customer_uuid' => Customer::class];
 
-    protected $table = 'enhanced_pricing_rate_lists';
+    protected $table = 'extended_service_rates_rate_lists';
 
     protected $fillable = ['company_uuid', 'pricing_customer_uuid', 'label', 'meta'];
 

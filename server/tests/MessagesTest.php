@@ -1,14 +1,14 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Admin\ProfileForm;
-use Fleetbase\EnhancedPricing\Pricing\ManualChargeInput;
-use Fleetbase\EnhancedPricing\Profile\InvalidProfile;
-use Fleetbase\EnhancedPricing\Profile\Problem;
-use Fleetbase\EnhancedPricing\Profile\ProfileValidator;
-use Fleetbase\EnhancedPricing\Tests\Support\BillingProfiles;
-use Fleetbase\EnhancedPricing\Tests\Support\Messages;
-use Fleetbase\EnhancedPricing\Tests\Support\Orders;
-use Fleetbase\EnhancedPricing\Tests\Support\Profiles;
+use Fleetbase\ExtendedServiceRates\Admin\ProfileForm;
+use Fleetbase\ExtendedServiceRates\Pricing\ManualChargeInput;
+use Fleetbase\ExtendedServiceRates\Profile\InvalidProfile;
+use Fleetbase\ExtendedServiceRates\Profile\Problem;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
+use Fleetbase\ExtendedServiceRates\Tests\Support\BillingProfiles;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Messages;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 
 // The messages people see: every key has English text, every placeholder in that text gets a
 // value, and each message names the right cause.
@@ -107,7 +107,7 @@ test('profile problems fill every placeholder, with types and kinds in plain wor
     'an unknown service rate'     => [
         'attributes.0.required_for',
         ['nope'],
-        'There is no service rate named nope.',
+        'There is no rate method named nope.',
     ],
 ]);
 
@@ -198,7 +198,7 @@ test('a pricing message fills every placeholder', function (array $price, string
     ],
     'an invalid profile'                     => [
         [fn () => Orders::price(['profile' => Profiles::set(Profiles::example(), 'currency', 'cad')])],
-        "The pricing profile isn't valid. Problems found: 1.",
+        "The profile isn't valid. Problems found: 1.",
     ],
 ]);
 
@@ -246,12 +246,12 @@ test('a profile made invalid by overrides and changes together is named by rule 
         'changes'   => [['path' => 'fees.heavy.minimum', 'value' => 5000, 'effective_from' => '2027-01-01']],
     ]));
 
-    expect($failed->key)->toBe('enhanced-pricing.pricing.profile-invalid-for-order')
+    expect($failed->key)->toBe('extended-service-rates.pricing.profile-invalid-for-order')
         ->and($failed->params['path'])->toStartWith('fees.heavy.');
 });
 
 /**
- * The whole text keys the console's templates and code name, under enhanced-pricing.console.
+ * The whole text keys the console's templates and code name, under extended-service-rates.console.
  *
  * @return list<string>
  */
@@ -262,7 +262,7 @@ function consoleKeys(): array
     foreach ($files as $file) {
         if ($file->isFile() && in_array($file->getExtension(), ['hbs', 'js'], true)) {
             $source = (string) file_get_contents($file->getPathname());
-            preg_match_all('/enhanced-pricing\.console\.[a-z0-9.-]*+/', $source, $found);
+            preg_match_all('/extended-service-rates\.console\.[a-z0-9.-]*+/', $source, $found);
             // A key ending in a dot is the start of one made in the template, checked below.
             $keys = [...$keys, ...array_filter($found[0], static fn (string $key) => !str_ends_with($key, '.'))];
         }
@@ -288,48 +288,48 @@ function hasText(array $tree, string $key): bool
 }
 
 test('every console text has English text, including each section, variant and choice', function () {
-    $all  = ['enhanced-pricing' => Messages::translations()];
+    $all  = ['extended-service-rates' => Messages::translations()];
     $spec = ProfileForm::spec();
     $keys = consoleKeys();
     foreach ($spec['sections'] as $section) {
-        $keys[] = 'enhanced-pricing.console.section.' . ($section['group'] ?? $section['key']);
+        $keys[] = 'extended-service-rates.console.section.' . ($section['group'] ?? $section['key']);
         if (isset($section['group'])) {
-            $keys[] = 'enhanced-pricing.console.fee-group.' . $section['key'];
-            $keys[] = 'enhanced-pricing.console.fee-group-help.' . $section['key'];
+            $keys[] = 'extended-service-rates.console.fee-group.' . $section['key'];
+            $keys[] = 'extended-service-rates.console.fee-group-help.' . $section['key'];
             foreach (array_keys($spec['kinds'][$section['kind']]['variants'] ?? []) as $variant) {
-                $keys[] = "enhanced-pricing.console.fee-type.{$section['key']}-$variant";
-                $keys[] = "enhanced-pricing.console.fee-type-help.{$section['key']}-$variant";
+                $keys[] = "extended-service-rates.console.fee-type.{$section['key']}-$variant";
+                $keys[] = "extended-service-rates.console.fee-type-help.{$section['key']}-$variant";
             }
         }
     }
     foreach ($spec['kinds'] as $kind) {
         foreach (array_keys($kind['variants'] ?? []) as $variant) {
-            $keys[] = "enhanced-pricing.console.variant.$variant";
+            $keys[] = "extended-service-rates.console.variant.$variant";
         }
         foreach ($kind['fields'] as $field) {
             foreach (array_keys($field['choices'] ?? []) as $choice) {
-                $keys[] = "enhanced-pricing.console.choice.$choice";
+                $keys[] = "extended-service-rates.console.choice.$choice";
             }
         }
         foreach ($kind['variants'] ?? [] as $fields) {
             foreach ($fields as $field) {
                 foreach (array_keys($field['choices'] ?? []) as $choice) {
-                    $keys[] = "enhanced-pricing.console.choice.$choice";
+                    $keys[] = "extended-service-rates.console.choice.$choice";
                 }
             }
         }
     }
     foreach (['upcoming', 'in-effect', 'stale', 'cancelled'] as $state) {
-        $keys[] = "enhanced-pricing.console.change-state.$state";
+        $keys[] = "extended-service-rates.console.change-state.$state";
     }
     foreach (['customer', 'row', 'dated_change'] as $kind) {
-        $keys[] = "enhanced-pricing.console.stale-kind.$kind";
+        $keys[] = "extended-service-rates.console.stale-kind.$kind";
     }
     foreach (range(1, 7) as $day) {
-        $keys[] = "enhanced-pricing.console.weekday.$day";
+        $keys[] = "extended-service-rates.console.weekday.$day";
     }
     foreach (['length', 'width', 'height'] as $side) {
-        $keys[] = "enhanced-pricing.console.preview.$side";
+        $keys[] = "extended-service-rates.console.preview.$side";
     }
 
     expect(count($keys))->toBeGreaterThan(150);

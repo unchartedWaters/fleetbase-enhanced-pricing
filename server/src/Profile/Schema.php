@@ -1,8 +1,8 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Profile;
+namespace Fleetbase\ExtendedServiceRates\Profile;
 
-use Fleetbase\EnhancedPricing\Support\Exact;
+use Fleetbase\ExtendedServiceRates\Support\Exact;
 
 /**
  * Checks a value against a small field description and returns it normalized: defaults filled

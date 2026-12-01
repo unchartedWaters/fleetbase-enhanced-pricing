@@ -11,7 +11,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('enhanced_pricing_rate_list_rows', function (Blueprint $table) {
+        Schema::create('extended_service_rates_rate_list_rows', function (Blueprint $table) {
             $table->uuid('uuid')->primary();
             $table->char('company_uuid', 36);
             $table->char('rate_list_uuid', 36);
@@ -27,13 +27,13 @@ return new class extends Migration {
             $table->foreign('company_uuid', 'ep_rows_company_fk')
                 ->references('uuid')->on('companies')->cascadeOnDelete();
             $table->foreign('rate_list_uuid', 'ep_rows_rate_list_fk')
-                ->references('uuid')->on('enhanced_pricing_rate_lists')->cascadeOnDelete();
+                ->references('uuid')->on('extended_service_rates_rate_lists')->cascadeOnDelete();
             $table->unique(['rate_list_uuid', 'table_key', 'row_key'], 'ep_rows_rate_list_table_key_unique');
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('enhanced_pricing_rate_list_rows');
+        Schema::dropIfExists('extended_service_rates_rate_list_rows');
     }
 };

@@ -8,7 +8,7 @@ module('Integration | Component | pricing/customers-list', (hooks) => {
 
     test('each customer shows its overrides, rate lists and whether it is stale', async function (assert) {
         this.page = fixture('customers');
-        this.page.customers[1].problems = [{ path: 'fees.heavy.minimum', key: 'enhanced-pricing.profile.unknown-override', params: { path: 'fees.heavy.minimum' } }];
+        this.page.customers[1].problems = [{ path: 'fees.heavy.minimum', key: 'extended-service-rates.profile.unknown-override', params: { path: 'fees.heavy.minimum' } }];
         this.opened = [];
         this.open = (uuid) => this.opened.push(uuid);
 
@@ -24,6 +24,17 @@ module('Integration | Component | pricing/customers-list', (hooks) => {
         await click(`[data-test-customer="${first.uuid}"] [data-test-open]`);
 
         assert.deepEqual(this.opened, [first.uuid]);
+    });
+
+    test('a customer on the default profile is badged', async function (assert) {
+        this.page = fixture('customers');
+        this.page.customers[0].uses_default = true;
+
+        await render(hbs`<Pricing::CustomersList @page={{this.page}} />`);
+
+        const [first, second] = this.page.customers;
+        assert.dom(`[data-test-customer="${first.uuid}"] [data-test-default-profile]`).hasText('Default profile');
+        assert.dom(`[data-test-customer="${second.uuid}"] [data-test-default-profile]`).doesNotExist();
     });
 
     test('a long list is paged', async function (assert) {

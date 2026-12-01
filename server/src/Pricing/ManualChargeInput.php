@@ -1,6 +1,6 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Pricing;
+namespace Fleetbase\ExtendedServiceRates\Pricing;
 
 /**
  * A manual charge on the order, in one of two shapes. A new charge is priced from the profile:

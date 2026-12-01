@@ -398,13 +398,13 @@ module('Integration | Component | pricing/profile-editor', (hooks) => {
             const fields = [...(kind.fields ?? []), ...Object.values(kind.variants ?? {}).flat()].map((field) => field.name);
             const keys = [...fields, ...(kind.discriminator || kind.variants ? [kind.discriminator ?? 'variant'] : [])];
             for (const name of keys) {
-                if (!intl.exists(`enhanced-pricing.console.help.${kindName}.${name}`) && !intl.exists(`enhanced-pricing.console.help.field.${name}`)) {
+                if (!intl.exists(`extended-service-rates.console.help.${kindName}.${name}`) && !intl.exists(`extended-service-rates.console.help.field.${name}`)) {
                     missing.push(`${kindName}.${name}`);
                 }
             }
         }
         for (const section of this.form.sections) {
-            if (!intl.exists(`enhanced-pricing.console.section-help.${section.key}`)) {
+            if (!intl.exists(`extended-service-rates.console.section-help.${section.key}`)) {
                 missing.push(`section ${section.key}`);
             }
         }

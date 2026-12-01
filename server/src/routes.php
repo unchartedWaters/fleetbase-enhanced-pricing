@@ -3,16 +3,19 @@
 use Illuminate\Support\Facades\Route;
 
 /*
-| The console's endpoints, under /enhanced-pricing/int/v1, behind Fleetbase's console session.
+| The console's endpoints, under /extended-service-rates/int/v1, behind Fleetbase's console session.
 | Fleetbase checks no permissions for these controllers, so each action asks Authorizer first.
 */
-Route::prefix('enhanced-pricing/int/v1')
-    ->namespace('Fleetbase\EnhancedPricing\Http\Controllers\Internal\v1')
+Route::prefix('extended-service-rates/int/v1')
+    ->namespace('Fleetbase\ExtendedServiceRates\Http\Controllers\Internal\v1')
     ->middleware(['fleetbase.protected'])
     ->group(function (Illuminate\Routing\Router $router) {
         $router->get('admin/form', 'ProfileController@form');
         $router->get('admin/holiday-calendars', 'HolidayCalendarController@index');
         $router->get('admin/holiday-calendars/{country}', 'HolidayCalendarController@show');
+        $router->get('admin/settings', 'SettingsController@show');
+        $router->put('admin/settings', 'SettingsController@update');
+        $router->get('admin/order-form-options', 'SettingsController@orderFormOptions');
         $router->get('admin/profiles', 'ProfileController@index');
         $router->post('admin/profiles', 'ProfileController@store');
         $router->get('admin/profiles/{key}', 'ProfileController@show');

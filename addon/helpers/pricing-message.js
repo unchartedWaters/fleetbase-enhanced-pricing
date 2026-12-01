@@ -1,7 +1,7 @@
 import Helper from '@ember/component/helper';
 import { inject as service } from '@ember/service';
 
-// A stored problem or pricing failure in words. Its key is under enhanced-pricing (profile,
+// A stored problem or pricing failure in words. Its key is under extended-service-rates (profile,
 // pricing, store, admin); an {expected} detail is a type code and a {kind} detail a kind code,
 // each shown with its own text (translations/en-us.yaml).
 export default class PricingMessageHelper extends Helper {
@@ -16,7 +16,7 @@ export default class PricingMessageHelper extends Helper {
             ['expected', 'types'],
             ['kind', 'kinds'],
         ]) {
-            const key = `enhanced-pricing.${folder}.${params[name]}`;
+            const key = `extended-service-rates.${folder}.${params[name]}`;
             if (typeof params[name] === 'string' && this.intl.exists(key)) {
                 params[name] = this.intl.t(key);
             }

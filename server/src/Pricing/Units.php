@@ -1,9 +1,9 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Pricing;
+namespace Fleetbase\ExtendedServiceRates\Pricing;
 
 use Brick\Math\BigRational;
-use Fleetbase\EnhancedPricing\Support\Exact;
+use Fleetbase\ExtendedServiceRates\Support\Exact;
 
 /**
  * Exact conversions between Fleet-Ops' units and the units a parcel fee or a distance rate is

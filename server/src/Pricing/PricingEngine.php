@@ -1,8 +1,8 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Pricing;
+namespace Fleetbase\ExtendedServiceRates\Pricing;
 
-use Fleetbase\EnhancedPricing\Profile\ProfileReferences as R;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileReferences as R;
 
 /**
  * Prices one order from its customer's profile, overrides, the dated changes in effect and the

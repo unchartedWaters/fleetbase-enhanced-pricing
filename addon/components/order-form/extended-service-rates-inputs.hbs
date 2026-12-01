@@ -1,0 +1,38 @@
+{{#if this.enabled}}
+    <div class="mt-4 space-y-3" data-test-esr-inputs>
+        {{#if (gt this.serviceRates.length 1)}}
+            <div>
+                <label class="text-sm font-semibold text-gray-700 dark:text-gray-200" for="esr-service-rate">{{t "extended-service-rates.order-form.service-rate"}}</label>
+                <select id="esr-service-rate" class="form-select form-input-sm w-full" data-test-esr-service-rate {{on "change" this.setServiceRate}}>
+                    <option value="" selected={{eq this.serviceRate ""}}>{{t "extended-service-rates.order-form.choose"}}</option>
+                    {{#each this.serviceRates as |rate|}}
+                        <option value={{rate.key}} selected={{eq rate.key this.serviceRate}}>{{rate.name}}</option>
+                    {{/each}}
+                </select>
+            </div>
+        {{/if}}
+        {{#if this.rows.length}}
+            <div>
+                <label class="text-sm font-semibold text-gray-700 dark:text-gray-200" for="esr-row">{{t "extended-service-rates.order-form.route-row"}}</label>
+                <select id="esr-row" class="form-select form-input-sm w-full" data-test-esr-row {{on "change" this.setRow}}>
+                    <option value="" selected={{eq this.row ""}}>{{t "extended-service-rates.order-form.choose"}}</option>
+                    {{#each this.rows as |row|}}
+                        <option value={{row.uuid}} selected={{eq row.uuid this.row}}>{{row.label}}</option>
+                    {{/each}}
+                </select>
+            </div>
+        {{/if}}
+        {{#each this.optionAttributes as |attribute|}}
+            <div>
+                <label class="text-sm font-semibold text-gray-700 dark:text-gray-200" for="esr-attribute-{{attribute.key}}">{{attribute.label}}</label>
+                <input
+                    id="esr-attribute-{{attribute.key}}"
+                    type={{if (eq attribute.type "number") "number" "text"}}
+                    class="form-input form-input-sm w-full"
+                    data-test-esr-attribute={{attribute.key}}
+                    {{on "input" (fn this.setAttribute attribute)}}
+                />
+            </div>
+        {{/each}}
+    </div>
+{{/if}}

@@ -1,7 +1,7 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Admin\AdminRefused;
-use Fleetbase\EnhancedPricing\Admin\RateListSheet;
+use Fleetbase\ExtendedServiceRates\Admin\AdminRefused;
+use Fleetbase\ExtendedServiceRates\Admin\RateListSheet;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
@@ -56,7 +56,7 @@ function refusedKeys(Closure $call): array
     try {
         $call();
     } catch (AdminRefused $refused) {
-        return array_map(static fn (array $p) => str_replace('enhanced-pricing.', '', $p['key']), $refused->body['problems'] ?? []);
+        return array_map(static fn (array $p) => str_replace('extended-service-rates.', '', $p['key']), $refused->body['problems'] ?? []);
     }
 
     return [];

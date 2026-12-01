@@ -1,6 +1,6 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Models;
+namespace Fleetbase\ExtendedServiceRates\Models;
 
 /**
  * A row of one of the profile's rate structures, on a rate list. row_key is the SHA-256 of the key columns'
@@ -22,7 +22,7 @@ final class RateListRow extends PricingModel
 
     protected const FIXED = ['rate_list_uuid', 'table_key', 'row_key', 'key_values'];
 
-    protected $table = 'enhanced_pricing_rate_list_rows';
+    protected $table = 'extended_service_rates_rate_list_rows';
 
     protected $fillable = [
         'company_uuid',

@@ -7,7 +7,7 @@
 // login form, opens the Pricing page's profile list and the profile, then prices the worked
 // example on the quote preview page through its form, as a person would, and expects USD 40.33
 // (server/tests/WorkedExamplesTest.php). It fails on an uncaught error from the engine or an
-// enhanced-pricing request that fails. Screenshots and the browser console go to <output dir>.
+// extended-service-rates request that fails. Screenshots and the browser console go to <output dir>.
 // Needs Playwright (require('playwright')).
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -30,17 +30,17 @@ page.on('console', (message) => log.push(`[${message.type()}] ${message.text()}`
 page.on('pageerror', (error) => {
     const text = `${error.message}\n${error.stack ?? ''}`;
     log.push(`[pageerror] ${text}`);
-    if (/enhanced-pricing/i.test(text)) {
+    if (/extended-service-rates/i.test(text)) {
         problems.push(`uncaught error from the engine: ${error.message}`);
     }
 });
 page.on('request', (request) => {
-    if (request.url().includes('/enhanced-pricing/int/v1/admin/preview')) {
+    if (request.url().includes('/extended-service-rates/int/v1/admin/preview')) {
         previewBodies.push(request.postData());
     }
 });
 page.on('response', (response) => {
-    if (response.url().includes('/enhanced-pricing/int/v1/') && response.status() >= 400) {
+    if (response.url().includes('/extended-service-rates/int/v1/') && response.status() >= 400) {
         problems.push(`${response.request().method()} ${response.url()} answered ${response.status()}`);
     }
 });
@@ -59,14 +59,14 @@ try {
     ok('signed in to the console');
 
     step = 'profile list';
-    await page.goto(`${base}/enhanced-pricing/profiles`);
+    await page.goto(`${base}/extended-service-rates/profiles`);
     await page.getByText('Pricing profiles').first().waitFor();
     await page.getByText('CI example').first().waitFor();
     await shot('01-profiles');
     ok('the Pricing page lists the saved profile');
 
     step = 'profile';
-    await page.goto(`${base}/enhanced-pricing/profiles/ci-example`);
+    await page.goto(`${base}/extended-service-rates/profiles/ci-example`);
     await page.getByText('CI example').first().waitFor();
     await page.getByText('Version 1 of 1').first().waitFor();
     await page.getByText('Scheduling timezone').first().waitFor();
@@ -74,7 +74,7 @@ try {
     ok('the profile opens on its first version');
 
     step = 'quote preview';
-    await page.goto(`${base}/enhanced-pricing/preview`);
+    await page.goto(`${base}/extended-service-rates/preview`);
     const form = page.locator('[data-test-quote-preview]');
     await form.waitFor();
     await form.locator('[data-test-service-rate]').selectOption('distance');

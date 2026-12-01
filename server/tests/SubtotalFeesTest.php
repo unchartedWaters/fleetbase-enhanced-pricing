@@ -1,9 +1,9 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Pricing\ManualChargeInput;
-use Fleetbase\EnhancedPricing\Pricing\PricingFailed;
-use Fleetbase\EnhancedPricing\Tests\Support\Orders;
-use Fleetbase\EnhancedPricing\Tests\Support\Profiles;
+use Fleetbase\ExtendedServiceRates\Pricing\ManualChargeInput;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 
 // Subtotal fees, percentage and flat. Subtotal fees 0, 1 and 2 of the example profile are the
 // percentage one and flat fees A and B. Every fee and subtotal fee starts turned off.
@@ -108,7 +108,7 @@ test('a missing percentage stops pricing, or is skipped', function () {
     $profile = ($this->with)($this->profile, 0, ['percentage' => null]);
 
     expect(fn () => Orders::price(['profile' => $profile]))
-        ->toThrow(PricingFailed::class, 'enhanced-pricing.pricing.missing-amount');
+        ->toThrow(PricingFailed::class, 'extended-service-rates.pricing.missing-amount');
 
     $skipping = Profiles::set($profile, 'subtotal_fees.0.if_missing', 'skip');
 

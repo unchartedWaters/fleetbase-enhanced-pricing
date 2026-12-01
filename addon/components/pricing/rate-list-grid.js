@@ -213,11 +213,11 @@ export default class PricingRateListGridComponent extends Component {
         if (!file) {
             return;
         }
-        if (replace && !window.confirm(this.intl.t('enhanced-pricing.console.grid.replace-confirm', { count: this.count, table: this.table.key }))) {
+        if (replace && !window.confirm(this.intl.t('extended-service-rates.console.grid.replace-confirm', { count: this.count, table: this.table.key }))) {
             return;
         }
         if (file.size > MAX_BYTES) {
-            this.problems = [{ path: '', key: 'enhanced-pricing.admin.import-too-large', params: { max: '2 MB' } }];
+            this.problems = [{ path: '', key: 'extended-service-rates.admin.import-too-large', params: { max: '2 MB' } }];
 
             return;
         }

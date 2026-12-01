@@ -1,5 +1,5 @@
 <div class="pricing-profile-editor flex flex-col lg:flex-row lg:space-x-6" data-test-profile-editor>
-    <nav class="mb-4 w-full shrink-0 lg:mb-0 lg:w-56" aria-label={{t "enhanced-pricing.console.editor.sections"}}>
+    <nav class="mb-4 w-full shrink-0 lg:mb-0 lg:w-56" aria-label={{t "extended-service-rates.console.editor.sections"}}>
         <ul class="space-y-1">
             {{#each this.sections key="key" as |section|}}
                 <li>
@@ -10,7 +10,7 @@
                         data-test-section={{section.key}}
                         {{on "click" (fn this.setSection section.key)}}
                     >
-                        <span>{{t (concat "enhanced-pricing.console.section." section.key)}}</span>
+                        <span>{{t (concat "extended-service-rates.console.section." section.key)}}</span>
                         {{#if section.problems}}
                             <span class="rounded bg-red-100 px-1.5 text-xs text-red-700 dark:bg-red-900 dark:text-red-200" data-test-problem-count>{{section.problems}}</span>
                         {{/if}}
@@ -23,44 +23,44 @@
     <div class="min-w-0 flex-1 space-y-4">
         {{#if this.problems.length}}
             <div class="rounded-lg border border-red-300 bg-red-50 p-4 dark:border-red-700 dark:bg-red-950" role="alert">
-                <h3 class="mb-2 text-sm font-semibold text-red-800 dark:text-red-200">{{t "enhanced-pricing.console.editor.refused" count=this.problems.length}}</h3>
+                <h3 class="mb-2 text-sm font-semibold text-red-800 dark:text-red-200">{{t "extended-service-rates.console.editor.refused" count=this.problems.length}}</h3>
                 <Pricing::ProblemList @problems={{this.problems}} @onSelect={{this.selectProblem}} />
             </div>
         {{/if}}
 
         {{#if this.stale}}
             <div class="rounded-lg border border-yellow-300 bg-yellow-50 p-4 dark:border-yellow-700 dark:bg-yellow-950" role="alert" data-test-stale>
-                <h3 class="mb-2 text-sm font-semibold text-yellow-900 dark:text-yellow-100">{{t "enhanced-pricing.console.editor.stale-title" count=this.stale.length}}</h3>
-                <p class="mb-2 text-sm text-yellow-900 dark:text-yellow-100">{{t "enhanced-pricing.console.editor.stale-help"}}</p>
+                <h3 class="mb-2 text-sm font-semibold text-yellow-900 dark:text-yellow-100">{{t "extended-service-rates.console.editor.stale-title" count=this.stale.length}}</h3>
+                <p class="mb-2 text-sm text-yellow-900 dark:text-yellow-100">{{t "extended-service-rates.console.editor.stale-help"}}</p>
                 <ul class="mb-3 space-y-2 text-sm">
                     {{#each this.stale as |entry|}}
                         <li data-test-stale-entry={{entry.uuid}}>
                             <span class="font-semibold">{{entry.label}}</span>
-                            <span class="text-xs text-gray-600 dark:text-gray-300">({{t (concat "enhanced-pricing.console.stale-kind." entry.kind)}})</span>
+                            <span class="text-xs text-gray-600 dark:text-gray-300">({{t (concat "extended-service-rates.console.stale-kind." entry.kind)}})</span>
                             <Pricing::ProblemList @problems={{entry.problems}} @hidePath={{true}} />
                         </li>
                     {{/each}}
                 </ul>
-                <Button @type="warning" @text={{t "enhanced-pricing.console.editor.save-anyway"}} @isLoading={{this.saving}} @onClick={{this.saveStale}} data-test-save-stale />
+                <Button @type="warning" @text={{t "extended-service-rates.console.editor.save-anyway"}} @isLoading={{this.saving}} @onClick={{this.saveStale}} data-test-save-stale />
             </div>
         {{/if}}
 
         {{#if this.outdated}}
             <div class="rounded-lg border border-yellow-300 bg-yellow-50 p-4 dark:border-yellow-700 dark:bg-yellow-950" role="alert" data-test-outdated>
                 <p class="mb-3 text-sm text-yellow-900 dark:text-yellow-100">
-                    {{t "enhanced-pricing.console.editor.outdated" number=this.outdated.number name=(or this.outdated.saved_by.name "—") at=(pricing-time this.outdated.saved_at)}}
+                    {{t "extended-service-rates.console.editor.outdated" number=this.outdated.number name=(or this.outdated.saved_by.name "—") at=(pricing-time this.outdated.saved_at)}}
                 </p>
                 {{#if (eq this.confirming "open-newer")}}
-                    <p class="mb-2 text-sm">{{t "enhanced-pricing.console.editor.confirm-open-newer"}}</p>
-                    <Button @type="danger" @text={{t "enhanced-pricing.console.editor.open-newer"}} @onClick={{this.openNewer}} data-test-confirm-open-newer />
-                    <Button @text={{t "enhanced-pricing.console.cancel"}} @onClick={{fn this.confirm null}} />
+                    <p class="mb-2 text-sm">{{t "extended-service-rates.console.editor.confirm-open-newer"}}</p>
+                    <Button @type="danger" @text={{t "extended-service-rates.console.editor.open-newer"}} @onClick={{this.openNewer}} data-test-confirm-open-newer />
+                    <Button @text={{t "extended-service-rates.console.cancel"}} @onClick={{fn this.confirm null}} />
                 {{else if (eq this.confirming "replace")}}
-                    <p class="mb-2 text-sm">{{t "enhanced-pricing.console.editor.confirm-replace" number=this.outdated.number}}</p>
-                    <Button @type="danger" @text={{t "enhanced-pricing.console.editor.replace"}} @isLoading={{this.saving}} @onClick={{this.replace}} data-test-confirm-replace />
-                    <Button @text={{t "enhanced-pricing.console.cancel"}} @onClick={{fn this.confirm null}} />
+                    <p class="mb-2 text-sm">{{t "extended-service-rates.console.editor.confirm-replace" number=this.outdated.number}}</p>
+                    <Button @type="danger" @text={{t "extended-service-rates.console.editor.replace"}} @isLoading={{this.saving}} @onClick={{this.replace}} data-test-confirm-replace />
+                    <Button @text={{t "extended-service-rates.console.cancel"}} @onClick={{fn this.confirm null}} />
                 {{else}}
-                    <Button @text={{t "enhanced-pricing.console.editor.open-newer"}} @onClick={{fn this.confirm "open-newer"}} data-test-open-newer />
-                    <Button @text={{t "enhanced-pricing.console.editor.replace"}} @onClick={{fn this.confirm "replace"}} data-test-replace />
+                    <Button @text={{t "extended-service-rates.console.editor.open-newer"}} @onClick={{fn this.confirm "open-newer"}} data-test-open-newer />
+                    <Button @text={{t "extended-service-rates.console.editor.replace"}} @onClick={{fn this.confirm "replace"}} data-test-replace />
                 {{/if}}
             </div>
         {{/if}}
@@ -71,20 +71,20 @@
             </div>
         {{/if}}
 
-        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">{{t (concat "enhanced-pricing.console.section." this.current.key)}}</h2>
-        <p class="text-sm text-gray-600 dark:text-gray-300" data-test-section-help>{{t (concat "enhanced-pricing.console.section-help." this.current.key)}}</p>
+        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">{{t (concat "extended-service-rates.console.section." this.current.key)}}</h2>
+        <p class="text-sm text-gray-600 dark:text-gray-300" data-test-section-help>{{t (concat "extended-service-rates.console.section-help." this.current.key)}}</p>
 
         {{#if (and @isNew (eq this.section "general"))}}
             <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
                 <label class="block text-sm font-semibold text-gray-700 dark:text-gray-200">
-                    <span data-test-new-key-label>{{t "enhanced-pricing.console.profile.key"}}</span>
+                    <span data-test-new-key-label>{{t "extended-service-rates.console.profile.key"}}</span>
                     <input type="text" class="form-input form-input-sm mt-1 w-full font-mono" value={{this.key}} placeholder="courier" data-test-new-key {{on "input" this.typeKey}} />
-                    <span class="text-xs font-normal text-gray-500 dark:text-gray-400">{{t "enhanced-pricing.console.profile.key-help"}}</span>
+                    <span class="text-xs font-normal text-gray-500 dark:text-gray-400">{{t "extended-service-rates.console.profile.key-help"}}</span>
                 </label>
                 <label class="block text-sm font-semibold text-gray-700 dark:text-gray-200">
-                    {{t "enhanced-pricing.console.profile.name"}}
+                    {{t "extended-service-rates.console.profile.name"}}
                     <input type="text" class="form-input form-input-sm mt-1 w-full" value={{this.name}} placeholder="Starter courier" data-test-new-name {{on "input" this.typeName}} />
-                    <span class="text-xs font-normal text-gray-500 dark:text-gray-400">{{t "enhanced-pricing.console.profile.name-help"}}</span>
+                    <span class="text-xs font-normal text-gray-500 dark:text-gray-400">{{t "extended-service-rates.console.profile.name-help"}}</span>
                 </label>
             </div>
         {{/if}}
@@ -108,12 +108,12 @@
 
         {{#unless @readOnly}}
             <div class="sticky bottom-0 flex items-center space-x-2 border-t border-gray-200 bg-white py-3 dark:border-gray-700 dark:bg-gray-900">
-                <Button @type="primary" @icon="save" @text={{t (if @isNew "enhanced-pricing.console.editor.create" "enhanced-pricing.console.editor.save")}} @isLoading={{this.saving}} @disabled={{this.cannotSave}} @onClick={{this.save}} data-test-save />
+                <Button @type="primary" @icon="save" @text={{t (if @isNew "extended-service-rates.console.editor.create" "extended-service-rates.console.editor.save")}} @isLoading={{this.saving}} @disabled={{this.cannotSave}} @onClick={{this.save}} data-test-save />
                 {{#if this.inputErrors.size}}
-                    <span class="text-sm text-red-600 dark:text-red-400">{{t "enhanced-pricing.console.editor.fix-inputs"}}</span>
+                    <span class="text-sm text-red-600 dark:text-red-400">{{t "extended-service-rates.console.editor.fix-inputs"}}</span>
                 {{/if}}
                 {{#if @onCancel}}
-                    <Button @text={{t "enhanced-pricing.console.cancel"}} @onClick={{@onCancel}} data-test-cancel />
+                    <Button @text={{t "extended-service-rates.console.cancel"}} @onClick={{@onCancel}} data-test-cancel />
                 {{/if}}
             </div>
         {{/unless}}

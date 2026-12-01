@@ -1,10 +1,12 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Admin\AdminRefused;
-use Fleetbase\EnhancedPricing\Admin\Customers;
-use Fleetbase\EnhancedPricing\Models\Customer;
-use Fleetbase\EnhancedPricing\Tests\Support\Database;
-use Fleetbase\EnhancedPricing\Tests\Support\Stores;
+use Fleetbase\ExtendedServiceRates\Admin\AdminRefused;
+use Fleetbase\ExtendedServiceRates\Admin\Customers;
+use Fleetbase\ExtendedServiceRates\Admin\Profiles;
+use Fleetbase\ExtendedServiceRates\Models\Customer;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Database;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Stores;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Subjects;
 
 // The admin page's customers: each customer of a profile, and for one customer its overrides next
 // to the global values, its stale marks, and its rate lists and rows. Read-only: overrides and rate lists
@@ -222,4 +224,40 @@ test('saving a customer refuses an override a slip from the global value unless 
     $saved = adminCustomers()->save($contact, 'main', ['subtotal_fees.percent.percentage' => 11], true);
 
     expect($saved['overrides'][0]['value'])->toBe(11);
+});
+
+test('a customer with no profile is on the default: listed, counted, shown and savable with overrides alone', function () {
+    $profile = Stores::profile('a');
+    Subjects::settings('a', $profile->uuid);
+    $other   = Stores::profile('a', null, 'other');
+    $contact = Database::customer('a', 2);
+
+    $saved = adminCustomers()->save($contact, null, ['fees.heavy.minimum' => 500]);
+    $page  = adminCustomers()->list('main');
+
+    expect($saved)->toMatchArray(['customer_uuid' => $contact, 'uses_default' => true])
+        ->and($saved['profile']['key'])->toBe('main')
+        ->and($saved['overrides'])->toHaveCount(1)
+        ->and($page['total'])->toBe(1)
+        ->and($page['customers'][0])->toMatchArray(['uses_default' => true, 'profile' => null, 'overrides' => 1])
+        ->and(adminCustomers()->list('other')['total'])->toBe(0)
+        ->and(Customer::firstOf(Customer::ofCompany(Database::company('a')))->profile_uuid)->toBeNull();
+    Stores::for('a')->saveCustomer(Database::customer('a'), $other);
+    $counts = array_column((new Profiles(Database::company('a')))->list(), 'customers', 'key');
+    expect($counts)->toBe(['main' => 1, 'other' => 1]);
+});
+
+test('a customer with its own profile shows it in the list', function () {
+    Stores::customer('a');
+
+    expect(adminCustomers()->list('main')['customers'][0])->toMatchArray(['uses_default' => false, 'profile' => 'main']);
+});
+
+test('saving a customer with no profile needs a default profile', function () {
+    Stores::profile('a');
+
+    $refusal = adminRefusal(fn () => adminCustomers()->save(Database::customer('a'), null, []));
+
+    expect($refusal['status'])->toBe(422)
+        ->and($refusal['problems'][0]['key'])->toBe('extended-service-rates.store.no-default-profile');
 });

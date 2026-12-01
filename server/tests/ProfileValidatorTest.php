@@ -1,8 +1,8 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Profile\InvalidProfile;
-use Fleetbase\EnhancedPricing\Profile\ProfileValidator;
-use Fleetbase\EnhancedPricing\Tests\Support\Profiles;
+use Fleetbase\ExtendedServiceRates\Profile\InvalidProfile;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 
 // The profile checks. Each case changes one thing in the example profile and expects a problem
 // at that path with that key.
@@ -73,7 +73,7 @@ test('a problem in one part of the profile', function (string $path, mixed $valu
     $problems = (new ProfileValidator())->check($profile);
 
     expect(array_map(static fn ($problem) => [$problem->path, $problem->key], $problems))
-        ->toContain([$problemPath, 'enhanced-pricing.profile.' . $key]);
+        ->toContain([$problemPath, 'extended-service-rates.profile.' . $key]);
 })->with([
     // Top level and conventions.
     'unknown top-level field'      => ['colour', 'red', 'colour', 'unknown-field'],
@@ -496,7 +496,7 @@ test('values that must agree with each other', function (array $values, string $
     $problems = (new ProfileValidator())->check($profile);
 
     expect(array_map(static fn ($problem) => [$problem->path, $problem->key], $problems))
-        ->toContain([$problemPath, 'enhanced-pricing.profile.' . $key]);
+        ->toContain([$problemPath, 'extended-service-rates.profile.' . $key]);
 })->with([
     'minimum above maximum'     => [
         ['fees.0.minimum' => 2000, 'fees.0.maximum' => 1000],
@@ -560,5 +560,5 @@ test('a profile above 64 KB is refused', function () {
 
     $keys = array_map(static fn ($problem) => $problem->key, (new ProfileValidator())->check($profile));
 
-    expect($keys)->toContain('enhanced-pricing.profile.too-large');
+    expect($keys)->toContain('extended-service-rates.profile.too-large');
 });

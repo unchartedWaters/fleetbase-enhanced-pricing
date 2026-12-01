@@ -323,7 +323,7 @@ export function slug(name) {
 
 // The help text for a field of a kind: `help.<kind>.<field>`, else `help.field.<field>`.
 export function helpFor(intl, kind, name) {
-    for (const key of [`enhanced-pricing.console.help.${kind}.${name}`, `enhanced-pricing.console.help.field.${name}`]) {
+    for (const key of [`extended-service-rates.console.help.${kind}.${name}`, `extended-service-rates.console.help.field.${name}`]) {
         if (intl.exists(key)) {
             return intl.t(key);
         }

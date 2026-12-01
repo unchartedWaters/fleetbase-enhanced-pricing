@@ -1,5 +1,5 @@
 import { module, test } from 'qunit';
-import { parseTsv, pastedCell, cellsToValues, bytesToBase64, base64ToBytes } from '@unchartedwaters/enhanced-pricing-engine/utils/grid';
+import { parseTsv, pastedCell, cellsToValues, bytesToBase64, base64ToBytes } from '@unchartedwaters/extended-service-rates-engine/utils/grid';
 
 // The grid's pure parts: Excel's clipboard text, a typed row as the server's values, and the
 // base64 that carries a file in JSON.

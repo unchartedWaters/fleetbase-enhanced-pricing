@@ -1,12 +1,12 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Store;
+namespace Fleetbase\ExtendedServiceRates\Store;
 
-use Fleetbase\EnhancedPricing\Profile\Problem;
-use Fleetbase\EnhancedPricing\Profile\ProfileReferences as R;
-use Fleetbase\EnhancedPricing\Profile\Schema;
-use Fleetbase\EnhancedPricing\Support\BillingCode;
-use Fleetbase\EnhancedPricing\Support\Exact;
+use Fleetbase\ExtendedServiceRates\Profile\Problem;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileReferences as R;
+use Fleetbase\ExtendedServiceRates\Profile\Schema;
+use Fleetbase\ExtendedServiceRates\Support\BillingCode;
+use Fleetbase\ExtendedServiceRates\Support\Exact;
 
 /**
  * Checks a rate list row against its rate structure, by the same rules the engine applies when an

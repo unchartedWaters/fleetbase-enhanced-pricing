@@ -1,10 +1,10 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Pricing;
+namespace Fleetbase\ExtendedServiceRates\Pricing;
 
 use Brick\Math\BigRational;
-use Fleetbase\EnhancedPricing\Profile\ProfileReferences as R;
-use Fleetbase\EnhancedPricing\Support\Exact;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileReferences as R;
+use Fleetbase\ExtendedServiceRates\Support\Exact;
 
 /**
  * One order being priced: the resolved profile, the pickup's local time, the checked entities
@@ -93,7 +93,7 @@ final class OrderContext
      */
     public function note(string $name, array $params): void
     {
-        $this->notes[] = ['key' => 'enhanced-pricing.pricing.' . $name, 'params' => $params];
+        $this->notes[] = ['key' => 'extended-service-rates.pricing.' . $name, 'params' => $params];
     }
 
     /**

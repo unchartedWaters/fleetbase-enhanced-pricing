@@ -1,8 +1,8 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Profile;
+namespace Fleetbase\ExtendedServiceRates\Profile;
 
-use Fleetbase\EnhancedPricing\Profile\Schema as S;
+use Fleetbase\ExtendedServiceRates\Profile\Schema as S;
 
 /**
  * The shape of each part of a profile: its fields, their types and defaults. Parts whose fields

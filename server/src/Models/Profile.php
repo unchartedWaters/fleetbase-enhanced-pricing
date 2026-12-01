@@ -1,6 +1,6 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Models;
+namespace Fleetbase\ExtendedServiceRates\Models;
 
 /**
  * A company's pricing profile. Its currency and distance unit come from the first version and
@@ -16,7 +16,7 @@ final class Profile extends PricingModel
 {
     protected const FIXED = ['key', 'currency', 'distance_unit'];
 
-    protected $table = 'enhanced_pricing_profiles';
+    protected $table = 'extended_service_rates_profiles';
 
     protected $fillable = ['company_uuid', 'key', 'name', 'currency', 'distance_unit', 'current_version'];
 
