@@ -14,10 +14,10 @@ has a per-meter service rate, `distance`. This prices a 7 km order with one
 42 kg entity, picked up in Toronto on a Wednesday:
 
 ```php
-use Fleetbase\EnhancedPricing\Pricing\EntityInput;
-use Fleetbase\EnhancedPricing\Pricing\PricingEngine;
-use Fleetbase\EnhancedPricing\Pricing\PricingFailed;
-use Fleetbase\EnhancedPricing\Pricing\PricingRequest;
+use Fleetbase\ExtendedServiceRates\Pricing\EntityInput;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingEngine;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingRequest;
 
 $request = new PricingRequest(
     profile: $profile,
@@ -188,7 +188,7 @@ quote, it lets a price be explained later.
 
 ## Errors
 
-`PricingFailed` has a `key` under `enhanced-pricing.pricing` and `params`
+`PricingFailed` has a `key` under `extended-service-rates.pricing` and `params`
 that name what was wrong. A rule, charge, service rate or attribute is named
 by its `name`, with `rule_key` beside it where the key is needed. Errors
 raised while reading the order also carry the `customer`, `rate_list` and `row`
@@ -200,9 +200,9 @@ The profile checks can also be run alone, to show every problem before a
 profile is saved:
 
 ```php
-use Fleetbase\EnhancedPricing\Profile\ChangeValidator;
-use Fleetbase\EnhancedPricing\Profile\OverrideValidator;
-use Fleetbase\EnhancedPricing\Profile\ProfileValidator;
+use Fleetbase\ExtendedServiceRates\Profile\ChangeValidator;
+use Fleetbase\ExtendedServiceRates\Profile\OverrideValidator;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
 
 $problems = (new ProfileValidator())->check($profile);
 $problems = (new OverrideValidator())->check($profile, $overrides);
@@ -210,9 +210,9 @@ $problems = (new ChangeValidator())->check($profile, $changes);
 ```
 
 Each `Problem` has the `path` of the value, a translation `key` under
-`enhanced-pricing.profile` and its `params`. An `expected` parameter is a type
-code with its text under `enhanced-pricing.types`, and a `kind` parameter a
-code with its text under `enhanced-pricing.kinds`: show that text, not the
+`extended-service-rates.profile` and its `params`. An `expected` parameter is a type
+code with its text under `extended-service-rates.types`, and a `kind` parameter a
+code with its text under `extended-service-rates.kinds`: show that text, not the
 code.
 
 ## Money

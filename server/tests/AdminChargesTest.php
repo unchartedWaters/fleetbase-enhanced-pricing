@@ -1,14 +1,14 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Admin\AdminRefused;
-use Fleetbase\EnhancedPricing\Admin\Charges;
-use Fleetbase\EnhancedPricing\Models\ManualCharge;
-use Fleetbase\EnhancedPricing\Pricing\ManualChargeInput;
-use Fleetbase\EnhancedPricing\Store\ChargeStore;
-use Fleetbase\EnhancedPricing\Tests\Support\Database;
-use Fleetbase\EnhancedPricing\Tests\Support\Orders;
-use Fleetbase\EnhancedPricing\Tests\Support\Profiles;
-use Fleetbase\EnhancedPricing\Tests\Support\Stores;
+use Fleetbase\ExtendedServiceRates\Admin\AdminRefused;
+use Fleetbase\ExtendedServiceRates\Admin\Charges;
+use Fleetbase\ExtendedServiceRates\Models\ManualCharge;
+use Fleetbase\ExtendedServiceRates\Pricing\ManualChargeInput;
+use Fleetbase\ExtendedServiceRates\Store\ChargeStore;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Database;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Stores;
 use Illuminate\Database\Capsule\Manager as Capsule;
 
 // The console's manual charges: added to a customer's order at the amount the engine works out, removed
@@ -115,7 +115,7 @@ test('the engine\'s rules refuse a charge at the field they are about', function
     $body = chargeRefusal(fn () => adminCharges()->add(Database::order('a'), zoned($input), null));
 
     expect($body['status'])->toBe(422)
-        ->and($body['problems'][0])->toMatchArray(['key' => "enhanced-pricing.pricing.$key", 'path' => $path])
+        ->and($body['problems'][0])->toMatchArray(['key' => "extended-service-rates.pricing.$key", 'path' => $path])
         ->and(ManualCharge::query()->count())->toBe(0);
 })->with([
     'an unknown charge'         => [['charge_key' => 'nope'], 'unknown-manual-charge', 'charge_key'],
@@ -138,7 +138,7 @@ test('a charge that is not offered to the customer is refused', function () {
     $body = chargeRefusal(fn () => adminCharges()->add(Database::order('a'), hourlyInput(), null));
 
     expect($body['problems'][0])->toMatchArray([
-        'key'  => 'enhanced-pricing.pricing.manual-charge-not-offered',
+        'key'  => 'extended-service-rates.pricing.manual-charge-not-offered',
         'path' => 'charge_key',
     ]);
 });
@@ -153,7 +153,7 @@ test('a charge above the largest line amount is refused, as it would stop the or
 
     $body = chargeRefusal(fn () => adminCharges()->add(Database::order('a'), hourlyInput('2'), null));
 
-    expect($body['problems'][0])->toMatchArray(['key' => 'enhanced-pricing.pricing.amount-too-large', 'path' => 'amount']);
+    expect($body['problems'][0])->toMatchArray(['key' => 'extended-service-rates.pricing.amount-too-large', 'path' => 'amount']);
 });
 
 test('a request with the wrong kind of value or too much text is refused', function (
@@ -166,7 +166,7 @@ test('a request with the wrong kind of value or too much text is refused', funct
     $body = chargeRefusal(fn () => adminCharges()->add(Database::order('a'), zoned($input), null));
 
     expect($body['status'])->toBe(422)
-        ->and($body['problems'][0])->toMatchArray(['key' => "enhanced-pricing.admin.$key", 'path' => $path]);
+        ->and($body['problems'][0])->toMatchArray(['key' => "extended-service-rates.admin.$key", 'path' => $path]);
 })->with([
     'no key'           => [['quantity' => '1'], 'field-required', 'charge_key'],
     'a key as a list'  => [['charge_key' => ['hourly']], 'field-required', 'charge_key'],
@@ -247,10 +247,10 @@ test('without a timezone the profile\'s scheduling timezone is used, and a made-
         ->and(adminCharges()->add(Database::order('a'), $input + ['timezone' => 'America/Edmonton'], null)['amount'])->toBe(4200);
 
     $body = chargeRefusal(fn () => adminCharges()->add(Database::order('a'), $input + ['timezone' => 'EST'], null));
-    expect($body['problems'][0])->toMatchArray(['key' => 'enhanced-pricing.pricing.timezone-invalid', 'path' => 'timezone']);
+    expect($body['problems'][0])->toMatchArray(['key' => 'extended-service-rates.pricing.timezone-invalid', 'path' => 'timezone']);
 
     $body = chargeRefusal(fn () => adminCharges()->add(Database::order('a'), $input + ['timezone' => ['x']], null));
-    expect($body['problems'][0])->toMatchArray(['key' => 'enhanced-pricing.admin.field-invalid', 'path' => 'timezone'])
+    expect($body['problems'][0])->toMatchArray(['key' => 'extended-service-rates.admin.field-invalid', 'path' => 'timezone'])
         ->and(ManualCharge::query()->count())->toBe(2);
 });
 
@@ -260,7 +260,7 @@ test('an order placed by a vendor takes no charge, even when its uuid is a price
 
     $body = chargeRefusal(fn () => adminCharges()->add(Database::order('a'), hourlyInput(), null));
 
-    expect($body['problems'][0]['key'])->toBe('enhanced-pricing.admin.order-not-priced');
+    expect($body['problems'][0]['key'])->toBe('extended-service-rates.admin.order-not-priced');
 });
 
 test('an order whose customer is not set up for pricing takes no charge', function () {
@@ -269,7 +269,7 @@ test('an order whose customer is not set up for pricing takes no charge', functi
     $body = chargeRefusal(fn () => adminCharges()->add(Database::order('a'), hourlyInput(), null));
 
     expect($body['status'])->toBe(422)
-        ->and($body['problems'][0]['key'])->toBe('enhanced-pricing.admin.order-not-priced');
+        ->and($body['problems'][0]['key'])->toBe('extended-service-rates.admin.order-not-priced');
 });
 
 test('an order takes at most 20 charges not removed', function () {
@@ -281,7 +281,7 @@ test('an order takes at most 20 charges not removed', function () {
 
     expect($body['status'])->toBe(422)
         ->and($body['problems'][0])->toMatchArray([
-            'key'    => 'enhanced-pricing.store.too-many-charges',
+            'key'    => 'extended-service-rates.store.too-many-charges',
             'params' => ['max' => 20],
         ])
         ->and(ManualCharge::query()->count())->toBe(20);
@@ -300,7 +300,7 @@ test('a charge is removed once, keeping who removed it', function () {
     expect($removed)->toMatchArray(['state' => 'removed', 'removed_at' => '2026-11-03T08:00:00+00:00'])
         ->and($removed['removed_by']['name'])->toBe('User a')
         ->and($again['status'])->toBe(422)
-        ->and($again['problems'][0]['key'])->toBe('enhanced-pricing.store.charge-removed');
+        ->and($again['problems'][0]['key'])->toBe('extended-service-rates.store.charge-removed');
 });
 
 test('an unknown charge, or another company\'s, can\'t be removed', function () {

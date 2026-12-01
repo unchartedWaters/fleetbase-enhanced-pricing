@@ -1,9 +1,9 @@
 import { module, test } from 'qunit';
 import { setupTest } from 'dummy/tests/helpers';
 import Service from '@ember/service';
-import PreviewRoute from '@unchartedwaters/enhanced-pricing-engine/routes/preview';
-import ProfilesIndexRoute from '@unchartedwaters/enhanced-pricing-engine/routes/profiles/index';
-import NewProfileRoute from '@unchartedwaters/enhanced-pricing-engine/routes/new-profile';
+import PreviewRoute from '@unchartedwaters/extended-service-rates-engine/routes/preview';
+import ProfilesIndexRoute from '@unchartedwaters/extended-service-rates-engine/routes/profiles/index';
+import NewProfileRoute from '@unchartedwaters/extended-service-rates-engine/routes/new-profile';
 import { fixture } from 'dummy/tests/helpers/engine';
 
 // The routes load what each screen shows through the pricing API.

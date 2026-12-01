@@ -1,6 +1,6 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Admin;
+namespace Fleetbase\ExtendedServiceRates\Admin;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;

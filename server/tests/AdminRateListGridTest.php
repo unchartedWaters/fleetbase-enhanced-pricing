@@ -1,11 +1,11 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Admin\AdminRefused;
-use Fleetbase\EnhancedPricing\Admin\RateListGrid;
-use Fleetbase\EnhancedPricing\Models\RateList;
-use Fleetbase\EnhancedPricing\Models\RateListRow;
-use Fleetbase\EnhancedPricing\Tests\Support\Database;
-use Fleetbase\EnhancedPricing\Tests\Support\Stores;
+use Fleetbase\ExtendedServiceRates\Admin\AdminRefused;
+use Fleetbase\ExtendedServiceRates\Admin\RateListGrid;
+use Fleetbase\ExtendedServiceRates\Models\RateList;
+use Fleetbase\ExtendedServiceRates\Models\RateListRow;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Database;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Stores;
 use Illuminate\Database\Capsule\Manager as Capsule;
 
 // The console's rate structure grid: save, import and export a customer's rows of one rate structure.
@@ -30,7 +30,7 @@ function problemsOf(Closure $call): array
     try {
         $call();
     } catch (AdminRefused $refused) {
-        return [$refused->body['refused'], array_map(static fn (array $p) => [$p['path'], str_replace('enhanced-pricing.', '', $p['key'])], $refused->body['problems'] ?? [])];
+        return [$refused->body['refused'], array_map(static fn (array $p) => [$p['path'], str_replace('extended-service-rates.', '', $p['key'])], $refused->body['problems'] ?? [])];
     }
 
     return ['accepted', []];
@@ -96,7 +96,7 @@ test('the token changes when a row\'s values change, even within the same second
     $before = RateListGrid::token(RateListRow::query()->get()->all());
 
     $row = RateListRow::query()->firstOrFail();
-    Capsule::table('enhanced_pricing_rate_list_rows')->where('uuid', $row->uuid)
+    Capsule::table('extended_service_rates_rate_list_rows')->where('uuid', $row->uuid)
         ->update(['values' => json_encode(['code' => 'R1', 'first' => 1001] + $row->values)]);
 
     expect(RateListGrid::token(RateListRow::query()->get()->all()))->not->toBe($before)
@@ -108,8 +108,8 @@ test('a unique key violation under a replace save is answered as rows-changed', 
     grid()->save($customer->uuid, 'North', 'rows', gridRows('R1'), false, null);
     // Stands in for a writer that got the same row in first.
     Capsule::connection()->unprepared(
-        'CREATE TRIGGER race BEFORE INSERT ON enhanced_pricing_rate_list_rows BEGIN '
-        . "SELECT RAISE(ABORT, 'UNIQUE constraint failed: enhanced_pricing_rate_list_rows.row_key'); END",
+        'CREATE TRIGGER race BEFORE INSERT ON extended_service_rates_rate_list_rows BEGIN '
+        . "SELECT RAISE(ABORT, 'UNIQUE constraint failed: extended_service_rates_rate_list_rows.row_key'); END",
     );
     $token = RateListGrid::token(RateListRow::query()->get()->all());
 

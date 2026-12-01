@@ -1803,7 +1803,7 @@ export default {
     },
     "failed": {
         "failed": {
-            "key": "enhanced-pricing.pricing.no-entities",
+            "key": "extended-service-rates.pricing.no-entities",
             "params": {
                 "customer": "Customer a 1",
                 "rate_list": "Main",
@@ -1820,14 +1820,14 @@ export default {
             "problems": [
                 {
                     "path": "products.1.code",
-                    "key": "enhanced-pricing.profile.wrong-type",
+                    "key": "extended-service-rates.profile.wrong-type",
                     "params": {
                         "expected": "code"
                     }
                 },
                 {
                     "path": "fees.0.minimum",
-                    "key": "enhanced-pricing.profile.out-of-range",
+                    "key": "extended-service-rates.profile.out-of-range",
                     "params": {
                         "min": 0,
                         "max": 100000000
@@ -1840,7 +1840,7 @@ export default {
             "problems": [
                 {
                     "path": "",
-                    "key": "enhanced-pricing.store.version-outdated",
+                    "key": "extended-service-rates.store.version-outdated",
                     "params": {
                         "current": 2
                     }
@@ -1860,7 +1860,7 @@ export default {
             "problems": [
                 {
                     "path": "",
-                    "key": "enhanced-pricing.store.stale-entries",
+                    "key": "extended-service-rates.store.stale-entries",
                     "params": {
                         "count": 1
                     }
@@ -1874,7 +1874,7 @@ export default {
                     "problems": [
                         {
                             "path": "fees.heavy.minimum",
-                            "key": "enhanced-pricing.profile.unknown-reference",
+                            "key": "extended-service-rates.profile.unknown-reference",
                             "params": {
                                 "kind": "fee",
                                 "key": "heavy"

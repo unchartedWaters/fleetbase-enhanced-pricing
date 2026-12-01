@@ -881,7 +881,7 @@ Money is in minor units and percentages in basis points, so `31` meant as
 (an `amount`, `percentage`, `minimum`, `maximum`, `rate` or `base_fee`, or
 the amount of a `{ "value": amount }` or an entered charge's limits) ten or more
 times above or below the value it replaces is refused as a likely unit slip,
-with the key `enhanced-pricing.store.large-change`, until it is sent again
+with the key `extended-service-rates.store.large-change`, until it is sent again
 marked as intended. An override replaces the customer's own earlier override
 of that value, else the profile's; a dated change replaces the live change in
 effect before its date, else the profile's value. Values of 0, lists such as
@@ -937,7 +937,7 @@ dated value.
 
 A new change must be dated after today in the profile's `scheduling_timezone`
 and no later than two years from today. An earlier date is refused with
-`enhanced-pricing.store.change-too-soon`, a later one with `change-too-far`.
+`extended-service-rates.store.change-too-soon`, a later one with `change-too-far`.
 
 Dated changes are stored apart from the profile, so a loader rerun does not
 undo one. `Store/ChangeStore.php` stores, replaces and cancels them (see
@@ -945,12 +945,12 @@ below), and `Store/StaleCheck.php` checks
 overrides and changes again when a new profile version is saved. The check
 above runs in three places, all through `ChangeValidator::timeline`:
 
-- Adding a change is refused with `enhanced-pricing.profile.change-timeline-invalid`
+- Adding a change is refused with `extended-service-rates.profile.change-timeline-invalid`
   (the date and the value that fails) when the profile fails at a date it passed
-  before, and with `enhanced-pricing.store.change-breaks-customer` when a
+  before, and with `extended-service-rates.store.change-breaks-customer` when a
   customer's overrides do.
 - Saving a customer's overrides is refused with
-  `enhanced-pricing.store.override-breaks-change` (customer and date) when the
+  `extended-service-rates.store.override-breaks-change` (customer and date) when the
   live changes then break the customer's profile at a date that passed before.
 - A new profile version lists, as stale, the changes the profile fails at, and
   the customers whose overrides fail with the changes.
@@ -990,11 +990,11 @@ The profile checks return every problem they find, each with the path of the
 value in the JSON being checked (for example `fees.2.thresholds.0.over`), a
 translation key and its parameters. The English text for each key is in
 [`translations/en-us.yaml`](../translations/en-us.yaml), under
-`enhanced-pricing.profile`. An `expected` parameter is a type, with its text
-under `enhanced-pricing.types`, and a `kind` parameter is what was looked up
-(a service rate, a column), with its text under `enhanced-pricing.kinds`.
+`extended-service-rates.profile`. An `expected` parameter is a type, with its text
+under `extended-service-rates.types`, and a `kind` parameter is what was looked up
+(a service rate, a column), with its text under `extended-service-rates.kinds`.
 
-Pricing errors and notes use keys under `enhanced-pricing.pricing`. They name
+Pricing errors and notes use keys under `extended-service-rates.pricing`. They name
 rules, charges and service rates by their names, columns by their `name` (with
 the key as `column_key`), entities by the label the caller gives or else their
 position, and the customer, rate list and row by the labels the caller gives. Money

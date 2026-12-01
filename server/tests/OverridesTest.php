@@ -1,9 +1,9 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Pricing\PricingFailed;
-use Fleetbase\EnhancedPricing\Profile\OverrideValidator;
-use Fleetbase\EnhancedPricing\Tests\Support\Orders;
-use Fleetbase\EnhancedPricing\Tests\Support\Profiles;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
+use Fleetbase\ExtendedServiceRates\Profile\OverrideValidator;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 
 // A customer's overrides: which paths exist, their types, and the profile they make still
 // passing every check.
@@ -35,54 +35,54 @@ test('an override that the profile cannot take is refused', function (string $pa
 
     expect(array_map(static fn ($problem) => [$problem->path, $problem->key], $problems))->toContain([$path, $key]);
 })->with([
-    'an unknown rule'                  => ['fees.nope.amount', 100, 'enhanced-pricing.profile.unknown-reference'],
+    'an unknown rule'                  => ['fees.nope.amount', 100, 'extended-service-rates.profile.unknown-reference'],
     'a structure field'                => [
         'fees.heavy.kind',
         'additional',
-        'enhanced-pricing.profile.unknown-override',
+        'extended-service-rates.profile.unknown-override',
     ],
     'a charge mode'                    => [
         'subtotal_fees.percent.mode',
         'flat',
-        'enhanced-pricing.profile.unknown-override',
+        'extended-service-rates.profile.unknown-override',
     ],
     'how a fee is charged'             => [
         'fees.peak.charge',
         'per_entity',
-        'enhanced-pricing.profile.unknown-override',
+        'extended-service-rates.profile.unknown-override',
     ],
     'rule dates'                       => [
         'fees.peak.effective_from',
         '2027-01-01',
-        'enhanced-pricing.profile.unknown-override',
+        'extended-service-rates.profile.unknown-override',
     ],
     'the maximum distance'             => [
         'service_rates.distance.per_meter.maximum_distance',
         5000,
-        'enhanced-pricing.profile.unknown-override',
+        'extended-service-rates.profile.unknown-override',
     ],
     'a per-meter field on tiers'       => [
         'service_rates.tiered.per_meter.rate',
         100,
-        'enhanced-pricing.profile.unknown-override',
+        'extended-service-rates.profile.unknown-override',
     ],
-    'a field of another fee kind'      => ['fees.peak.thresholds', [], 'enhanced-pricing.profile.unknown-override'],
-    'an unknown holiday list'          => ['holiday_lists.nope', [], 'enhanced-pricing.profile.unknown-override'],
+    'a field of another fee kind'      => ['fees.peak.thresholds', [], 'extended-service-rates.profile.unknown-override'],
+    'an unknown holiday list'          => ['holiday_lists.nope', [], 'extended-service-rates.profile.unknown-override'],
     'money of the wrong type'          => [
         'fees.extra_handling.amount',
         '16.00',
-        'enhanced-pricing.profile.wrong-type',
+        'extended-service-rates.profile.wrong-type',
     ],
-    'negative money'                   => ['fees.extra_handling.amount', -1, 'enhanced-pricing.profile.out-of-range'],
+    'negative money'                   => ['fees.extra_handling.amount', -1, 'extended-service-rates.profile.out-of-range'],
     'a percentage as a fraction'       => [
         'subtotal_fees.percent.percentage',
         0.11,
-        'enhanced-pricing.profile.wrong-type',
+        'extended-service-rates.profile.wrong-type',
     ],
     'an unknown service rate'          => [
         'allowed_service_rates',
         ['nope'],
-        'enhanced-pricing.profile.unknown-reference',
+        'extended-service-rates.profile.unknown-reference',
     ],
 ]);
 
@@ -95,19 +95,19 @@ test('an override that breaks the rule order checks is refused', function (strin
     'a later rule product'    => [
         'subtotal_fees.flat_a.applies_to',
         ['FLAT_B'],
-        'enhanced-pricing.profile.later-product',
+        'extended-service-rates.profile.later-product',
     ],
-    'its own product'         => ['fees.peak.applies_to', ['PEAK'], 'enhanced-pricing.profile.own-product'],
+    'its own product'         => ['fees.peak.applies_to', ['PEAK'], 'extended-service-rates.profile.own-product'],
     'a product in two lists'  => [
         'subtotal_fees.flat_b.skipped_for',
         ['ADDITIONAL'],
-        'enhanced-pricing.profile.product-in-two-lists',
+        'extended-service-rates.profile.product-in-two-lists',
     ],
-    'an unknown product'      => ['fees.peak.applies_to', ['NOPE'], 'enhanced-pricing.profile.unknown-product'],
+    'an unknown product'      => ['fees.peak.applies_to', ['NOPE'], 'extended-service-rates.profile.unknown-product'],
     'minimum above maximum'   => [
         'service_rates.distance.per_meter.minimum_distance',
         2000,
-        'enhanced-pricing.profile.minimum-above-maximum',
+        'extended-service-rates.profile.minimum-above-maximum',
     ],
 ]);
 
@@ -115,7 +115,7 @@ test('an override cannot change how a manual charge works', function (string $pa
     $problems = (new OverrideValidator())->check(Profiles::example(), [$path => $value]);
 
     expect(array_map(static fn ($problem) => [$problem->path, $problem->key], $problems))
-        ->toContain([$path, 'enhanced-pricing.profile.changes-charge-mode']);
+        ->toContain([$path, 'extended-service-rates.profile.changes-charge-mode']);
 })->with([
     'an amount on an entered charge'   => ['manual_charges.entered.amount', 100],
     'a flat charge made entered'       => ['manual_charges.hourly.entered', ['minimum' => 100, 'maximum' => 900]],
@@ -131,7 +131,7 @@ test('a dated change cannot change how a manual charge works', function () {
     Orders::price([
         'changes' => [['path' => 'manual_charges.hourly.amount', 'value' => null, 'effective_from' => '2027-01-01']],
     ]);
-})->throws(PricingFailed::class, 'enhanced-pricing.pricing.changes-invalid');
+})->throws(PricingFailed::class, 'extended-service-rates.pricing.changes-invalid');
 
 test('minimum above maximum is caught across two overrides', function () {
     $problems = (new OverrideValidator())->check(Profiles::example(), [
@@ -140,7 +140,7 @@ test('minimum above maximum is caught across two overrides', function () {
     ]);
 
     expect(array_map(static fn ($problem) => $problem->key, $problems))
-        ->toContain('enhanced-pricing.profile.minimum-above-maximum');
+        ->toContain('extended-service-rates.profile.minimum-above-maximum');
 });
 
 test('more than 200 overrides are refused', function () {
@@ -151,12 +151,12 @@ test('more than 200 overrides are refused', function () {
 
     $problems = (new OverrideValidator())->check(Profiles::example(), $overrides);
 
-    expect($problems[0]->key)->toBe('enhanced-pricing.profile.too-many');
+    expect($problems[0]->key)->toBe('extended-service-rates.profile.too-many');
 });
 
 test('pricing refuses overrides that do not fit the profile', function () {
     Orders::price(['overrides' => ['fees.nope.amount' => 100]]);
-})->throws(PricingFailed::class, 'enhanced-pricing.pricing.overrides-invalid');
+})->throws(PricingFailed::class, 'extended-service-rates.pricing.overrides-invalid');
 
 test('a tier list override replaces the whole list', function () {
     $profile = Profiles::set(Profiles::example(), 'subtotal_fees.0.enabled', false);

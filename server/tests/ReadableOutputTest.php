@@ -1,14 +1,14 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Pricing\EntityInput;
-use Fleetbase\EnhancedPricing\Pricing\LineBook;
-use Fleetbase\EnhancedPricing\Pricing\ManualChargeInput;
-use Fleetbase\EnhancedPricing\Profile\ChangeValidator;
-use Fleetbase\EnhancedPricing\Profile\OverrideValidator;
-use Fleetbase\EnhancedPricing\Profile\ProfileValidator;
-use Fleetbase\EnhancedPricing\Tests\Support\Messages;
-use Fleetbase\EnhancedPricing\Tests\Support\Orders;
-use Fleetbase\EnhancedPricing\Tests\Support\Profiles;
+use Fleetbase\ExtendedServiceRates\Pricing\EntityInput;
+use Fleetbase\ExtendedServiceRates\Pricing\LineBook;
+use Fleetbase\ExtendedServiceRates\Pricing\ManualChargeInput;
+use Fleetbase\ExtendedServiceRates\Profile\ChangeValidator;
+use Fleetbase\ExtendedServiceRates\Profile\OverrideValidator;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Messages;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 
 // What staff and invoice readers see: messages that say what to fix, in amounts rather than
 // cents, and invoice lines that say what they charge for. From the UX review of 2026-10-26.
@@ -29,7 +29,7 @@ test('an amount sent with a charge whose amount is set says so', function () {
 test('an entered charge sent with no amount asks for one', function () {
     $failed = Messages::failure(fn () => Orders::price(['manual' => [ManualChargeInput::new('entered')]]));
 
-    expect($failed->key)->toBe('enhanced-pricing.pricing.manual-charge-amount-required')
+    expect($failed->key)->toBe('extended-service-rates.pricing.manual-charge-amount-required')
         ->and(Messages::english($failed->key, $failed->params))->toBe('Entered charge needs an amount.');
 });
 

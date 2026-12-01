@@ -1,14 +1,14 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Admin;
+namespace Fleetbase\ExtendedServiceRates\Admin;
 
-use Fleetbase\EnhancedPricing\Models\Customer;
-use Fleetbase\EnhancedPricing\Models\Profile;
-use Fleetbase\EnhancedPricing\Models\RateList;
-use Fleetbase\EnhancedPricing\Models\RateListRow;
-use Fleetbase\EnhancedPricing\Store\RateListStore;
-use Fleetbase\EnhancedPricing\Store\StoreContext;
-use Fleetbase\EnhancedPricing\Store\StoreRefused;
+use Fleetbase\ExtendedServiceRates\Models\Customer;
+use Fleetbase\ExtendedServiceRates\Models\Profile;
+use Fleetbase\ExtendedServiceRates\Models\RateList;
+use Fleetbase\ExtendedServiceRates\Models\RateListRow;
+use Fleetbase\ExtendedServiceRates\Store\RateListStore;
+use Fleetbase\ExtendedServiceRates\Store\StoreContext;
+use Fleetbase\ExtendedServiceRates\Store\StoreRefused;
 use Illuminate\Database\Eloquent\Builder;
 
 /**

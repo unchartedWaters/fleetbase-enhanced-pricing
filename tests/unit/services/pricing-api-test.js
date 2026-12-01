@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import { setupTest } from 'dummy/tests/helpers';
-import PricingApi from '@unchartedwaters/enhanced-pricing-engine/services/pricing-api';
+import PricingApi from '@unchartedwaters/extended-service-rates-engine/services/pricing-api';
 import Service from '@ember/service';
 
 // Every console call goes to the extension's own endpoints and keeps the server's refusal body,
@@ -51,7 +51,7 @@ module('Unit | Service | pricing-api', (hooks) => {
             ]
         );
         for (const call of calls) {
-            assert.deepEqual(call.options, { namespace: 'enhanced-pricing/int/v1', rawError: true });
+            assert.deepEqual(call.options, { namespace: 'extended-service-rates/int/v1', rawError: true });
         }
     });
 

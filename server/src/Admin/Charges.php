@@ -1,22 +1,22 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Admin;
+namespace Fleetbase\ExtendedServiceRates\Admin;
 
-use Fleetbase\EnhancedPricing\Models\Customer;
-use Fleetbase\EnhancedPricing\Models\ManualCharge;
-use Fleetbase\EnhancedPricing\Pricing\LineBook;
-use Fleetbase\EnhancedPricing\Pricing\ManualChargeInput;
-use Fleetbase\EnhancedPricing\Pricing\ManualCharges;
-use Fleetbase\EnhancedPricing\Pricing\OrderContext;
-use Fleetbase\EnhancedPricing\Pricing\PricingFailed;
-use Fleetbase\EnhancedPricing\Pricing\PricingRequest;
-use Fleetbase\EnhancedPricing\Pricing\RequestResolver;
-use Fleetbase\EnhancedPricing\Profile\Problem;
-use Fleetbase\EnhancedPricing\Profile\ProfileReferences as R;
-use Fleetbase\EnhancedPricing\Store\PricingStore;
-use Fleetbase\EnhancedPricing\Store\StoreContext;
-use Fleetbase\EnhancedPricing\Store\StoreRefused;
-use Fleetbase\EnhancedPricing\Support\Exact;
+use Fleetbase\ExtendedServiceRates\Models\Customer;
+use Fleetbase\ExtendedServiceRates\Models\ManualCharge;
+use Fleetbase\ExtendedServiceRates\Pricing\LineBook;
+use Fleetbase\ExtendedServiceRates\Pricing\ManualChargeInput;
+use Fleetbase\ExtendedServiceRates\Pricing\ManualCharges;
+use Fleetbase\ExtendedServiceRates\Pricing\OrderContext;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingRequest;
+use Fleetbase\ExtendedServiceRates\Pricing\RequestResolver;
+use Fleetbase\ExtendedServiceRates\Profile\Problem;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileReferences as R;
+use Fleetbase\ExtendedServiceRates\Store\PricingStore;
+use Fleetbase\ExtendedServiceRates\Store\StoreContext;
+use Fleetbase\ExtendedServiceRates\Store\StoreRefused;
+use Fleetbase\ExtendedServiceRates\Support\Exact;
 use Illuminate\Support\Facades\Config;
 
 /**

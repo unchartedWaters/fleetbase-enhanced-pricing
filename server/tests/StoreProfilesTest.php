@@ -1,13 +1,13 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Models\Customer;
-use Fleetbase\EnhancedPricing\Models\ImmutableRecord;
-use Fleetbase\EnhancedPricing\Models\Profile;
-use Fleetbase\EnhancedPricing\Models\ProfileVersion;
-use Fleetbase\EnhancedPricing\Store\StoreRefused;
-use Fleetbase\EnhancedPricing\Tests\Support\Database;
-use Fleetbase\EnhancedPricing\Tests\Support\Profiles;
-use Fleetbase\EnhancedPricing\Tests\Support\Stores;
+use Fleetbase\ExtendedServiceRates\Models\Customer;
+use Fleetbase\ExtendedServiceRates\Models\ImmutableRecord;
+use Fleetbase\ExtendedServiceRates\Models\Profile;
+use Fleetbase\ExtendedServiceRates\Models\ProfileVersion;
+use Fleetbase\ExtendedServiceRates\Store\StoreRefused;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Database;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Stores;
 
 // Profiles and their versions: numbering, the fixed units, and the check of every stored
 // override, dated change and rate list row when a new version is saved.
@@ -209,7 +209,7 @@ test('a version that leaves entries stale is refused with the list', function ()
         $refused = $caught;
     }
 
-    expect($refused?->problems[0]->key)->toBe('enhanced-pricing.store.stale-entries')
+    expect($refused?->problems[0]->key)->toBe('extended-service-rates.store.stale-entries')
         ->and(array_map(static fn (array $entry) => [$entry['kind'], $entry['uuid']], $refused?->stale ?? []))
         ->toEqualCanonicalizing([['customer', $customer->uuid], ['dated_change', $change->uuid]])
         ->and($profile->refresh()->current_version)->toBe(1);
@@ -228,7 +228,7 @@ test('a version accepted with stale entries records them', function () {
     Stores::for()->addVersion($profile, Stores::withoutFee('extra_handling'), acceptStale: true);
 
     expect($customer->refresh()->checked_version)->toBe(2)
-        ->and($customer->problems[0]['key'] ?? null)->toBe('enhanced-pricing.profile.unknown-reference')
+        ->and($customer->problems[0]['key'] ?? null)->toBe('extended-service-rates.profile.unknown-reference')
         ->and($change->refresh()->checked_version)->toBe(2)
         ->and($change->problems)->not->toBeNull()
         ->and($change->live)->toBe(1)
@@ -264,7 +264,7 @@ test('a row that no longer fits is stale', function () {
     Stores::for()->addVersion($profile->refresh(), $required, acceptStale: true);
 
     expect($row->refresh()->checked_version)->toBe(2)
-        ->and($row->problems[0]['key'] ?? null)->toBe('enhanced-pricing.store.row-missing-value');
+        ->and($row->problems[0]['key'] ?? null)->toBe('extended-service-rates.store.row-missing-value');
 });
 
 test('fixing a stale customer clears its mark', function () {
@@ -283,7 +283,7 @@ test('another company\'s profile is refused', function () {
     $profile = Stores::profile('b');
 
     expect(fn () => Stores::for('a')->addVersion($profile, Profiles::example()))
-        ->toThrow(Fleetbase\EnhancedPricing\Models\CrossCompanyReference::class)
+        ->toThrow(Fleetbase\ExtendedServiceRates\Models\CrossCompanyReference::class)
         ->and(ProfileVersion::query()->where('profile_uuid', $profile->uuid)->count())->toBe(1)
         ->and($profile->refresh()->current_version)->toBe(1);
 });
@@ -324,10 +324,10 @@ test('a key taken between the check and the insert is refused as profile-exists'
     $taken      = false;
     $connection = (new Profile())->getConnection();
     $connection->listen(static function ($query) use (&$taken, $connection): void {
-        $isCheck = str_contains($query->sql, 'exists') && str_contains($query->sql, 'enhanced_pricing_profiles');
+        $isCheck = str_contains($query->sql, 'exists') && str_contains($query->sql, 'extended_service_rates_profiles');
         if ($taken === false && $isCheck) {
             $taken = true;
-            $connection->table('enhanced_pricing_profiles')->insert([
+            $connection->table('extended_service_rates_profiles')->insert([
                 'uuid' => 'rival', 'company_uuid' => Database::company('a'), 'key' => 'main',
                 'name' => 'Rival', 'currency' => 'USD', 'distance_unit' => 'km',
             ]);

@@ -4,7 +4,7 @@ import Service, { inject as service } from '@ember/service';
 // the server's body, which carries `refused` (not-found, invalid, outdated, stale, large-change,
 // forbidden); fetch's rawError keeps the body but not the status. Anything else, such as a
 // network failure, becomes { refused: 'error', message }.
-export const NAMESPACE = 'enhanced-pricing/int/v1';
+export const NAMESPACE = 'extended-service-rates/int/v1';
 
 const OPTIONS = { namespace: NAMESPACE, rawError: true };
 

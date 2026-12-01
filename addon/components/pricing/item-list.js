@@ -56,7 +56,7 @@ export default class PricingItemListComponent extends Component {
 
     // "Product 1 · Parcel fee": the number never changes as the name is typed.
     titleOf(item, index) {
-        const key = `enhanced-pricing.console.item.${this.args.kind}`;
+        const key = `extended-service-rates.console.item.${this.args.kind}`;
         const label = `${this.intl.exists(key) ? this.intl.t(key) : '#'} ${index + 1}`.replace('# ', '#');
         const name = item?.name || item?.key || item?.code;
 

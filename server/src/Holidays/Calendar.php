@@ -1,6 +1,6 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Holidays;
+namespace Fleetbase\ExtendedServiceRates\Holidays;
 
 /**
  * Holidays by country and region, worked out from the rules in server/data/holidays (one JSON file

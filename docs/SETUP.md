@@ -1,6 +1,6 @@
 # Setup
 
-Enhanced Pricing prices Fleet-Ops orders from pricing profiles. This release
+Extended Service Rates prices Fleet-Ops orders from pricing profiles. This release
 contains the profile checks, the pricing engine, the tables that store
 profiles, customers, rate lists, dated changes and manual charges, and the
 console's **Pricing** page: profiles and their versions, the profile editor, subtotal fees
@@ -15,10 +15,10 @@ checked out on its own, not inside the Fleetbase repository.
 
 | | Name |
 | --- | --- |
-| Composer | `unchartedwaters/enhanced-pricing-api` |
-| npm / Ember engine | `@unchartedwaters/enhanced-pricing-engine` |
-| PHP namespace | `Fleetbase\EnhancedPricing` |
-| Translation keys | `enhanced-pricing.*` |
+| Composer | `unchartedwaters/extended-service-rates-api` |
+| npm / Ember engine | `@unchartedwaters/extended-service-rates-engine` |
+| PHP namespace | `Fleetbase\ExtendedServiceRates` |
+| Translation keys | `extended-service-rates.*` |
 
 ## Requirements
 
@@ -42,17 +42,17 @@ From the Fleetbase directory, install the extension from the Fleetbase
 registry:
 
 ```bash
-flb install @unchartedwaters/enhanced-pricing-engine
+flb install @unchartedwaters/extended-service-rates-engine
 ```
 
 Pass `--path` with the Fleetbase directory when that directory is not the
-current one. `flb install` installs `@unchartedwaters/enhanced-pricing-engine`
-and `unchartedwaters/enhanced-pricing-api`. Then rebuild or restart the
+current one. `flb install` installs `@unchartedwaters/extended-service-rates-engine`
+and `unchartedwaters/extended-service-rates-api`. Then rebuild or restart the
 console so it includes the engine.
 
 When the packages are added another way, such as a Composer path repository
 and a linked npm package, the console loads the engine only if its
-`fleetbase.config.json` lists `@unchartedwaters/enhanced-pricing-engine` in
+`fleetbase.config.json` lists `@unchartedwaters/extended-service-rates-engine` in
 `EXTENSIONS`, a comma-separated list of package names. Pricing then appears in
 the console header, or under its "⋯" menu when the header is full.
 
@@ -64,16 +64,16 @@ php artisan migrate --force
 php artisan fleetbase:create-permissions
 ```
 
-`fleetbase:create-permissions` reads `server/src/Auth/Schemas/EnhancedPricing.php`
+`fleetbase:create-permissions` reads `server/src/Auth/Schemas/ExtendedServiceRates.php`
 and makes these permissions, which an administrator gives to roles or users
 in the console's IAM settings:
 
 | Permission | Allows |
 | --- | --- |
-| `enhanced-pricing see extension` | the Pricing item in the console header, the profile editor's field list and the holiday calendars (bundled data, no customer's) |
-| `enhanced-pricing manage pricing-profile` | reading and saving profiles, their versions and dated changes; reading customers, their overrides and rate lists, and exporting rows; previewing quotes |
-| `enhanced-pricing manage rate-list` | reading profiles, customers' overrides and rate lists; putting a customer on a profile with its overrides; saving, importing and exporting rate list rows; previewing quotes |
-| `enhanced-pricing manage manual-charge` | adding and removing an order's manual charges, and listing them; it also counts as `see extension` |
+| `extended-service-rates see extension` | the Pricing item in the console header, the profile editor's field list and the holiday calendars (bundled data, no customer's) |
+| `extended-service-rates manage pricing-profile` | reading and saving profiles, their versions and dated changes; reading customers, their overrides and rate lists, and exporting rows; previewing quotes |
+| `extended-service-rates manage rate-list` | reading profiles, customers' overrides and rate lists; putting a customer on a profile with its overrides; saving, importing and exporting rate list rows; previewing quotes |
+| `extended-service-rates manage manual-charge` | adding and removing an order's manual charges, and listing them; it also counts as `see extension` |
 
 Any of the three `manage` permissions also counts as `see extension`, but
 `manage manual-charge` alone opens nothing that reads customers: the quote
@@ -82,8 +82,8 @@ list an order's manual charges, as they already read every customer's prices,
 but only `manage manual-charge` adds or removes one. `see extension` alone
 opens none.
 
-It also makes two policies: `EnhancedPricingManager`, with all of them, and
-`EnhancedPricingRateLists`, with the Pricing page and rate lists.
+It also makes two policies: `ExtendedServiceRatesManager`, with all of them, and
+`ExtendedServiceRatesRateLists`, with the Pricing page and rate lists.
 Administrators have every permission. Drivers, customers and contacts are
 refused on every Pricing endpoint, whatever they hold.
 
@@ -92,16 +92,16 @@ refused on every Pricing endpoint, whatever they hold.
 The Pricing page shows customers and their overrides, and edits, imports and
 exports the rows of their rate lists, but it does not create customers or
 overrides. A loader does, through the console endpoints, signed in
-as a user with `enhanced-pricing manage rate-list` (and, for the profile,
+as a user with `extended-service-rates manage rate-list` (and, for the profile,
 `manage pricing-profile`). Sign in at `POST /int/v1/auth/login` for a bearer
 token, then:
 
 | Request | Body | Does |
 | --- | --- | --- |
-| `POST /enhanced-pricing/int/v1/admin/profiles` | `key`, `name`, `definition` | saves a profile; the key is 1 to 64 lowercase letters, digits, `_` or `-`, starting with a letter or digit, and the name 1 to 255 characters |
-| `PUT /enhanced-pricing/int/v1/admin/profiles/{key}` | `definition`, `built_on` (required: the version number the definition was built on), optional `accept_stale` | saves a new version; a definition equal to the current one saves nothing and returns the current version |
-| `PUT /enhanced-pricing/int/v1/admin/customers/{customer}` | `profile`, optional `overrides`, optional `accept_large_change` | puts a Fleet-Ops customer (the contact's uuid) on the profile with those overrides; leave `overrides` out to keep the stored ones, send `{}` to clear them; refuses a money or percent override ten times away from the global value unless `accept_large_change` is true |
-| `POST /enhanced-pricing/int/v1/admin/rate-lists/{uuid}/import` | `rate_list`, `table`, `filename`, `content` (the file's bytes, base64), `replace`, optional `token` | saves a rate structure's rows on the customer's rate list, creating the rate list; `{uuid}` is the `uuid` the customer request returned; with `replace` and a `token` (the table's value in the rate list's `tokens`) it is refused with 409 `rows-changed` if the rows changed since, and without one it replaces unchecked |
+| `POST /extended-service-rates/int/v1/admin/profiles` | `key`, `name`, `definition` | saves a profile; the key is 1 to 64 lowercase letters, digits, `_` or `-`, starting with a letter or digit, and the name 1 to 255 characters |
+| `PUT /extended-service-rates/int/v1/admin/profiles/{key}` | `definition`, `built_on` (required: the version number the definition was built on), optional `accept_stale` | saves a new version; a definition equal to the current one saves nothing and returns the current version |
+| `PUT /extended-service-rates/int/v1/admin/customers/{customer}` | `profile`, optional `overrides`, optional `accept_large_change` | puts a Fleet-Ops customer (the contact's uuid) on the profile with those overrides; leave `overrides` out to keep the stored ones, send `{}` to clear them; refuses a money or percent override ten times away from the global value unless `accept_large_change` is true |
+| `POST /extended-service-rates/int/v1/admin/rate-lists/{uuid}/import` | `rate_list`, `table`, `filename`, `content` (the file's bytes, base64), `replace`, optional `token` | saves a rate structure's rows on the customer's rate list, creating the rate list; `{uuid}` is the `uuid` the customer request returned; with `replace` and a `token` (the table's value in the rate list's `tokens`) it is refused with 409 `rows-changed` if the rows changed since, and without one it replaces unchecked |
 
 Every request is idempotent: saving the same customer, rate list or rows again
 changes nothing. A rate list exists only once it has a row, so a rate list
@@ -111,7 +111,7 @@ wait and retry. A worked loader is `courierstars-fleetbase load` in
 
 ### Console endpoints
 
-`GET /enhanced-pricing/int/v1/admin/rate-lists?profile={key}&page={n}` lists a
+`GET /extended-service-rates/int/v1/admin/rate-lists?profile={key}&page={n}` lists a
 profile's customers, 50 to a page, from page 1, with `total` the number of
 customers that match. A `page` past the last gives the last. It takes three
 optional query parameters:
@@ -122,8 +122,8 @@ optional query parameters:
 | `stale` | `1` keeps only customers with problems; any other value keeps all |
 | `sort` | `name` (the default) or `-name` for the reverse |
 
-All console routes are under `/enhanced-pricing/int/v1`, behind the console
-session. Installation administrators and users with `enhanced-pricing *` pass
+All console routes are under `/extended-service-rates/int/v1`, behind the console
+session. Installation administrators and users with `extended-service-rates *` pass
 every row below; drivers, customers and contacts are refused everywhere. Either
 means `manage pricing-profile` or `manage rate-list`.
 

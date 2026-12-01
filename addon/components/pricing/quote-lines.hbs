@@ -3,11 +3,11 @@
         <table class="w-full text-sm">
             <thead>
                 <tr>
-                    <th class="px-3 py-2 text-left">{{t "enhanced-pricing.console.preview.line"}}</th>
-                    <th class="px-3 py-2 text-left">{{t "enhanced-pricing.console.preview.billing-code"}}</th>
-                    <th class="px-3 py-2 text-right">{{t "enhanced-pricing.console.preview.quantity"}}</th>
-                    <th class="px-3 py-2 text-right">{{t "enhanced-pricing.console.preview.unit-amount"}}</th>
-                    <th class="px-3 py-2 text-right">{{t "enhanced-pricing.console.preview.amount"}}</th>
+                    <th class="px-3 py-2 text-left">{{t "extended-service-rates.console.preview.line"}}</th>
+                    <th class="px-3 py-2 text-left">{{t "extended-service-rates.console.preview.billing-code"}}</th>
+                    <th class="px-3 py-2 text-right">{{t "extended-service-rates.console.preview.quantity"}}</th>
+                    <th class="px-3 py-2 text-right">{{t "extended-service-rates.console.preview.unit-amount"}}</th>
+                    <th class="px-3 py-2 text-right">{{t "extended-service-rates.console.preview.amount"}}</th>
                 </tr>
             </thead>
             <tbody>
@@ -17,7 +17,7 @@
                         <td class="px-3 py-2 font-mono text-xs" data-test-billing-code>
                             {{line.billing_code}}
                             {{#unless (eq line.billing_code line.product)}}
-                                <span class="block text-gray-500 dark:text-gray-400" data-test-product>{{t "enhanced-pricing.console.preview.product"}} {{line.product}}</span>
+                                <span class="block text-gray-500 dark:text-gray-400" data-test-product>{{t "extended-service-rates.console.preview.product"}} {{line.product}}</span>
                             {{/unless}}
                         </td>
                         <td class="px-3 py-2 text-right">{{line.quantity}}</td>
@@ -28,7 +28,7 @@
             </tbody>
             <tfoot>
                 <tr>
-                    <td class="px-3 py-2 font-semibold" colspan="4">{{t "enhanced-pricing.console.preview.total"}}</td>
+                    <td class="px-3 py-2 font-semibold" colspan="4">{{t "extended-service-rates.console.preview.total"}}</td>
                     <td class="px-3 py-2 text-right font-semibold" data-test-total>{{pricing-money @quote.total @quote.currency}}</td>
                 </tr>
             </tfoot>

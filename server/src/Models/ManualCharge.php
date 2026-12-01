@@ -1,6 +1,6 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Models;
+namespace Fleetbase\ExtendedServiceRates\Models;
 
 /**
  * A manual charge on an order, billed from what is stored here. It is never edited or deleted;
@@ -25,7 +25,7 @@ final class ManualCharge extends PricingModel
 
     private const REMOVAL = ['removed_by_uuid', 'removed_at', 'updated_at'];
 
-    protected $table = 'enhanced_pricing_manual_charges';
+    protected $table = 'extended_service_rates_manual_charges';
 
     protected $fillable = [
         'company_uuid',

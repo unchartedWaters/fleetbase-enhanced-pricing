@@ -1,6 +1,6 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Pricing;
+namespace Fleetbase\ExtendedServiceRates\Pricing;
 
 /**
  * One invoice line: its product code, name, billing code, quantity and unit amount in minor units.

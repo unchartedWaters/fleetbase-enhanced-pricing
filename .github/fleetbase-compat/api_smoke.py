@@ -1,4 +1,4 @@
-"""Checks the Enhanced Pricing extension through a running Fleetbase API.
+"""Checks the Extended Service Rates extension through a running Fleetbase API.
 
 Usage: python3 api_smoke.py <api base url> <extension checkout> <credentials out file>
 
@@ -15,7 +15,7 @@ import sys
 import urllib.error
 import urllib.request
 
-PREFIX = "/enhanced-pricing/int/v1/admin"
+PREFIX = "/extended-service-rates/int/v1/admin"
 
 
 def call(base, method, path, body=None, token=None):

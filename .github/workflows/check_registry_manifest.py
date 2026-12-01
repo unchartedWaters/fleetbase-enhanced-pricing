@@ -16,7 +16,7 @@ REQUIRED = (
     "package.json",
     "composer.json",
     "extension.json",
-    "server/src/Providers/EnhancedPricingServiceProvider.php",
+    "server/src/Providers/ExtendedServiceRatesServiceProvider.php",
     "translations/en-us.yaml",
 )
 
@@ -68,11 +68,11 @@ def main() -> None:
 
     composer = json.loads(Path("composer.json").read_text(encoding="utf-8"))
     package = json.loads(Path("package.json").read_text(encoding="utf-8"))
-    if composer.get("name") != "unchartedwaters/enhanced-pricing-api":
-        print("composer.json name must be unchartedwaters/enhanced-pricing-api", file=sys.stderr)
+    if composer.get("name") != "unchartedwaters/extended-service-rates-api":
+        print("composer.json name must be unchartedwaters/extended-service-rates-api", file=sys.stderr)
         sys.exit(1)
-    if package.get("name") != "@unchartedwaters/enhanced-pricing-engine":
-        print("package.json name must be @unchartedwaters/enhanced-pricing-engine", file=sys.stderr)
+    if package.get("name") != "@unchartedwaters/extended-service-rates-engine":
+        print("package.json name must be @unchartedwaters/extended-service-rates-engine", file=sys.stderr)
         sys.exit(1)
 
     print(f"registry tarball includes {len(paths)} files")

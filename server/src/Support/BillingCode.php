@@ -1,9 +1,9 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Support;
+namespace Fleetbase\ExtendedServiceRates\Support;
 
-use Fleetbase\EnhancedPricing\Profile\ProfileReferences as R;
-use Fleetbase\EnhancedPricing\Profile\Schema;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileReferences as R;
+use Fleetbase\ExtendedServiceRates\Profile\Schema;
 
 /**
  * A service rate's billing code, read from a text column of its rate list row. The engine and the

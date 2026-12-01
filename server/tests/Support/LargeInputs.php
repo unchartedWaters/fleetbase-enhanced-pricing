@@ -1,8 +1,8 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Tests\Support;
+namespace Fleetbase\ExtendedServiceRates\Tests\Support;
 
-use Fleetbase\EnhancedPricing\Pricing\EntityInput;
+use Fleetbase\ExtendedServiceRates\Pricing\EntityInput;
 
 /**
  * Inputs at the documented limits, for the tests that pricing stays correct and fast there.

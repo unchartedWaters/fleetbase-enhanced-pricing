@@ -1,10 +1,10 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Pricing\PricingFailed;
-use Fleetbase\EnhancedPricing\Profile\OverrideValidator;
-use Fleetbase\EnhancedPricing\Profile\ProfileValidator;
-use Fleetbase\EnhancedPricing\Tests\Support\Orders;
-use Fleetbase\EnhancedPricing\Tests\Support\Profiles;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
+use Fleetbase\ExtendedServiceRates\Profile\OverrideValidator;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 
 // A peak hours or additional fee can charge a percentage of the order's lines for its products,
 // once, instead of an amount. Its conditions (the window, the attribute) are the same, and so
@@ -75,7 +75,7 @@ test('a percentage fee with no percentage stops pricing, or is left off when it 
     $price = fn () => ($this->peak)(['percentage' => null, 'if_missing' => $missing]);
 
     if ($missing === 'stop') {
-        expect($price)->toThrow(PricingFailed::class, 'enhanced-pricing.pricing.missing-amount');
+        expect($price)->toThrow(PricingFailed::class, 'extended-service-rates.pricing.missing-amount');
     } else {
         expect($price()->lines)->toHaveCount(1);
     }
@@ -103,15 +103,15 @@ test('the checks keep the mode and its fields together', function (array $fields
     'valid'                    => [[], []],
     'an amount in percentage'  => [
         ['amount' => 100],
-        [['fees.2.amount', 'enhanced-pricing.profile.not-allowed-for-mode']],
+        [['fees.2.amount', 'extended-service-rates.profile.not-allowed-for-mode']],
     ],
     'charged per entity'       => [
         ['charge' => 'per_entity'],
-        [['fees.2.charge', 'enhanced-pricing.profile.not-one-of']],
+        [['fees.2.charge', 'extended-service-rates.profile.not-one-of']],
     ],
     'a percentage in flat mode' => [
         ['mode' => 'flat', 'amount' => 100],
-        [['fees.2.percentage', 'enhanced-pricing.profile.not-allowed-for-mode']],
+        [['fees.2.percentage', 'extended-service-rates.profile.not-allowed-for-mode']],
     ],
 ]);
 
@@ -123,5 +123,5 @@ test('a percentage can be overridden or changed by date, but not the mode', func
 
     expect($checks->check($profile, ['fees.peak.percentage' => 1500]))->toBe([])
         ->and($keys($checks->check($profile, ['fees.peak.mode' => 'flat'])))
-        ->toBe(['enhanced-pricing.profile.unknown-override']);
+        ->toBe(['extended-service-rates.profile.unknown-override']);
 });

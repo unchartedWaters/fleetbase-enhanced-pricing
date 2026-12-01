@@ -1,12 +1,12 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Pricing\ManualChargeInput;
-use Fleetbase\EnhancedPricing\Profile\ProfileValidator;
-use Fleetbase\EnhancedPricing\Support\MinorUnits;
-use Fleetbase\EnhancedPricing\Tests\Support\Docs;
-use Fleetbase\EnhancedPricing\Tests\Support\Messages;
-use Fleetbase\EnhancedPricing\Tests\Support\Orders;
-use Fleetbase\EnhancedPricing\Tests\Support\Profiles;
+use Fleetbase\ExtendedServiceRates\Pricing\ManualChargeInput;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
+use Fleetbase\ExtendedServiceRates\Support\MinorUnits;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Docs;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Messages;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 
 // Money is an integer count of the profile currency's minor unit: cents for USD, whole yen for
 // JPY, fils for KWD. The engine never assumes two decimals, so the same integers price the same

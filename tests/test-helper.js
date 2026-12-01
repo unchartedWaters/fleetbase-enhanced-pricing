@@ -31,7 +31,7 @@ class StubUniverseService extends Service {
 }
 
 Application.instanceInitializer({
-    name: 'enhanced-pricing-test-universe-services',
+    name: 'extended-service-rates-test-universe-services',
     before: 'register-report-widget',
     initialize(appInstance) {
         appInstance.register('service:universe/registry-service', StubUniverseService, { override: true });

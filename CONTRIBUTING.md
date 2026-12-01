@@ -46,8 +46,8 @@ order details panel come in later releases.
   10,000 lines, stops pricing.
 - A value comes from the customer's override, else the latest dated change on
   or before the pickup's local date, else the profile.
-- Every check returns translation keys under `enhanced-pricing.profile` or
-  `enhanced-pricing.pricing`, never English. A test fails when a key in the
+- Every check returns translation keys under `extended-service-rates.profile` or
+  `extended-service-rates.pricing`, never English. A test fails when a key in the
   code has no English text.
 - A change to the profile format updates
   [docs/profile-format.md](docs/profile-format.md) and the tests together. A

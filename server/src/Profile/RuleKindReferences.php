@@ -1,10 +1,10 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Profile;
+namespace Fleetbase\ExtendedServiceRates\Profile;
 
-use Fleetbase\EnhancedPricing\Profile\ProfileReferences as R;
-use Fleetbase\EnhancedPricing\Profile\Schema as S;
-use Fleetbase\EnhancedPricing\Support\Exact;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileReferences as R;
+use Fleetbase\ExtendedServiceRates\Profile\Schema as S;
+use Fleetbase\ExtendedServiceRates\Support\Exact;
 
 /**
  * The checks that depend on a fee's or subtotal fee's kind: how it may charge, and the fields

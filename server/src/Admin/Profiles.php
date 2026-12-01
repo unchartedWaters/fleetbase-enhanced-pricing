@@ -1,12 +1,12 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Admin;
+namespace Fleetbase\ExtendedServiceRates\Admin;
 
-use Fleetbase\EnhancedPricing\Models\Customer;
-use Fleetbase\EnhancedPricing\Models\Profile;
-use Fleetbase\EnhancedPricing\Models\ProfileVersion;
-use Fleetbase\EnhancedPricing\Store\PricingStore;
-use Fleetbase\EnhancedPricing\Store\StoreRefused;
+use Fleetbase\ExtendedServiceRates\Models\Customer;
+use Fleetbase\ExtendedServiceRates\Models\Profile;
+use Fleetbase\ExtendedServiceRates\Models\ProfileVersion;
+use Fleetbase\ExtendedServiceRates\Store\PricingStore;
+use Fleetbase\ExtendedServiceRates\Store\StoreRefused;
 
 /**
  * The admin page's profiles: the list, any version, and the editor's create and save. Every write
@@ -154,7 +154,7 @@ final class Profiles
      * The stale entries, each named so a person can tell which it is: a customer by name, a dated
      * change by its path and date, a row by its customer, rate list and key.
      *
-     * @param list<array{kind: string, uuid: string, problems: list<\Fleetbase\EnhancedPricing\Profile\Problem>}> $stale
+     * @param list<array{kind: string, uuid: string, problems: list<\Fleetbase\ExtendedServiceRates\Profile\Problem>}> $stale
      *
      * @return list<array<string, mixed>>
      */

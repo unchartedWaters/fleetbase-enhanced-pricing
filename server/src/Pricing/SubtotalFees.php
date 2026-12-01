@@ -1,8 +1,8 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Pricing;
+namespace Fleetbase\ExtendedServiceRates\Pricing;
 
-use Fleetbase\EnhancedPricing\Profile\ProfileReferences as R;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileReferences as R;
 
 /**
  * Subtotal fees, last, in the profile's order: a percentage of the lines for their chosen

@@ -1,6 +1,6 @@
-# Fleetbase Enhanced Pricing
+# Fleetbase Extended Service Rates
 
-Enhanced Pricing is a [Fleetbase](https://www.fleetbase.io) extension that
+Extended Service Rates is a [Fleetbase](https://www.fleetbase.io) extension that
 prices Fleet-Ops orders from pricing profiles. A profile describes a
 business's products, service rates, fees, subtotal fees and manual charges as
 configuration. Each customer can have their own rate lists and overrides, and
@@ -24,7 +24,7 @@ From the Fleetbase directory, install the extension from the Fleetbase
 registry:
 
 ```bash
-flb install @unchartedwaters/enhanced-pricing-engine
+flb install @unchartedwaters/extended-service-rates-engine
 ```
 
 `flb install` only adds the packages. From the Fleetbase API directory, run
@@ -32,7 +32,7 @@ flb install @unchartedwaters/enhanced-pricing-engine
 (both are part of Fleetbase's `api/deploy.sh`), then rebuild or restart the
 console so it includes the engine.
 
-An administrator then gives the `enhanced-pricing` permissions to roles or
+An administrator then gives the `extended-service-rates` permissions to roles or
 users in the console's IAM settings. Pricing appears in the console header,
 or under its "⋯" menu when the header is full.
 

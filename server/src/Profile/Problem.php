@@ -1,6 +1,6 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Profile;
+namespace Fleetbase\ExtendedServiceRates\Profile;
 
 /**
  * One thing wrong with a profile, an override or a dated change: where it is (a dot path such as
@@ -23,7 +23,7 @@ final class Problem
      */
     public static function atPath(string $path, string $name, array $params = []): self
     {
-        return new self($path, 'enhanced-pricing.profile.' . $name, $params);
+        return new self($path, 'extended-service-rates.profile.' . $name, $params);
     }
 
     /**

@@ -1,10 +1,10 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Admin\AdminRefused;
-use Fleetbase\EnhancedPricing\Admin\Customers;
-use Fleetbase\EnhancedPricing\Models\Customer;
-use Fleetbase\EnhancedPricing\Tests\Support\Database;
-use Fleetbase\EnhancedPricing\Tests\Support\Stores;
+use Fleetbase\ExtendedServiceRates\Admin\AdminRefused;
+use Fleetbase\ExtendedServiceRates\Admin\Customers;
+use Fleetbase\ExtendedServiceRates\Models\Customer;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Database;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Stores;
 
 // The admin page's customers: each customer of a profile, and for one customer its overrides next
 // to the global values, its stale marks, and its rate lists and rows. Read-only: overrides and rate lists

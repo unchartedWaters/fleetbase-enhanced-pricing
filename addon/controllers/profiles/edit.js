@@ -20,7 +20,7 @@ export default class ProfilesEditController extends Controller {
     @action async save(payload) {
         const saved = await this.pricingApi.put(`admin/profiles/${this.pricingApi.segment(this.model.key)}`, payload);
         this.dirty = false;
-        this.notifications.success(this.intl.t('enhanced-pricing.console.editor.saved', { number: saved.current_version }));
+        this.notifications.success(this.intl.t('extended-service-rates.console.editor.saved', { number: saved.current_version }));
 
         return this.hostRouter.transitionTo(route('profiles.details.index'), this.model.key, { queryParams: { version: null } });
     }

@@ -1,6 +1,6 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Tests\Support;
+namespace Fleetbase\ExtendedServiceRates\Tests\Support;
 
 use Illuminate\Config\Repository;
 use Illuminate\Container\Container;

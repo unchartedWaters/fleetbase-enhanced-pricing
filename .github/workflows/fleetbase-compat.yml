@@ -1,6 +1,6 @@
 name: Fleetbase compatibility
 
-# Builds a full Fleetbase release with Enhanced Pricing installed and checks the extension works
+# Builds a full Fleetbase release with Extended Service Rates installed and checks the extension works
 # on it. The files it uses are in .github/fleetbase-compat/.
 #
 # - API: the release's published fleetbase/fleetbase-api image, plus the extension installed with
@@ -129,7 +129,7 @@ jobs:
     env:
       FLEETBASE_VERSION: ${{ needs.resolve.outputs.version }}
       FLEETBASE_IMAGE: fleetbase/fleetbase-api@${{ needs.resolve.outputs.digest }}
-      FLEETBASE_COMPAT_IMAGE: enhanced-pricing-compat/fleetbase-api:${{ needs.resolve.outputs.version }}
+      FLEETBASE_COMPAT_IMAGE: extended-service-rates-compat/fleetbase-api:${{ needs.resolve.outputs.version }}
       COMPAT: ${{ github.workspace }}/extension/.github/fleetbase-compat
       RESULTS: ${{ github.workspace }}/results
     steps:
@@ -214,7 +214,7 @@ jobs:
           API_SECURE: 'false'
           SOCKETCLUSTER_HOST: localhost
           SOCKETCLUSTER_SECURE: 'false'
-          EXTENSIONS: '@unchartedwaters/enhanced-pricing-engine'
+          EXTENSIONS: '@unchartedwaters/extended-service-rates-engine'
           COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
         # pnpm is the version the console pins in package.json (packageManager), through corepack.
         # Adding the tarball installs the console's locked dependencies and the engine, as
@@ -225,8 +225,8 @@ jobs:
           pnpm --version
           pnpm add "${TARBALL}"
           pnpm build --environment production 2>&1 | tee "${RESULTS}/console-build.log"
-          compgen -G 'dist/engines-dist/@unchartedwaters/enhanced-pricing-engine/assets/engine-*.js' >/dev/null \
-            || { echo "::error::The console build has no enhanced-pricing engine"; exit 1; }
+          compgen -G 'dist/engines-dist/@unchartedwaters/extended-service-rates-engine/assets/engine-*.js' >/dev/null \
+            || { echo "::error::The console build has no extended-service-rates engine"; exit 1; }
 
       - name: Serve the console
         run: |

@@ -1,9 +1,9 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Store\StoreRefused;
-use Fleetbase\EnhancedPricing\Tests\Support\Database;
-use Fleetbase\EnhancedPricing\Tests\Support\Profiles;
-use Fleetbase\EnhancedPricing\Tests\Support\Stores;
+use Fleetbase\ExtendedServiceRates\Store\StoreRefused;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Database;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Stores;
 
 // Unit slips caught on save (31 meaning 31% is 0.31%), and the customers a global value change
 // won't reach because they have their own override. "Today" is 2026-11-02.
@@ -38,7 +38,7 @@ test('the refusal names the path and both values', function () {
     } catch (StoreRefused $refused) {
         expect($refused->problems[0]->toArray())->toBe([
             'path'   => 'fees.extra_handling.amount',
-            'key'    => 'enhanced-pricing.store.large-change',
+            'key'    => 'extended-service-rates.store.large-change',
             'params' => ['path' => 'fees.extra_handling.amount', 'from' => 1600, 'to' => 16],
         ]);
 

@@ -1,8 +1,8 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Pricing\PricingFailed;
-use Fleetbase\EnhancedPricing\Tests\Support\Orders;
-use Fleetbase\EnhancedPricing\Tests\Support\Profiles;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 
 // How lines are combined, left off and capped, and what a line records.
 
@@ -51,7 +51,7 @@ test('a line or a total above $1,000,000 stops pricing', function (int $first, i
         'row'      => ['first' => $first, 'second' => $first, 'third' => $first] + Orders::ROW_1,
         'entities' => array_fill(0, $count, Orders::entity(5)),
     ]);
-})->throws(PricingFailed::class, 'enhanced-pricing.pricing.amount-too-large')->with([
+})->throws(PricingFailed::class, 'extended-service-rates.pricing.amount-too-large')->with([
     'one line'  => [100000000, 2],
     'the total' => [60000000, 2],
 ]);

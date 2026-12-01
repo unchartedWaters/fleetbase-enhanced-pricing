@@ -1,11 +1,11 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Http\Controllers\Internal\v1;
+namespace Fleetbase\ExtendedServiceRates\Http\Controllers\Internal\v1;
 
-use Fleetbase\EnhancedPricing\Admin\AdminRefused;
-use Fleetbase\EnhancedPricing\Admin\Customers;
-use Fleetbase\EnhancedPricing\Admin\RateListGrid;
-use Fleetbase\EnhancedPricing\Support\Authorizer;
+use Fleetbase\ExtendedServiceRates\Admin\AdminRefused;
+use Fleetbase\ExtendedServiceRates\Admin\Customers;
+use Fleetbase\ExtendedServiceRates\Admin\RateListGrid;
+use Fleetbase\ExtendedServiceRates\Support\Authorizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

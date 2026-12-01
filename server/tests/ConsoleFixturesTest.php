@@ -1,15 +1,15 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Admin\AdminRefused;
-use Fleetbase\EnhancedPricing\Admin\Changes;
-use Fleetbase\EnhancedPricing\Admin\Customers;
-use Fleetbase\EnhancedPricing\Admin\Preview;
-use Fleetbase\EnhancedPricing\Admin\ProfileForm;
-use Fleetbase\EnhancedPricing\Admin\Profiles;
-use Fleetbase\EnhancedPricing\Tests\Support\Database;
-use Fleetbase\EnhancedPricing\Tests\Support\Orders;
-use Fleetbase\EnhancedPricing\Tests\Support\Profiles as ExampleProfiles;
-use Fleetbase\EnhancedPricing\Tests\Support\Stores;
+use Fleetbase\ExtendedServiceRates\Admin\AdminRefused;
+use Fleetbase\ExtendedServiceRates\Admin\Changes;
+use Fleetbase\ExtendedServiceRates\Admin\Customers;
+use Fleetbase\ExtendedServiceRates\Admin\Preview;
+use Fleetbase\ExtendedServiceRates\Admin\ProfileForm;
+use Fleetbase\ExtendedServiceRates\Admin\Profiles;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Database;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles as ExampleProfiles;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Stores;
 
 // The console's tests render what the admin endpoints really answer. This test makes those
 // answers from the repo's example profile with the real admin services, and fails when the

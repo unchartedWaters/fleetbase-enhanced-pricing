@@ -3,7 +3,7 @@
 # detail of that name. An {expected} detail is a code under types, and a {kind}
 # detail a code under kinds: show their text, not the code. Rules, charges,
 # service rates and attributes are named by their names.
-enhanced-pricing:
+extended-service-rates:
   profile:
     column-needs-rate-structure: A column can be used only when the service rate names a rate structure.
     change-timeline-invalid: "From {date}, with the dated changes in effect by then, the profile isn't valid at {path}."
@@ -594,7 +594,7 @@ enhanced-pricing:
       amount: "Amount"
       total: "Total"
     refused:
-      forbidden: "You don't have permission to do this. Ask an administrator for the Enhanced Pricing permissions."
+      forbidden: "You don't have permission to do this. Ask an administrator for the Extended Service Rates permissions."
       unauthenticated: "Your session has ended. Sign in again."
       not-found: "This record wasn't found. It may belong to another organization or have been removed."
       error: "Something went wrong talking to the server. Try again."

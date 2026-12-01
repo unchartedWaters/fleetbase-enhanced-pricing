@@ -1,8 +1,8 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Profile;
+namespace Fleetbase\ExtendedServiceRates\Profile;
 
-use Fleetbase\EnhancedPricing\Profile\Schema as S;
+use Fleetbase\ExtendedServiceRates\Profile\Schema as S;
 
 /**
  * Checks dated changes to a profile's global values. Each change names a value by its override

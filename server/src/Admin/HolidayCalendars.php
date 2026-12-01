@@ -1,8 +1,8 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Admin;
+namespace Fleetbase\ExtendedServiceRates\Admin;
 
-use Fleetbase\EnhancedPricing\Holidays\Calendar;
+use Fleetbase\ExtendedServiceRates\Holidays\Calendar;
 
 /**
  * The holiday calendars the console fills holiday lists from: the catalog of countries and their

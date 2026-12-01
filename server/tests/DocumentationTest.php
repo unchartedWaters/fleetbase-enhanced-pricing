@@ -1,11 +1,11 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Pricing\EntityInput;
-use Fleetbase\EnhancedPricing\Pricing\PricingEngine;
-use Fleetbase\EnhancedPricing\Pricing\PricingRequest;
-use Fleetbase\EnhancedPricing\Profile\ProfileValidator;
-use Fleetbase\EnhancedPricing\Tests\Support\Docs;
-use Fleetbase\EnhancedPricing\Tests\Support\Profiles;
+use Fleetbase\ExtendedServiceRates\Pricing\EntityInput;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingEngine;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingRequest;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Docs;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 
 test('the pricing engine example prices as the guide shows', function () {
     $request = new PricingRequest(

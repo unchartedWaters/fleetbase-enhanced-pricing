@@ -1,10 +1,10 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Admin\AdminRefused;
-use Fleetbase\EnhancedPricing\Admin\Profiles;
-use Fleetbase\EnhancedPricing\Tests\Support\Database;
-use Fleetbase\EnhancedPricing\Tests\Support\Profiles as ExampleProfiles;
-use Fleetbase\EnhancedPricing\Tests\Support\Stores;
+use Fleetbase\ExtendedServiceRates\Admin\AdminRefused;
+use Fleetbase\ExtendedServiceRates\Admin\Profiles;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Database;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles as ExampleProfiles;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Stores;
 
 // The admin page's profiles: the list, each version, and the editor's create and save, with every
 // refusal shaped for the console.
@@ -151,8 +151,8 @@ test('a key or name that is not valid is refused as a translated problem', funct
     expect($body['status'])->toBe(422)
         ->and($body['refused'])->toBe('invalid')
         ->and($body['problems'])->toMatchArray([
-            ['path' => 'key', 'key' => 'enhanced-pricing.store.key-invalid', 'params' => []],
-            ['path' => 'name', 'key' => 'enhanced-pricing.store.name-invalid', 'params' => []],
+            ['path' => 'key', 'key' => 'extended-service-rates.store.key-invalid', 'params' => []],
+            ['path' => 'name', 'key' => 'extended-service-rates.store.name-invalid', 'params' => []],
         ]);
 });
 

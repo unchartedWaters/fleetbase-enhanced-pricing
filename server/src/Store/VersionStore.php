@@ -1,12 +1,12 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Store;
+namespace Fleetbase\ExtendedServiceRates\Store;
 
-use Fleetbase\EnhancedPricing\Models\Customer;
-use Fleetbase\EnhancedPricing\Models\DatedChange;
-use Fleetbase\EnhancedPricing\Models\Profile;
-use Fleetbase\EnhancedPricing\Models\ProfileVersion;
-use Fleetbase\EnhancedPricing\Profile\ProfileReferences as R;
+use Fleetbase\ExtendedServiceRates\Models\Customer;
+use Fleetbase\ExtendedServiceRates\Models\DatedChange;
+use Fleetbase\ExtendedServiceRates\Models\Profile;
+use Fleetbase\ExtendedServiceRates\Models\ProfileVersion;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileReferences as R;
 use Illuminate\Database\UniqueConstraintViolationException;
 
 /**

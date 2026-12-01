@@ -1,12 +1,12 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Tests\Support;
+namespace Fleetbase\ExtendedServiceRates\Tests\Support;
 
-use Fleetbase\EnhancedPricing\Pricing\EntityInput;
-use Fleetbase\EnhancedPricing\Pricing\ManualChargeInput;
-use Fleetbase\EnhancedPricing\Pricing\PricingEngine;
-use Fleetbase\EnhancedPricing\Pricing\PricingRequest;
-use Fleetbase\EnhancedPricing\Pricing\Quote;
+use Fleetbase\ExtendedServiceRates\Pricing\EntityInput;
+use Fleetbase\ExtendedServiceRates\Pricing\ManualChargeInput;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingEngine;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingRequest;
+use Fleetbase\ExtendedServiceRates\Pricing\Quote;
 
 /**
  * Builds pricing requests against the example profile, with the worked examples' rows.

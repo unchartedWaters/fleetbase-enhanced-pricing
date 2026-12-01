@@ -1,6 +1,6 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Store;
+namespace Fleetbase\ExtendedServiceRates\Store;
 
 /**
  * A value as JSON with object keys sorted, so a value sent again with its keys in another order,

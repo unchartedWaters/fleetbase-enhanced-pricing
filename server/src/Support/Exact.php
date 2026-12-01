@@ -1,6 +1,6 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Support;
+namespace Fleetbase\ExtendedServiceRates\Support;
 
 use Brick\Math\BigDecimal;
 use Brick\Math\BigRational;

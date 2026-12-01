@@ -1,8 +1,8 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Pricing;
+namespace Fleetbase\ExtendedServiceRates\Pricing;
 
-use Fleetbase\EnhancedPricing\Support\MinorUnits;
+use Fleetbase\ExtendedServiceRates\Support\MinorUnits;
 
 /**
  * The lines made so far. Lines with the same product, billing code, name and unit amount are kept as one line

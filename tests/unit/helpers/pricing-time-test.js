@@ -1,5 +1,5 @@
 import { module, test } from 'qunit';
-import { formatTime } from '@unchartedwaters/enhanced-pricing-engine/helpers/pricing-time';
+import { formatTime } from '@unchartedwaters/extended-service-rates-engine/helpers/pricing-time';
 
 // A saved time is shown on the person's own clock. The host console's Intl polyfill formats
 // every time as UTC, toLocaleString included, so the helper reads the clock from Date itself.

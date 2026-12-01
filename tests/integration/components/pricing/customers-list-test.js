@@ -8,7 +8,7 @@ module('Integration | Component | pricing/customers-list', (hooks) => {
 
     test('each customer shows its overrides, rate lists and whether it is stale', async function (assert) {
         this.page = fixture('customers');
-        this.page.customers[1].problems = [{ path: 'fees.heavy.minimum', key: 'enhanced-pricing.profile.unknown-override', params: { path: 'fees.heavy.minimum' } }];
+        this.page.customers[1].problems = [{ path: 'fees.heavy.minimum', key: 'extended-service-rates.profile.unknown-override', params: { path: 'fees.heavy.minimum' } }];
         this.opened = [];
         this.open = (uuid) => this.opened.push(uuid);
 

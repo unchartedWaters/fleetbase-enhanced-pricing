@@ -1,13 +1,13 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Pricing\PricingFailed;
-use Fleetbase\EnhancedPricing\Tests\Support\Orders;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
 
 // The pickup's timezone is an IANA identifier, as the profile's scheduling timezone is.
 
 test('a timezone that is not an IANA identifier stops pricing', function (string $timezone) {
     expect(fn () => Orders::price(['request_timezone' => $timezone]))
-        ->toThrow(PricingFailed::class, 'enhanced-pricing.pricing.timezone-invalid');
+        ->toThrow(PricingFailed::class, 'extended-service-rates.pricing.timezone-invalid');
 })->with([
     'an abbreviation' => ['EST'],
     'an offset'       => ['+05:00'],

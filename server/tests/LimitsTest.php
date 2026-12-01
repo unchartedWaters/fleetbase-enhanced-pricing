@@ -1,14 +1,14 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Pricing\EntityInput;
-use Fleetbase\EnhancedPricing\Pricing\LineBook;
-use Fleetbase\EnhancedPricing\Pricing\PricingFailed;
-use Fleetbase\EnhancedPricing\Profile\ChangeValidator;
-use Fleetbase\EnhancedPricing\Profile\OverrideValidator;
-use Fleetbase\EnhancedPricing\Profile\ProfileValidator;
-use Fleetbase\EnhancedPricing\Tests\Support\LargeInputs;
-use Fleetbase\EnhancedPricing\Tests\Support\Orders;
-use Fleetbase\EnhancedPricing\Tests\Support\Profiles;
+use Fleetbase\ExtendedServiceRates\Pricing\EntityInput;
+use Fleetbase\ExtendedServiceRates\Pricing\LineBook;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
+use Fleetbase\ExtendedServiceRates\Profile\ChangeValidator;
+use Fleetbase\ExtendedServiceRates\Profile\OverrideValidator;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
+use Fleetbase\ExtendedServiceRates\Tests\Support\LargeInputs;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 
 // Inputs at the documented limits: they price, or stop with a message, and do it quickly.
 
@@ -53,7 +53,7 @@ test('an amount too large for an integer stops pricing with a message', function
     );
 
     Orders::price(['profile' => $profile, 'entities' => [$entity]]);
-})->throws(PricingFailed::class, 'enhanced-pricing.pricing.amount-too-large');
+})->throws(PricingFailed::class, 'extended-service-rates.pricing.amount-too-large');
 
 test('many fees on many entities price quickly', function () {
     $started = microtime(true);
@@ -80,7 +80,7 @@ test('a quote of more than 10,000 lines stops pricing, quickly', function () {
         $key = $failed->key;
     }
 
-    expect($key)->toBe('enhanced-pricing.pricing.too-many-lines')
+    expect($key)->toBe('extended-service-rates.pricing.too-many-lines')
         ->and(LineBook::MAX_LINES)->toBe(10000)
         ->and(microtime(true) - $started)->toBeLessThan(5.0);
 });
@@ -119,7 +119,7 @@ test('a float measurement is read as its shortest exact form', function (float $
 
 test('a float with more than 6 decimals stops pricing rather than being cut', function (float $kilograms) {
     Orders::price(['entities' => [new EntityInput(weight: $kilograms, weightUnit: 'kg')]]);
-})->throws(PricingFailed::class, 'enhanced-pricing.pricing.entity-invalid')->with([
+})->throws(PricingFailed::class, 'extended-service-rates.pricing.entity-invalid')->with([
     'just over 30' => [30.000000000000004],
     'seven places' => [30.0000001],
 ]);

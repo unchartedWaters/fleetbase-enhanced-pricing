@@ -4,10 +4,10 @@
             <InputLabel @labelText={{pricing-label this.field.name @kind}} @helpText={{this.help}} />
         </span>
         {{#if this.field.optional}}
-            <span class="ml-2 text-xs font-normal text-gray-500 dark:text-gray-400">{{t "enhanced-pricing.console.input.optional"}}</span>
+            <span class="ml-2 text-xs font-normal text-gray-500 dark:text-gray-400">{{t "extended-service-rates.console.input.optional"}}</span>
         {{/if}}
         {{#if (and this.field.fixed (not this.env.isNew))}}
-            <span class="ml-2 text-xs font-normal text-gray-500 dark:text-gray-400">{{t "enhanced-pricing.console.input.fixed"}}</span>
+            <span class="ml-2 text-xs font-normal text-gray-500 dark:text-gray-400">{{t "extended-service-rates.console.input.fixed"}}</span>
         {{/if}}
     </div>
 
@@ -27,10 +27,10 @@
         <div class="flex flex-wrap items-start gap-2">
             <select class="form-select form-input-sm w-40" disabled={{this.disabled}} data-test-choice-kind {{on "change" this.setChoiceKind}}>
                 {{#if this.field.nullable}}
-                    <option value="" selected={{eq this.chosen null}}>{{t "enhanced-pricing.console.input.none"}}</option>
+                    <option value="" selected={{eq this.chosen null}}>{{t "extended-service-rates.console.input.none"}}</option>
                 {{/if}}
                 {{#each this.choiceNames as |name|}}
-                    <option value={{name}} selected={{eq name this.chosen}}>{{t (concat "enhanced-pricing.console.choice." name)}}</option>
+                    <option value={{name}} selected={{eq name this.chosen}}>{{t (concat "extended-service-rates.console.choice." name)}}</option>
                 {{/each}}
             </select>
             {{#if this.withName}}
@@ -65,14 +65,14 @@
             <div class="rounded border border-gray-200 p-3 dark:border-gray-700">
                 <Pricing::Fields @env={{this.env}} @kind={{this.field.of}} @value={{@value}} @path={{@path}} @context={{@context}} @onChange={{@onChange}} />
                 {{#if (and this.field.nullable (not this.env.readOnly))}}
-                    <Button class="mt-2" @size="xs" @type="link" @text={{t "enhanced-pricing.console.editor.remove-object"}} @onClick={{this.removeObject}} data-test-remove-object />
+                    <Button class="mt-2" @size="xs" @type="link" @text={{t "extended-service-rates.console.editor.remove-object"}} @onClick={{this.removeObject}} data-test-remove-object />
                 {{/if}}
             </div>
         {{else}}
             <div class="flex items-center text-sm text-gray-500 dark:text-gray-400">
-                {{t "enhanced-pricing.console.input.not-set"}}
+                {{t "extended-service-rates.console.input.not-set"}}
                 {{#unless this.env.readOnly}}
-                    <Button class="ml-2" @size="xs" @text={{t "enhanced-pricing.console.editor.add-object"}} @onClick={{this.addObject}} data-test-add-object />
+                    <Button class="ml-2" @size="xs" @text={{t "extended-service-rates.console.editor.add-object"}} @onClick={{this.addObject}} data-test-add-object />
                 {{/unless}}
             </div>
         {{/if}}

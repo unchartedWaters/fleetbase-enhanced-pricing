@@ -145,7 +145,7 @@ module('Integration | Component | pricing/quote-preview', (hooks) => {
             Promise.resolve({
                 quote: null,
                 failed: null,
-                stale: [{ path: 'fees.heavy.minimum', key: 'enhanced-pricing.profile.unknown-override', params: { path: 'fees.heavy.minimum' } }],
+                stale: [{ path: 'fees.heavy.minimum', key: 'extended-service-rates.profile.unknown-override', params: { path: 'fees.heavy.minimum' } }],
                 skipped_changes: [{ path: 'fees.heavy.minimum', effective_from: '2026-12-01' }],
             });
         await render(
@@ -159,7 +159,7 @@ module('Integration | Component | pricing/quote-preview', (hooks) => {
     });
 
     test('a refused request shows each problem with its field', async function (assert) {
-        this.answer = () => Promise.reject({ refused: 'invalid', problems: [{ path: 'pickup_at', key: 'enhanced-pricing.admin.field-invalid', params: {} }] });
+        this.answer = () => Promise.reject({ refused: 'invalid', problems: [{ path: 'pickup_at', key: 'extended-service-rates.admin.field-invalid', params: {} }] });
         await render(
             hbs`<Pricing::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onLoadCustomer={{this.loadCustomer}} @onPrice={{this.price}} />`
         );

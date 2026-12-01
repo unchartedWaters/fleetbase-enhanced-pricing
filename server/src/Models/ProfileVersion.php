@@ -1,6 +1,6 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Models;
+namespace Fleetbase\ExtendedServiceRates\Models;
 
 /**
  * A saved version of a profile. It never changes and is never deleted, so an order priced with it
@@ -16,7 +16,7 @@ final class ProfileVersion extends PricingModel
 {
     protected const PARENTS = ['profile_uuid' => Profile::class];
 
-    protected $table = 'enhanced_pricing_profile_versions';
+    protected $table = 'extended_service_rates_profile_versions';
 
     protected $fillable = ['company_uuid', 'profile_uuid', 'version', 'definition', 'meta', 'created_by_uuid'];
 

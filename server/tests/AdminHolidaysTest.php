@@ -1,7 +1,7 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Admin\AdminRefused;
-use Fleetbase\EnhancedPricing\Admin\HolidayCalendars;
+use Fleetbase\ExtendedServiceRates\Admin\AdminRefused;
+use Fleetbase\ExtendedServiceRates\Admin\HolidayCalendars;
 
 // The console's holiday calendar endpoints: the catalog of countries and regions, and the dates of
 // one country and region for some years. They read bundled data only, so they need no company.
@@ -39,7 +39,7 @@ test('bad input is refused with a problem the console can show', function (mixed
 
     expect($refusal['status'])->toBe(422)
         ->and($refusal['refused'])->toBe('invalid')
-        ->and($refusal['problems'][0]['key'])->toBe("enhanced-pricing.admin.$key")
+        ->and($refusal['problems'][0]['key'])->toBe("extended-service-rates.admin.$key")
         ->and($refusal['problems'][0]['path'])->toBe($path);
 })->with([
     'unknown country'  => ['ZZ', null, '2026', 'holiday-unknown-country', 'country'],

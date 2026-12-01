@@ -1,8 +1,8 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Admin;
+namespace Fleetbase\ExtendedServiceRates\Admin;
 
-use Fleetbase\EnhancedPricing\Profile\ProfileShapes;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileShapes;
 
 /**
  * What the console's profile editor draws: every element of a profile, its fields, their types,

@@ -24,7 +24,7 @@ export function localPickup(date, time) {
 const METERS_PER_MILE = 1609.344;
 
 export function distanceToMeters(input, unit) {
-    const error = 'enhanced-pricing.console.input.distance-invalid';
+    const error = 'extended-service-rates.console.input.distance-invalid';
     const text = String(input ?? '').trim();
     if (text === '') {
         return { value: null };

@@ -2,13 +2,13 @@
     {{#each this.entries key="name" as |entry|}}
         <section class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800" data-test-holiday-list={{entry.name}}>
             <div class="mb-2 flex items-center justify-between">
-                <input type="text" class="form-input form-input-sm w-60 font-mono" value={{entry.name}} disabled={{@env.readOnly}} aria-label={{t "enhanced-pricing.console.editor.list-name"}} data-test-list-name {{on "change" (fn this.rename entry.index)}} />
+                <input type="text" class="form-input form-input-sm w-60 font-mono" value={{entry.name}} disabled={{@env.readOnly}} aria-label={{t "extended-service-rates.console.editor.list-name"}} data-test-list-name {{on "change" (fn this.rename entry.index)}} />
                 {{#unless @env.readOnly}}
-                    <Button @size="xs" @type="danger" @icon="trash" @text={{t "enhanced-pricing.console.editor.remove"}} @onClick={{fn this.remove entry.index}} data-test-remove />
+                    <Button @size="xs" @type="danger" @icon="trash" @text={{t "extended-service-rates.console.editor.remove"}} @onClick={{fn this.remove entry.index}} data-test-remove />
                 {{/unless}}
             </div>
             {{#if entry.refused}}
-                <p class="mb-2 text-xs text-red-600 dark:text-red-400" data-test-list-name-error>{{t "enhanced-pricing.console.editor.list-name-taken"}}</p>
+                <p class="mb-2 text-xs text-red-600 dark:text-red-400" data-test-list-name-error>{{t "extended-service-rates.console.editor.list-name-taken"}}</p>
             {{/if}}
             <Pricing::Input @type="dates" @value={{entry.dates}} @disabled={{@env.readOnly}} @onChange={{fn this.setDates entry.index}} />
             {{#if (and @env.calendars (not @env.readOnly))}}
@@ -23,12 +23,12 @@
             {{/if}}
         </section>
     {{else}}
-        <p class="text-sm text-gray-500 dark:text-gray-400" data-test-list-empty>{{t "enhanced-pricing.console.editor.empty-list"}}</p>
+        <p class="text-sm text-gray-500 dark:text-gray-400" data-test-list-empty>{{t "extended-service-rates.console.editor.empty-list"}}</p>
     {{/each}}
     {{#unless @env.readOnly}}
         <div class="flex items-center space-x-2">
-            <input type="text" class="form-input form-input-sm w-60 font-mono" value={{this.newName}} placeholder={{t "enhanced-pricing.console.editor.list-name"}} data-test-new-list-name {{on "input" this.typeName}} />
-            <Button @size="sm" @icon="plus" @text={{t "enhanced-pricing.console.editor.add"}} @disabled={{not this.canAdd}} @onClick={{this.add}} data-test-add />
+            <input type="text" class="form-input form-input-sm w-60 font-mono" value={{this.newName}} placeholder={{t "extended-service-rates.console.editor.list-name"}} data-test-new-list-name {{on "input" this.typeName}} />
+            <Button @size="sm" @icon="plus" @text={{t "extended-service-rates.console.editor.add"}} @disabled={{not this.canAdd}} @onClick={{this.add}} data-test-add />
         </div>
     {{/unless}}
 </div>

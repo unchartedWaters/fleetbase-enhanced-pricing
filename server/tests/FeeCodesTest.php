@@ -1,11 +1,11 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Pricing\ManualChargeInput;
-use Fleetbase\EnhancedPricing\Pricing\PricingFailed;
-use Fleetbase\EnhancedPricing\Profile\ProfileValidator;
-use Fleetbase\EnhancedPricing\Tests\Support\BillingProfiles;
-use Fleetbase\EnhancedPricing\Tests\Support\Orders;
-use Fleetbase\EnhancedPricing\Tests\Support\Profiles;
+use Fleetbase\ExtendedServiceRates\Pricing\ManualChargeInput;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
+use Fleetbase\ExtendedServiceRates\Tests\Support\BillingProfiles;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 
 // A fee, subtotal fee or manual charge may carry its own code and a description. The code is the
 // code its lines are billed under (the product's code when it has none); fees still match lines
@@ -53,7 +53,7 @@ test('a code may be the rule\'s own product code but not another product\'s', fu
     $paths   = array_map(static fn ($problem) => $problem->path . ':' . $problem->key, $found);
 
     expect($paths === [])->toBe($valid)
-        ->and($valid || $paths === ['fees.2.code:enhanced-pricing.profile.code-is-product'])->toBeTrue();
+        ->and($valid || $paths === ['fees.2.code:extended-service-rates.profile.code-is-product'])->toBeTrue();
 })->with([
     'its own product'          => ['PEAK', true],
     'its own product, cased'   => ['peak', true],
@@ -74,7 +74,7 @@ test('a route\'s billing code may not be a fee code', function (string $section,
     $profile = Profiles::set(BillingProfiles::profile(), "$section.0.code", 'MILEAGE');
 
     Orders::price(['profile' => $profile, 'row' => Orders::ROW_1 + ['billing_code' => $code]]);
-})->throws(PricingFailed::class, 'enhanced-pricing.pricing.billing-code-is-product')->with([
+})->throws(PricingFailed::class, 'extended-service-rates.pricing.billing-code-is-product')->with([
     'a fee'            => ['fees', 'MILEAGE'],
     'a fee, cased'     => ['fees', 'mileage'],
     'a subtotal fee'   => ['subtotal_fees', 'MILEAGE'],

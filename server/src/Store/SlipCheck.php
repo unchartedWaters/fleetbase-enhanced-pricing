@@ -1,8 +1,8 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Store;
+namespace Fleetbase\ExtendedServiceRates\Store;
 
-use Fleetbase\EnhancedPricing\Profile\OverridePaths;
+use Fleetbase\ExtendedServiceRates\Profile\OverridePaths;
 
 /**
  * Catches unit slips in overrides and dated changes: money is in minor units and percentages in

@@ -33,8 +33,8 @@ Year's Day 2028 is a Saturday, so the US federal government observes Friday
 
 Both need the `see extension` permission.
 
-- `GET enhanced-pricing/int/v1/admin/holiday-calendars`: `{ countries: { US: { name, regions: { TX: "Texas", ... } }, ... }, limits }`.
-- `GET enhanced-pricing/int/v1/admin/holiday-calendars/{country}?region=TX&years=2026,2027`:
+- `GET extended-service-rates/int/v1/admin/holiday-calendars`: `{ countries: { US: { name, regions: { TX: "Texas", ... } }, ... }, limits }`.
+- `GET extended-service-rates/int/v1/admin/holiday-calendars/{country}?region=TX&years=2026,2027`:
   `{ country, region, holidays: [{ date, name, observed }] }`. Several holidays on
   one date are one entry. An unknown country, a missing or unknown region, or years that are not 1
   to 5 four-digit years from 1900 to 2300, is refused (422, `invalid`).

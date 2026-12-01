@@ -1,13 +1,13 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Providers;
+namespace Fleetbase\ExtendedServiceRates\Providers;
 
 use Fleetbase\Providers\CoreServiceProvider;
 
 /**
  * Loads the extension's tables and the console's routes. The extension has no commands yet.
  */
-class EnhancedPricingServiceProvider extends CoreServiceProvider
+class ExtendedServiceRatesServiceProvider extends CoreServiceProvider
 {
     /**
      * Core observers stay registered by CoreServiceProvider. Leaving this inherited would register

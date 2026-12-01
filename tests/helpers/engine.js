@@ -4,7 +4,7 @@ import fixtures from 'dummy/tests/helpers/console-fixtures';
 // The engine's components resolve inside the engine. A rendering test runs in the dummy app, so
 // it registers the extension's own components, helpers and services there, as the engine would.
 // The engine's namespace also holds the components its addons re-export; those are left alone.
-const PREFIX = '@unchartedwaters/enhanced-pricing-engine/';
+const PREFIX = '@unchartedwaters/extended-service-rates-engine/';
 const TYPES = { 'components/pricing/': 'component:pricing/', 'helpers/pricing-': 'helper:pricing-', 'services/pricing-': 'service:pricing-' };
 
 export function setupEngineRenderingTest(hooks) {

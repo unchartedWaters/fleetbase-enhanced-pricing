@@ -1,5 +1,5 @@
 import { module, test } from 'qunit';
-import { localPickup, distanceToMeters, defaultWeightUnit } from '@unchartedwaters/enhanced-pricing-engine/utils/preview';
+import { localPickup, distanceToMeters, defaultWeightUnit } from '@unchartedwaters/extended-service-rates-engine/utils/preview';
 
 // The preview takes a pickup in the order's own timezone and a distance in the profile's unit,
 // and sends what the server takes: the pickup as typed with its timezone, and whole meters.
@@ -24,8 +24,8 @@ module('Unit | Utility | preview', () => {
         assert.deepEqual(distanceToMeters('0.001', 'km'), { value: 1 });
         assert.deepEqual(distanceToMeters('1', 'mi'), { value: 1609 });
         assert.deepEqual(distanceToMeters('', 'km'), { value: null });
-        assert.strictEqual(distanceToMeters('-1', 'km').error, 'enhanced-pricing.console.input.distance-invalid');
-        assert.strictEqual(distanceToMeters('1.0005', 'km').error, 'enhanced-pricing.console.input.distance-invalid');
+        assert.strictEqual(distanceToMeters('-1', 'km').error, 'extended-service-rates.console.input.distance-invalid');
+        assert.strictEqual(distanceToMeters('1.0005', 'km').error, 'extended-service-rates.console.input.distance-invalid');
     });
 
     test("an entity's weight unit follows the first weight parcel fee, else kg", (assert) => {

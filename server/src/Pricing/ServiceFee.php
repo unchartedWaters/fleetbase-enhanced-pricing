@@ -1,11 +1,11 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Pricing;
+namespace Fleetbase\ExtendedServiceRates\Pricing;
 
-use Fleetbase\EnhancedPricing\Profile\ProfileReferences as R;
-use Fleetbase\EnhancedPricing\Profile\Schema;
-use Fleetbase\EnhancedPricing\Support\BillingCode;
-use Fleetbase\EnhancedPricing\Support\Exact;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileReferences as R;
+use Fleetbase\ExtendedServiceRates\Profile\Schema;
+use Fleetbase\ExtendedServiceRates\Support\BillingCode;
+use Fleetbase\ExtendedServiceRates\Support\Exact;
 
 /**
  * The service fee: tiers per entity, a per-meter rate, or a fixed rate, and the lines of entity

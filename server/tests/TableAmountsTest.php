@@ -1,11 +1,11 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Pricing\PricingFailed;
-use Fleetbase\EnhancedPricing\Profile\ChangeValidator;
-use Fleetbase\EnhancedPricing\Profile\OverrideValidator;
-use Fleetbase\EnhancedPricing\Profile\ProfileValidator;
-use Fleetbase\EnhancedPricing\Tests\Support\Orders;
-use Fleetbase\EnhancedPricing\Tests\Support\Profiles;
+use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
+use Fleetbase\ExtendedServiceRates\Profile\ChangeValidator;
+use Fleetbase\ExtendedServiceRates\Profile\OverrideValidator;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 
 // A fee's amount is a number of minor units, written as a plain number or as { "value": n }, or
 // a money column of a rate structure: { "column": "second", "rate_structure": "rows" }. A column is read
@@ -70,7 +70,7 @@ test('a blank cell stops pricing, or skips the fee when the fee says skip', func
     $price = fn () => ($this->price)($profile, ['row' => $row]);
 
     if ($stops) {
-        expect($price)->toThrow(PricingFailed::class, 'enhanced-pricing.pricing.missing-row-amount');
+        expect($price)->toThrow(PricingFailed::class, 'extended-service-rates.pricing.missing-row-amount');
     } else {
         expect($price()->total())->toBe(2700);
     }
@@ -96,7 +96,7 @@ test('a row from another table stops pricing, or leaves the fee off', function (
     ]);
 
     if ($missing === 'stop') {
-        expect($price)->toThrow(PricingFailed::class, 'enhanced-pricing.pricing.row-from-other-table');
+        expect($price)->toThrow(PricingFailed::class, 'extended-service-rates.pricing.row-from-other-table');
     } else {
         expect(array_column(Orders::lines($price()), 0))->not->toContain('PEAK');
     }
@@ -115,7 +115,7 @@ test('a table no service rate uses is refused', function () {
     $problems = (new ProfileValidator())->check($profile);
 
     expect(array_map(static fn ($problem) => [$problem->path, $problem->key], $problems))
-        ->toBe([['fees.2.amount.rate_structure', 'enhanced-pricing.profile.table-not-used']]);
+        ->toBe([['fees.2.amount.rate_structure', 'extended-service-rates.profile.table-not-used']]);
 });
 
 test('a column needs the order to have a rate list row', function () {
@@ -123,7 +123,7 @@ test('a column needs the order to have a rate list row', function () {
     $profile = Profiles::set($profile, 'fees.2.amount', $this->column);
 
     expect(fn () => ($this->price)($profile, ['service_rate' => 'distance', 'distance_meters' => 1000]))
-        ->toThrow(PricingFailed::class, 'enhanced-pricing.pricing.row-from-other-table');
+        ->toThrow(PricingFailed::class, 'extended-service-rates.pricing.row-from-other-table');
 });
 
 test('the checks name what a fee amount refers to', function (mixed $amount, array $expected) {
@@ -137,23 +137,23 @@ test('the checks name what a fee amount refers to', function (mixed $amount, arr
     'a column'         => [['column' => 'second', 'rate_structure' => 'rows'], []],
     'no table'         => [
         ['column' => 'second'],
-        [['fees.2.amount.rate_structure', 'enhanced-pricing.profile.missing-field']],
+        [['fees.2.amount.rate_structure', 'extended-service-rates.profile.missing-field']],
     ],
     'both'             => [
         ['value' => 1, 'column' => 'second', 'rate_structure' => 'rows'],
-        [['fees.2.amount', 'enhanced-pricing.profile.needs-exactly-one']],
+        [['fees.2.amount', 'extended-service-rates.profile.needs-exactly-one']],
     ],
     'an unknown table' => [
         ['column' => 'second', 'rate_structure' => 'nope'],
-        [['fees.2.amount.rate_structure', 'enhanced-pricing.profile.unknown-reference']],
+        [['fees.2.amount.rate_structure', 'extended-service-rates.profile.unknown-reference']],
     ],
     'an unknown column' => [
         ['column' => 'nope', 'rate_structure' => 'rows'],
-        [['fees.2.amount.column', 'enhanced-pricing.profile.unknown-reference']],
+        [['fees.2.amount.column', 'extended-service-rates.profile.unknown-reference']],
     ],
     'a text column'    => [
         ['column' => 'code', 'rate_structure' => 'rows'],
-        [['fees.2.amount.column', 'enhanced-pricing.profile.column-wrong-type']],
+        [['fees.2.amount.column', 'extended-service-rates.profile.column-wrong-type']],
     ],
 ]);
 

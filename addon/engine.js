@@ -5,7 +5,7 @@ import config from './config/environment';
 import { services, externalRoutes } from '@fleetbase/ember-core/exports';
 
 const { modulePrefix } = config;
-export default class EnhancedPricingEngine extends Engine {
+export default class ExtendedServiceRatesEngine extends Engine {
     modulePrefix = modulePrefix;
     Resolver = Resolver;
     dependencies = {
@@ -14,4 +14,4 @@ export default class EnhancedPricingEngine extends Engine {
     };
 }
 
-loadInitializers(EnhancedPricingEngine, modulePrefix);
+loadInitializers(ExtendedServiceRatesEngine, modulePrefix);

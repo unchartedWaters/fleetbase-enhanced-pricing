@@ -3,9 +3,9 @@
 ## Purpose
 
 - Fleetbase extension that prices Fleet-Ops orders from pricing profiles: a
-  Laravel API package (`unchartedwaters/enhanced-pricing-api`, namespace
-  `Fleetbase\EnhancedPricing`) plus an Ember engine
-  (`@unchartedwaters/enhanced-pricing-engine`).
+  Laravel API package (`unchartedwaters/extended-service-rates-api`, namespace
+  `Fleetbase\ExtendedServiceRates`) plus an Ember engine
+  (`@unchartedwaters/extended-service-rates-engine`).
 - Generic by design: a profile names no business's products. Flag product or
   business-specific words, rates or rules in code, tests, fixtures or docs.
 
@@ -21,7 +21,7 @@
   `ManualCharges`, `Fees` and `SubtotalFees` in that order into a `LineBook`.
 - The engine is pure: no database, HTTP, clock, config or container. The
   caller passes the timezone and distance. Flag any side effect in it.
-- `EnhancedPricingServiceProvider` registers `CoreServiceProvider` and
+- `ExtendedServiceRatesServiceProvider` registers `CoreServiceProvider` and
   nothing else yet.
 
 ## Money rules
@@ -49,7 +49,7 @@
 - PHP: php-cs-fixer `@Symfony` plus aligned `=>`/`=`, single quotes. Boolean
   checks are written `=== true`/`=== false`, not `!`.
 - User-facing text is a key in `translations/en-us.yaml` under
-  `enhanced-pricing.profile` or `enhanced-pricing.pricing`; problems and
+  `extended-service-rates.profile` or `extended-service-rates.pricing`; problems and
   errors carry the key and parameters, never English.
 - Codacy runs Lizard's 50-line function limit on `server/src`; split long
   methods rather than suppressing.

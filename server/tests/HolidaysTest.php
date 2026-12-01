@@ -1,6 +1,6 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Holidays\Calendar;
+use Fleetbase\ExtendedServiceRates\Holidays\Calendar;
 
 // Holiday lists can be filled from a country's calendar. The rules are data in server/data/holidays;
 // these tests hold the engine to the statutes' calendar rules and the data to the dates below, each

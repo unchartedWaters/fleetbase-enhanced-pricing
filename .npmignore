@@ -1,6 +1,6 @@
 # composer.json, extension.json, and server/ stay in the published tarball.
 # `flb publish` packs this directory, and registry.fleetbase.io reads
-# composer.json from that tarball for unchartedwaters/enhanced-pricing-api.
+# composer.json from that tarball for unchartedwaters/extended-service-rates-api.
 
 # compiled output
 /dist/

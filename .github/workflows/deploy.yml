@@ -3,14 +3,14 @@ name: Release deployment
 # On a v* tag this publishes both packages under the `release` environment,
 # so the jobs show as one deployment. It does not run on branch pushes.
 #
-# npmjs publishes @unchartedwaters/enhanced-pricing-engine to registry.npmjs.org
+# npmjs publishes @unchartedwaters/extended-service-rates-engine to registry.npmjs.org
 # with the repository secret NPM_AUTH_TOKEN. ember.yml job github_publish
 # still publishes that engine to GitHub Packages and does not publish to npmjs.
 #
 # registry_publish is the Fleetbase registry path: npm-cli-login, `flb publish`,
 # then `flb bundle --upload`. `flb publish` runs `npm publish` against
 # https://registry.fleetbase.io. That registry stores composer.json from the
-# tarball, and Composer resolves unchartedwaters/enhanced-pricing-api from it.
+# tarball, and Composer resolves unchartedwaters/extended-service-rates-api from it.
 # The upload API only attaches a bundle to an extension it can already find
 # by package name, so the first listing is still created in the Fleetbase
 # console. Later tags upload the new bundle.

@@ -1,9 +1,9 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Http\Controllers\Internal\v1;
+namespace Fleetbase\ExtendedServiceRates\Http\Controllers\Internal\v1;
 
-use Fleetbase\EnhancedPricing\Admin\HolidayCalendars;
-use Fleetbase\EnhancedPricing\Support\Authorizer;
+use Fleetbase\ExtendedServiceRates\Admin\HolidayCalendars;
+use Fleetbase\ExtendedServiceRates\Support\Authorizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

@@ -9,7 +9,7 @@ import {
     formatPercent,
     valueKind,
     formatValue,
-} from '@unchartedwaters/enhanced-pricing-engine/utils/money';
+} from '@unchartedwaters/extended-service-rates-engine/utils/money';
 
 // Profiles store money as an integer count of the currency's minor unit (cents for USD, yen for
 // JPY, fils for KWD) and percents as integer basis points. The console shows and takes amounts
@@ -81,16 +81,16 @@ module('Unit | Utility | money', () => {
 
     test('money that is not a plain amount is refused, not guessed', (assert) => {
         for (const input of ['45.555', '-1', '1,000', '1e3', 'abc', '$45', '45.', '1.2.3', '0x10']) {
-            assert.strictEqual(decimalToMinor(input, 'USD').error, 'enhanced-pricing.console.input.money-invalid', input);
+            assert.strictEqual(decimalToMinor(input, 'USD').error, 'extended-service-rates.console.input.money-invalid', input);
         }
     });
 
     test('more decimals than the currency has are refused, not rounded', (assert) => {
         for (const input of ['45.5', '45.00', '.5', '0.1']) {
-            assert.strictEqual(decimalToMinor(input, 'JPY').error, 'enhanced-pricing.console.input.money-invalid', input);
+            assert.strictEqual(decimalToMinor(input, 'JPY').error, 'extended-service-rates.console.input.money-invalid', input);
         }
         for (const input of ['1.2345', '0.0001']) {
-            assert.strictEqual(decimalToMinor(input, 'KWD').error, 'enhanced-pricing.console.input.money-invalid', input);
+            assert.strictEqual(decimalToMinor(input, 'KWD').error, 'extended-service-rates.console.input.money-invalid', input);
         }
     });
 
@@ -113,7 +113,7 @@ module('Unit | Utility | money', () => {
 
     test('percents with more than two decimals or a sign are refused', (assert) => {
         for (const input of ['12.555', '-5', '5%', 'ten', '1e2']) {
-            assert.strictEqual(percentToBasisPoints(input).error, 'enhanced-pricing.console.input.percent-invalid', input);
+            assert.strictEqual(percentToBasisPoints(input).error, 'extended-service-rates.console.input.percent-invalid', input);
         }
     });
 

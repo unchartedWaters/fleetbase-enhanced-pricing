@@ -1,6 +1,6 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Models;
+namespace Fleetbase\ExtendedServiceRates\Models;
 
 /**
  * A dated change to one of a profile's global values. live is 1, or NULL once cancelled, so a
@@ -27,7 +27,7 @@ final class DatedChange extends PricingModel
 
     private const CANCELLATION = ['live', 'cancelled_by_uuid', 'cancelled_at'];
 
-    protected $table = 'enhanced_pricing_dated_changes';
+    protected $table = 'extended_service_rates_dated_changes';
 
     protected $fillable = [
         'company_uuid',

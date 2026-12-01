@@ -1,6 +1,6 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Profile;
+namespace Fleetbase\ExtendedServiceRates\Profile;
 
 /**
  * Checks a pricing profile against docs/profile-format.md and returns it normalized, with every

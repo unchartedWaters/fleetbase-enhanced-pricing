@@ -1,9 +1,9 @@
 <?php
 
-namespace Fleetbase\EnhancedPricing\Models;
+namespace Fleetbase\ExtendedServiceRates\Models;
 
-use Fleetbase\EnhancedPricing\Profile\OverrideValidator;
-use Fleetbase\EnhancedPricing\Store\StoreRefused;
+use Fleetbase\ExtendedServiceRates\Profile\OverrideValidator;
+use Fleetbase\ExtendedServiceRates\Store\StoreRefused;
 
 /**
  * A Fleet-Ops customer set up for pricing: its profile and its overrides of the profile's values.
@@ -21,7 +21,7 @@ final class Customer extends PricingModel
 {
     protected const PARENTS = ['profile_uuid' => Profile::class];
 
-    protected $table = 'enhanced_pricing_customers';
+    protected $table = 'extended_service_rates_customers';
 
     protected $fillable = [
         'company_uuid',

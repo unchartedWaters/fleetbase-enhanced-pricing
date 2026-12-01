@@ -78,7 +78,7 @@ module('Integration | Component | pricing/subtotal-fees', (hooks) => {
                 ? Promise.resolve({})
                 : Promise.reject({
                       refused: 'large-change',
-                      problems: [{ path: 'value', key: 'enhanced-pricing.store.large-change', params: { path: 'subtotal_fees.percent.percentage', from: 1300, to: 31 } }],
+                      problems: [{ path: 'value', key: 'extended-service-rates.store.large-change', params: { path: 'subtotal_fees.percent.percentage', from: 1300, to: 31 } }],
                   });
         await render(hbs`<Pricing::SubtotalFees @schedule={{this.schedule}} @currency="USD" @onSchedule={{this.add}} />`);
 
@@ -108,7 +108,7 @@ module('Integration | Component | pricing/subtotal-fees', (hooks) => {
         this.answer = () =>
             Promise.reject({
                 refused: 'invalid',
-                problems: [{ path: 'effective_from', key: 'enhanced-pricing.store.change-too-soon', params: { today: '2026-11-02' } }],
+                problems: [{ path: 'effective_from', key: 'extended-service-rates.store.change-too-soon', params: { today: '2026-11-02' } }],
             });
         await render(hbs`<Pricing::SubtotalFees @schedule={{this.schedule}} @currency="USD" @onSchedule={{this.add}} />`);
 

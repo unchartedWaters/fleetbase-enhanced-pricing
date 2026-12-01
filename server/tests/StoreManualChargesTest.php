@@ -1,9 +1,9 @@
 <?php
 
-use Fleetbase\EnhancedPricing\Models\CrossCompanyReference;
-use Fleetbase\EnhancedPricing\Models\ManualCharge;
-use Fleetbase\EnhancedPricing\Tests\Support\Database;
-use Fleetbase\EnhancedPricing\Tests\Support\Stores;
+use Fleetbase\ExtendedServiceRates\Models\CrossCompanyReference;
+use Fleetbase\ExtendedServiceRates\Models\ManualCharge;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Database;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Stores;
 use Illuminate\Database\Capsule\Manager as Capsule;
 use Symfony\Component\Yaml\Yaml;
 
@@ -101,11 +101,11 @@ test('every store problem key has English text', function () {
             $source .= file_get_contents($file->getPathname());
         }
     }
-    preg_match_all("/(?:refuse|problem)\\(\\s*'([a-z-]+)'|enhanced-pricing\\.store\\.([a-z-]+):/", $source, $keys);
+    preg_match_all("/(?:refuse|problem)\\(\\s*'([a-z-]+)'|extended-service-rates\\.store\\.([a-z-]+):/", $source, $keys);
     $keys[1] = array_filter([...$keys[1], ...$keys[2]]);
 
     expect(count(array_unique($keys[1])))->toBeGreaterThan(15);
     foreach (array_unique($keys[1]) as $key) {
-        expect($translations['enhanced-pricing']['store'][$key] ?? null)->toBeString("store.$key has no English text");
+        expect($translations['extended-service-rates']['store'][$key] ?? null)->toBeString("store.$key has no English text");
     }
 });

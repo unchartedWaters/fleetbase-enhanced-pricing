@@ -2,7 +2,7 @@ import { MenuItem } from '@fleetbase/ember-core/contracts';
 
 // The console's header item for the admin page. Its id is the extension's name, because the
 // header shows an item only to users who can "{id} see extension" (ember-ui smart-nav-menu), and
-// the extension's permissions are named enhanced-pricing (server/src/Auth/Schemas). The order
+// the extension's permissions are named extended-service-rates (server/src/Auth/Schemas). The order
 // form fields and the order details panel arrive with the order inputs.
 export default {
     setupExtension(app, universe) {
@@ -10,16 +10,16 @@ export default {
 
         menuService.registerHeaderMenuItem(
             new MenuItem({
-                id: 'enhanced-pricing',
-                slug: 'enhanced-pricing',
+                id: 'extended-service-rates',
+                slug: 'extended-service-rates',
                 title: 'Pricing',
-                route: 'console.enhanced-pricing',
+                route: 'console.extended-service-rates',
                 icon: 'tags',
                 priority: 5,
                 description: 'Pricing profiles, customer rate lists and overrides, subtotal fees and quote previews.',
                 shortcuts: [
-                    { id: 'enhanced-pricing-profiles', title: 'Pricing profiles', icon: 'tags', route: 'console.enhanced-pricing.profiles' },
-                    { id: 'enhanced-pricing-preview', title: 'Quote preview', icon: 'calculator', route: 'console.enhanced-pricing.preview' },
+                    { id: 'extended-service-rates-profiles', title: 'Pricing profiles', icon: 'tags', route: 'console.extended-service-rates.profiles' },
+                    { id: 'extended-service-rates-preview', title: 'Quote preview', icon: 'calculator', route: 'console.extended-service-rates.preview' },
                 ],
             })
         );

@@ -8,7 +8,7 @@
         <label class="flex items-center gap-2">
             <span class="w-40">{{or @attribute.name @attribute.key}}</span>
             <select class="form-select form-input-sm w-48" {{on "change" @onChange}}>
-                <option value="" selected={{not @value}}>{{t "enhanced-pricing.console.input.none"}}</option>
+                <option value="" selected={{not @value}}>{{t "extended-service-rates.console.input.none"}}</option>
                 {{#each @attribute.choices key="key" as |choice|}}
                     <option value={{choice.key}} selected={{eq choice.key @value}}>{{or choice.name choice.key}}</option>
                 {{/each}}

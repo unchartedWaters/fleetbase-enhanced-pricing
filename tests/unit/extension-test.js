@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import { setupTest } from 'dummy/tests/helpers';
-import extension from '@unchartedwaters/enhanced-pricing-engine/extension';
+import extension from '@unchartedwaters/extended-service-rates-engine/extension';
 import { MenuItem } from '@fleetbase/ember-core/contracts';
 
 module('Unit | extension', (hooks) => {
@@ -22,11 +22,11 @@ module('Unit | extension', (hooks) => {
         assert.strictEqual(kind, 'header');
         assert.true(item instanceof MenuItem);
         // The header shows the item only to users who can "{id} see extension".
-        assert.strictEqual(item.id, 'enhanced-pricing');
-        assert.strictEqual(item.route, 'console.enhanced-pricing');
+        assert.strictEqual(item.id, 'extended-service-rates');
+        assert.strictEqual(item.route, 'console.extended-service-rates');
         assert.deepEqual(
             item.shortcuts.map((shortcut) => shortcut.route),
-            ['console.enhanced-pricing.profiles', 'console.enhanced-pricing.preview']
+            ['console.extended-service-rates.profiles', 'console.extended-service-rates.preview']
         );
     });
 });

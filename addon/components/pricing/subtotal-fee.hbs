@@ -4,10 +4,10 @@
         <span class="font-mono text-xs text-gray-500 dark:text-gray-400">{{@fee.path}}</span>
     </header>
     <p class="text-sm">
-        {{t "enhanced-pricing.console.fees.today"}}
-        <span class="font-semibold" data-test-current>{{if this.current this.current (t "enhanced-pricing.console.fees.not-set")}}</span>
+        {{t "extended-service-rates.console.fees.today"}}
+        <span class="font-semibold" data-test-current>{{if this.current this.current (t "extended-service-rates.console.fees.not-set")}}</span>
         {{#if @fee.current.effective_from}}
-            <span class="text-xs text-gray-500 dark:text-gray-400">{{t "enhanced-pricing.console.fees.since" date=@fee.current.effective_from}}</span>
+            <span class="text-xs text-gray-500 dark:text-gray-400">{{t "extended-service-rates.console.fees.since" date=@fee.current.effective_from}}</span>
         {{/if}}
     </p>
 
@@ -15,14 +15,14 @@
         <ul class="mt-2 space-y-1 text-sm" data-test-upcoming>
             {{#each this.upcoming key="uuid" as |change|}}
                 <li class="flex flex-wrap items-center gap-2" data-test-upcoming-change={{change.uuid}}>
-                    <span>{{t "enhanced-pricing.console.value-from" value=change.shown date=change.effective_from}}</span>
-                    <span class="text-xs text-gray-500 dark:text-gray-400">{{t "enhanced-pricing.console.fees.added-by-name" name=(or change.added_by.name (t "enhanced-pricing.console.unknown-person"))}}</span>
+                    <span>{{t "extended-service-rates.console.value-from" value=change.shown date=change.effective_from}}</span>
+                    <span class="text-xs text-gray-500 dark:text-gray-400">{{t "extended-service-rates.console.fees.added-by-name" name=(or change.added_by.name (t "extended-service-rates.console.unknown-person"))}}</span>
                     {{#if @onCancel}}
                         {{#if (eq this.confirmingCancel change.uuid)}}
-                            <Button @size="xs" @type="danger" @text={{t "enhanced-pricing.console.fees.confirm-cancel"}} @onClick={{fn this.cancel change.uuid}} data-test-confirm-cancel />
-                            <Button @size="xs" @text={{t "enhanced-pricing.console.fees.keep"}} @onClick={{fn this.askCancel null}} />
+                            <Button @size="xs" @type="danger" @text={{t "extended-service-rates.console.fees.confirm-cancel"}} @onClick={{fn this.cancel change.uuid}} data-test-confirm-cancel />
+                            <Button @size="xs" @text={{t "extended-service-rates.console.fees.keep"}} @onClick={{fn this.askCancel null}} />
                         {{else}}
-                            <Button @size="xs" @text={{t "enhanced-pricing.console.fees.cancel-change"}} @onClick={{fn this.askCancel change.uuid}} data-test-cancel />
+                            <Button @size="xs" @text={{t "extended-service-rates.console.fees.cancel-change"}} @onClick={{fn this.askCancel change.uuid}} data-test-cancel />
                         {{/if}}
                     {{/if}}
                 </li>
@@ -32,7 +32,7 @@
 
     {{#if this.overridden.length}}
         <div class="mt-3 rounded border border-yellow-300 bg-yellow-50 p-2 text-sm dark:border-yellow-700 dark:bg-yellow-950" data-test-overridden>
-            {{t "enhanced-pricing.console.fees.overridden" count=this.overridden.length}}
+            {{t "extended-service-rates.console.fees.overridden" count=this.overridden.length}}
             {{#each this.overridden key="uuid" as |customer index|}}{{if index ", "}}{{customer.name}} ({{customer.shown}}){{/each}}
         </div>
     {{/if}}
@@ -40,15 +40,15 @@
     {{#if @onSchedule}}
         <div class="mt-4 flex flex-wrap items-start gap-4 border-t border-gray-200 pt-3 dark:border-gray-700">
             <div data-test-new-value>
-                <span class="mb-1 block text-xs font-semibold text-gray-700 dark:text-gray-200">{{t (if this.isPercent "enhanced-pricing.console.fees.new-percentage" "enhanced-pricing.console.fees.new-amount")}}</span>
+                <span class="mb-1 block text-xs font-semibold text-gray-700 dark:text-gray-200">{{t (if this.isPercent "extended-service-rates.console.fees.new-percentage" "extended-service-rates.console.fees.new-amount")}}</span>
                 <Pricing::MoneyInput @value={{this.value}} @kind={{if this.isPercent "percent" "money"}} @currency={{@currency}} @onChange={{this.setValue}} @onError={{this.setError}} />
             </div>
             <label class="block text-xs font-semibold text-gray-700 dark:text-gray-200">
-                {{t "enhanced-pricing.console.fees.effective-from"}}
+                {{t "extended-service-rates.console.fees.effective-from"}}
                 <input type="date" class="form-input form-input-sm mt-1 block w-48" value={{this.date}} data-test-new-date {{on "change" this.setDate}} />
             </label>
             <div class="self-end">
-                <Button @type="primary" @text={{t "enhanced-pricing.console.fees.schedule"}} @isLoading={{this.sending}} @disabled={{this.cannotSchedule}} @onClick={{this.schedule}} data-test-schedule />
+                <Button @type="primary" @text={{t "extended-service-rates.console.fees.schedule"}} @isLoading={{this.sending}} @disabled={{this.cannotSchedule}} @onClick={{this.schedule}} data-test-schedule />
             </div>
         </div>
     {{/if}}
@@ -56,9 +56,9 @@
     {{#if this.large}}
         <div class="mt-3 rounded border border-yellow-300 bg-yellow-50 p-3 text-sm dark:border-yellow-700 dark:bg-yellow-950" role="alert" data-test-large-change>
             {{#each this.largeChanges as |change|}}
-                <p class="mb-2" data-test-large-change-message>{{t "enhanced-pricing.console.fees.large-change" name=@fee.name from=change.from to=change.to currency=@currency}}</p>
+                <p class="mb-2" data-test-large-change-message>{{t "extended-service-rates.console.fees.large-change" name=@fee.name from=change.from to=change.to currency=@currency}}</p>
             {{/each}}
-            <Button @type="warning" @text={{t "enhanced-pricing.console.fees.confirm-large-change"}} @isLoading={{this.sending}} @onClick={{this.confirmLarge}} data-test-confirm-large-change />
+            <Button @type="warning" @text={{t "extended-service-rates.console.fees.confirm-large-change"}} @isLoading={{this.sending}} @onClick={{this.confirmLarge}} data-test-confirm-large-change />
         </div>
     {{/if}}
     {{#if this.problems.length}}
