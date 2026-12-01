@@ -4,6 +4,7 @@ namespace Fleetbase\ExtendedServiceRates\Admin;
 
 use Fleetbase\ExtendedServiceRates\Models\Customer;
 use Fleetbase\ExtendedServiceRates\Models\ManualCharge;
+use Fleetbase\ExtendedServiceRates\Models\Settings;
 use Fleetbase\ExtendedServiceRates\Pricing\LineBook;
 use Fleetbase\ExtendedServiceRates\Pricing\ManualChargeInput;
 use Fleetbase\ExtendedServiceRates\Pricing\ManualCharges;
@@ -107,8 +108,8 @@ final class Charges
             $customer = is_string($contact) && self::isContact($order->customer_type ?? null)
                 ? Customer::firstOf(Customer::ofCompany($this->company)->where('customer_uuid', $contact))
                 : null;
-            $profile  = $customer?->profile();
-            if ($customer === null || $profile === null) {
+            $profile  = $customer?->effectiveProfile() ?? Settings::defaultProfile($this->company);
+            if ($profile === null) {
                 throw AdminRefused::invalid('order-not-priced');
             }
             // Version saves and charge adds take this lock in turn, so the version read here is the
@@ -119,7 +120,9 @@ final class Charges
             $zone     = $timezone === null || $timezone === ''
                 ? R::text($state->normalized['scheduling_timezone'])
                 : $timezone;
-            $labels   = ['customer' => $this->names->customers([$customer->customer_uuid])[$customer->customer_uuid] ?? ''];
+            $labels   = $customer === null ? [] : [
+                'customer' => $this->names->customers([$customer->customer_uuid])[$customer->customer_uuid] ?? '',
+            ];
 
             try {
                 $resolved = (new RequestResolver())->resolve(new PricingRequest(
@@ -127,7 +130,7 @@ final class Charges
                     serviceRate: '',
                     pickupAt: $this->pickupAt($order),
                     timezone: $zone,
-                    overrides: $customer->overrides ?? [],
+                    overrides: $customer?->overrides ?? [],
                     datedChanges: $state->fittingChanges(),
                     labels: $labels,
                 ));

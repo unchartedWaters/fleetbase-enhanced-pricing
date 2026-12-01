@@ -9,6 +9,7 @@ use Fleetbase\ExtendedServiceRates\Tests\Support\Database;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Stores;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Subjects;
 use Illuminate\Database\Capsule\Manager as Capsule;
 
 // The console's manual charges: added to a customer's order at the amount the engine works out, removed
@@ -270,6 +271,14 @@ test('an order whose customer is not set up for pricing takes no charge', functi
 
     expect($body['status'])->toBe(422)
         ->and($body['problems'][0]['key'])->toBe('extended-service-rates.admin.order-not-priced');
+});
+
+test('an order whose customer has no profile of its own is priced from the default profile', function () {
+    Subjects::settings('a', Stores::profile('a')->uuid);
+
+    $charge = adminCharges()->add(Database::order('a'), hourlyInput(), null);
+
+    expect($charge)->toBeArray();
 });
 
 test('an order takes at most 20 charges not removed', function () {

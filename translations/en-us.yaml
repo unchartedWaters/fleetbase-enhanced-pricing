@@ -154,6 +154,11 @@ extended-service-rates:
     rows-changed: "Another change was saved to these rows after you opened them. Reload the screen and make your change again."
     text-too-long: "Use at most {max} characters."
     too-many: "Send at most {max}."
+  orders:
+    customer-stale: "This customer's overrides don't fit the profile's current version, so the order can't be priced."
+    input-invalid: "The order's pricing details can't be read."
+    pickup-unknown: "The order has no pickup time, so it can't be priced."
+    service-rate-not-chosen: "Choose a service rate for this order."
   console:
     title: "Pricing"
     cancel: "Cancel"
