@@ -18,7 +18,7 @@ module('Unit | extension', (hooks) => {
 
         extension.setupExtension({ lookup: () => null }, universe);
 
-        assert.strictEqual(calls.length, 2, 'the header item and the order form inputs');
+        assert.strictEqual(calls.length, 3, 'the header item, the order form inputs and the order details card');
         const [kind, item] = calls[0];
         assert.strictEqual(kind, 'header');
         assert.true(item instanceof MenuItem);
@@ -41,5 +41,17 @@ module('Unit | extension', (hooks) => {
 
         assert.strictEqual(calls[0][0], 'fleet-ops:component:order:form:details');
         assert.strictEqual(calls[0][1].path, 'order-form/extended-service-rates-inputs');
+    });
+
+    test('the pricing card is registered on the order details after-details registry', (assert) => {
+        const calls = [];
+        const menu = { registerHeaderMenuItem: () => {} };
+        const registry = { registerRenderableComponent: (name, component) => calls.push([name, component]) };
+        const universe = { getService: (name) => (name === 'registry' ? registry : menu) };
+
+        extension.setupExtension({ lookup: () => null }, universe);
+
+        assert.strictEqual(calls[1][0], 'fleet-ops:component:order:details:after-details');
+        assert.strictEqual(calls[1][1].path, 'order-details/extended-service-rates-pricing');
     });
 });

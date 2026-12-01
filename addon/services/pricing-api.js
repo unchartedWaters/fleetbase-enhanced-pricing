@@ -64,6 +64,18 @@ export default class PricingApiService extends Service {
         return this.get('admin/order-form-options', { customer: customerUuid ?? '' });
     }
 
+    // How an order was priced (GET admin/orders/{order}/pricing): { order_uuid, status: priced|failed|skipped|none,
+    // quote: { uuid, amount, currency }|null, problem: { key, params }|null, profile: { key, version }|null, source }.
+    // The retry (POST, same path) answers with the same shape and is refused when the order is already
+    // priced or the user may not.
+    orderPricing(orderId) {
+        return this.get(`admin/orders/${this.segment(orderId)}/pricing`);
+    }
+
+    retryOrderPricing(orderId) {
+        return this.post(`admin/orders/${this.segment(orderId)}/pricing`);
+    }
+
     // The default profile settings (GET/PUT admin/settings): { default_profile: key|null,
     // order_pricing_enabled, profiles: [{ key, name }] }. A save takes either or both of the first two.
     settings() {
