@@ -18,6 +18,14 @@ module('Integration | Component | pricing/customer-details', (hooks) => {
         assert.dom('[data-test-override="fees.heavy.minimum"] [data-test-default]').hasText('Not set');
     });
 
+    test('a customer on the default profile says so and has no profile', async function (assert) {
+        this.customer = { ...fixture('customer'), uses_default: true, profile: null, overrides: [], rate_lists: [] };
+
+        await render(hbs`<Pricing::CustomerDetails @customer={{this.customer}} />`);
+
+        assert.dom('[data-test-uses-default]').includesText('Default profile');
+    });
+
     test('a dated change in effect is shown with its date', async function (assert) {
         this.customer = fixture('customer');
         this.customer.overrides[1].change = { value: 1300, effective_from: '2026-12-01' };

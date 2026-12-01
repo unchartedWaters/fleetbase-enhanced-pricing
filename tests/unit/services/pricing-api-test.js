@@ -73,6 +73,21 @@ module('Unit | Service | pricing-api', (hooks) => {
         );
     });
 
+    test('the default profile settings are read and saved at admin/settings', async function (assert) {
+        const { service, calls } = api(this.owner, () => Promise.resolve({}));
+
+        await service.settings();
+        await service.saveSettings({ default_profile: null, order_pricing_enabled: false });
+
+        assert.deepEqual(
+            calls.map((call) => [call.method, call.path, call.data]),
+            [
+                ['get', 'admin/settings', {}],
+                ['put', 'admin/settings', { default_profile: null, order_pricing_enabled: false }],
+            ]
+        );
+    });
+
     test('a key is escaped in the path', async function (assert) {
         const { service, calls } = api(this.owner, () => Promise.resolve({}));
 

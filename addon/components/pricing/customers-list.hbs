@@ -28,6 +28,9 @@
                             <button type="button" class="font-semibold text-blue-600 hover:underline dark:text-blue-400" data-test-open {{on "click" (fn (optional @onOpen) customer.uuid)}}>
                                 {{or customer.name (t "extended-service-rates.console.unknown-person")}}
                             </button>
+                            {{#if customer.uses_default}}
+                                <span class="ml-2 rounded bg-blue-100 px-1.5 text-xs text-blue-900 dark:bg-blue-900 dark:text-blue-100" data-test-default-profile>{{t "extended-service-rates.customers.default-profile"}}</span>
+                            {{/if}}
                         </td>
                         <td class="px-3 py-2 text-right" data-test-overrides>{{customer.overrides}}</td>
                         <td class="px-3 py-2 text-right" data-test-rate-lists>{{customer.rate_lists}}</td>
