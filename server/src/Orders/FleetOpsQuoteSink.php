@@ -1,0 +1,131 @@
+<?php
+
+namespace Fleetbase\ExtendedServiceRates\Orders;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
+
+/**
+ * Writes the quote with Fleet-Ops' own models, named as strings so there is no composer dependency.
+ * Model classes are constructor-injected for tests.
+ */
+final class FleetOpsQuoteSink implements QuoteSink
+{
+    public const SERVICE = 'Extended Service Rates';
+
+    public function __construct(
+        private readonly string $quoteClass = 'Fleetbase\\FleetOps\\Models\\ServiceQuote',
+        private readonly string $itemClass = 'Fleetbase\\FleetOps\\Models\\ServiceQuoteItem',
+        private readonly string $orderClass = 'Fleetbase\\FleetOps\\Models\\Order',
+    ) {
+    }
+
+    public function create(string $company, array $quote, array $meta, ?\DateTimeImmutable $expiresAt): string
+    {
+        $quoteClass = $this->model($this->quoteClass);
+        $itemClass  = $this->model($this->itemClass);
+        $currency   = is_string($quote['currency'] ?? null) ? $quote['currency'] : throw new \UnexpectedValueException('No currency.');
+        $total      = is_int($quote['total'] ?? null) ? $quote['total'] : throw new \UnexpectedValueException('No total.');
+        $lines      = is_array($quote['lines'] ?? null) ? array_values($quote['lines']) : [];
+
+        $items = [];
+        $sum   = 0;
+        foreach ($lines as $line) {
+            if (!is_array($line) || !is_int($line['quantity'] ?? null) || !is_int($line['unit_amount'] ?? null)) {
+                throw new \UnexpectedValueException('A quote line has no integer quantity and unit amount.');
+            }
+            $amount  = $line['quantity'] * $line['unit_amount'];
+            $sum += $amount;
+            $items[] = [
+                'details'  => is_string($line['name'] ?? null) ? $line['name'] : '',
+                'code'     => is_string($line['billing_code'] ?? null) ? $line['billing_code'] : null,
+                'amount'   => $amount,
+                'currency' => $currency,
+            ];
+        }
+        if ($sum !== $total) {
+            throw new \UnexpectedValueException("The items add up to $sum, not the quote's $total.");
+        }
+
+        $created = $quoteClass::query()->create([
+            'company_uuid'      => $company,
+            'service_rate_uuid' => null,
+            'amount'            => $total,
+            'currency'          => $currency,
+            'request_id'        => 'esr_' . Str::random(16),
+            'expired_at'        => $expiresAt?->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s'),
+            'meta'              => ['extended_service_rates' => $meta],
+        ]);
+        $uuid = $created->getAttribute('uuid');
+        if (!is_string($uuid)) {
+            throw new \RuntimeException('The quote has no uuid.');
+        }
+        foreach ($items as $item) {
+            $itemClass::query()->create($item + ['service_quote_uuid' => $uuid]);
+        }
+
+        return $uuid;
+    }
+
+    public function purchase(string $company, string $orderUuid, string $quoteUuid, array $meta): void
+    {
+        $quoteClass = $this->model($this->quoteClass);
+        $orderClass = $this->model($this->orderClass);
+
+        $quote = $quoteClass::query()->withoutGlobalScopes()
+            ->where('uuid', $quoteUuid)->where('company_uuid', $company)->first();
+        $order = $orderClass::query()->where('uuid', $orderUuid)->where('company_uuid', $company)->first();
+        if ($quote === null || $order === null) {
+            throw new \RuntimeException('The quote or the order is not the company\'s.');
+        }
+        // Fleet-Ops' own purchase: PurchaseRate, its transaction and the order's purchase_rate_uuid
+        if (!method_exists($order, 'purchaseServiceQuote') || $order->purchaseServiceQuote($quote, $meta) === false) {
+            throw new \RuntimeException('Fleet-Ops did not buy the quote.');
+        }
+        // A bought quote must outlive the ExpiryScope, which hides it once expired_at has passed
+        $quoteClass::query()->withoutGlobalScopes()->where('uuid', $quoteUuid)->update(['expired_at' => null]);
+    }
+
+    public function exists(string $company, string $quoteUuid): bool
+    {
+        return $this->model($this->quoteClass)::query()->withoutGlobalScopes()
+            ->where('uuid', $quoteUuid)->where('company_uuid', $company)->whereNull('deleted_at')->exists();
+    }
+
+    public function render(string $company, string $quoteUuid): array
+    {
+        $quote = $this->model($this->quoteClass)::query()->withoutGlobalScopes()
+            ->where('uuid', $quoteUuid)->where('company_uuid', $company)->whereNull('deleted_at')->first()
+            ?? throw new \RuntimeException('No such quote.');
+        $items = $this->model($this->itemClass)::query()->withoutGlobalScopes()
+            ->where('service_quote_uuid', $quoteUuid)->whereNull('deleted_at')->orderBy('id')->get();
+
+        return [
+            'uuid'              => $quote->getAttribute('uuid'),
+            'public_id'         => $quote->getAttribute('public_id'),
+            'request_id'        => $quote->getAttribute('request_id'),
+            'amount'            => (int) $quote->getAttribute('amount'),
+            'currency'          => $quote->getAttribute('currency'),
+            'service_rate_name' => self::SERVICE,
+            'service_name'      => self::SERVICE,
+            'items'             => $items->map(static fn (Model $item): array => [
+                'details' => $item->getAttribute('details'),
+                'amount'  => (int) $item->getAttribute('amount'),
+                'code'    => $item->getAttribute('code'),
+            ])->all(),
+            'meta' => $quote->getAttribute('meta'),
+        ];
+    }
+
+    /**
+     * @return class-string<Model>
+     */
+    private function model(string $class): string
+    {
+        if (!class_exists($class) || !is_subclass_of($class, Model::class)) {
+            throw new \RuntimeException("$class is not available.");
+        }
+
+        return $class;
+    }
+}

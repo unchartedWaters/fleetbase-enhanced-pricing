@@ -1,0 +1,156 @@
+<?php
+
+namespace Fleetbase\ExtendedServiceRates\Orders;
+
+use Fleetbase\ExtendedServiceRates\Models\OrderPricing;
+
+/**
+ * Prices a ready order once and attaches the price as a purchased ServiceQuote. The OrderPricing
+ * row is written last, inside the same transaction as the quote and its purchase, so a row with
+ * status priced always has a bought quote. Never throws for a pricing or Fleet-Ops problem.
+ */
+final class PriceOrder
+{
+    public const ERROR_KEY = 'extended-service-rates.order.pricing-error';
+
+    /** The quote is bought at once, which clears this; it only bounds a quote that is never bought. */
+    private const HOLD = 'PT1H';
+
+    /** @var \Closure(): \DateTimeImmutable */
+    private readonly \Closure $clock;
+
+    /**
+     * @param (callable(): \DateTimeImmutable)|null $clock now, for tests
+     */
+    public function __construct(
+        private readonly OrderSource $orders,
+        private readonly QuotePricer $pricer,
+        private readonly QuoteSink $sink,
+        ?callable $clock = null,
+    ) {
+        $this->clock = $clock === null
+            ? static fn (): \DateTimeImmutable => new \DateTimeImmutable('now')
+            : \Closure::fromCallable($clock);
+    }
+
+    public function handle(string $company, string $orderUuid): ?OrderPricing
+    {
+        $subject = $this->orders->subject($company, $orderUuid);
+        if ($subject === null) {
+            return null;
+        }
+        $existing = $this->row($company, $orderUuid);
+        if ($existing !== null && $this->done($company, $existing)) {
+            return $existing;
+        }
+
+        try {
+            if ($subject->alreadyPurchased) {
+                return $this->record($company, $orderUuid, OrderPricing::SKIPPED, ['problem_key' => 'already-purchased']);
+            }
+            $result = $this->pricer->price($subject);
+            $status = $result['status'] ?? null;
+            if ($status === 'priced') {
+                return $this->priced($company, $orderUuid, $result);
+            }
+            if ($status === 'failed') {
+                return $this->record($company, $orderUuid, OrderPricing::FAILED, [
+                    'problem_key'    => is_string($result['key'] ?? null) ? $result['key'] : self::ERROR_KEY,
+                    'problem_params' => is_array($result['params'] ?? null) ? $result['params'] : null,
+                ]);
+            }
+            if ($status === 'skipped') {
+                return $this->record($company, $orderUuid, OrderPricing::SKIPPED, [
+                    'problem_key' => is_string($result['reason'] ?? null) ? $result['reason'] : 'unknown',
+                ]);
+            }
+            throw new \UnexpectedValueException('The pricer gave an unknown status.');
+        } catch (\Throwable $failure) {
+            Failure::log($failure, $orderUuid);
+
+            return $this->failed($company, $orderUuid);
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $result
+     */
+    private function priced(string $company, string $orderUuid, array $result): OrderPricing
+    {
+        $quote = is_array($result['quote'] ?? null) ? $result['quote'] : throw new \UnexpectedValueException('No quote.');
+        $meta  = [
+            'profile' => $result['profile'] ?? null,
+            'version' => $result['version'] ?? null,
+            'inputs'  => $result['inputs'] ?? ($quote['meta']['inputs'] ?? null),
+            'source'  => $result['source'] ?? null,
+            // in the order of the quote's items: the invoice reads lines[i] for item i
+            'lines'   => $quote['lines'] ?? [],
+        ];
+        $profile = is_string($result['profile'] ?? null) ? $result['profile'] : null;
+        $version = is_int($result['version'] ?? null) ? $result['version'] : null;
+        $source  = is_array($result['source'] ?? null) ? $result['source'] : null;
+
+        /** @var OrderPricing $row */
+        $row = (new OrderPricing())->getConnection()->transaction(function () use ($company, $orderUuid, $quote, $meta, $profile, $version, $source): OrderPricing {
+            $expires = ($this->clock)()->add(new \DateInterval(self::HOLD));
+            $uuid    = $this->sink->create($company, $quote, $meta, $expires);
+            $this->sink->purchase($company, $orderUuid, $uuid, ['extended_service_rates' => $meta]);
+
+            return $this->record($company, $orderUuid, OrderPricing::PRICED, [
+                'quote_uuid'      => $uuid,
+                'profile_key'     => $profile,
+                'profile_version' => $version,
+                'source'          => $source,
+            ]);
+        });
+
+        return $row;
+    }
+
+    /**
+     * After a rollback: a run that lost a race may find the winner's row, which must stand.
+     */
+    private function failed(string $company, string $orderUuid): ?OrderPricing
+    {
+        try {
+            $winner = $this->row($company, $orderUuid);
+            if ($winner !== null && $this->done($company, $winner)) {
+                return $winner;
+            }
+
+            return $this->record($company, $orderUuid, OrderPricing::FAILED, ['problem_key' => self::ERROR_KEY]);
+        } catch (\Throwable $failure) {
+            Failure::log($failure, $orderUuid);
+
+            return null;
+        }
+    }
+
+    private function done(string $company, OrderPricing $row): bool
+    {
+        return $row->status === OrderPricing::PRICED
+            && $row->quote_uuid !== null
+            && $this->sink->exists($company, $row->quote_uuid);
+    }
+
+    private function row(string $company, string $orderUuid): ?OrderPricing
+    {
+        return OrderPricing::firstOf(OrderPricing::ofCompany($company)->where('order_uuid', $orderUuid));
+    }
+
+    /**
+     * @param array<string, mixed> $fields
+     */
+    private function record(string $company, string $orderUuid, string $status, array $fields): OrderPricing
+    {
+        $values = array_merge(
+            ['quote_uuid' => null, 'problem_key' => null, 'problem_params' => null, 'source' => null, 'profile_key' => null, 'profile_version' => null],
+            $fields,
+            ['status' => $status],
+        );
+        $row = $this->row($company, $orderUuid) ?? new OrderPricing(['company_uuid' => $company, 'order_uuid' => $orderUuid]);
+        $row->fill($values)->save();
+
+        return $row;
+    }
+}

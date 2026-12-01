@@ -6,13 +6,13 @@ use Fleetbase\ExtendedServiceRates\Tests\Support\Tables;
 use Illuminate\Database\Capsule\Manager as Capsule;
 use Illuminate\Support\Facades\Schema;
 
-// The seven tables: their names, keys and the MySQL statements they make.
+// The tables: their names, keys and the MySQL statements they make.
 
 beforeEach(function () {
     Database::fresh();
 });
 
-test('the migrations make the seven tables', function () {
+test('the migrations make every table', function () {
     foreach (Tables::names() as $table) {
         expect(Schema::hasTable($table))->toBeTrue("$table is missing");
     }
