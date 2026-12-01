@@ -24,8 +24,10 @@ final class FleetOpsDoubles
 
     public static function tables(): void
     {
-        DoubleOrder::$failPurchase = false;
-        DoubleOrder::$purchases    = [];
+        DoubleOrder::$failPurchase      = false;
+        DoubleOrder::$purchases         = [];
+        DoubleOrder::$distanceRefreshed = [];
+        DoubleOrder::$failDistance      = false;
         Schema::table('orders', static function (Blueprint $table): void {
             $table->string('payload_uuid', 191)->nullable();
             $table->string('purchase_rate_uuid', 191)->nullable();
@@ -182,6 +184,11 @@ final class DoubleOrder extends DoubleModel
     /** @var list<array{0: string, 1: array<string, mixed>}> */
     public static array $purchases = [];
 
+    /** @var list<string> */
+    public static array $distanceRefreshed = [];
+
+    public static bool $failDistance = false;
+
     public $timestamps = false;
 
     protected $primaryKey = 'uuid';
@@ -191,6 +198,16 @@ final class DoubleOrder extends DoubleModel
     public $incrementing = false;
 
     protected $table = 'orders';
+
+    public function setDistanceAndTime(): self
+    {
+        if (self::$failDistance) {
+            throw new \RuntimeException('distance failed');
+        }
+        self::$distanceRefreshed[] = (string) $this->uuid;
+
+        return $this;
+    }
 
     public function purchaseServiceQuote(DoubleQuote $quote, array $meta = []): bool
     {

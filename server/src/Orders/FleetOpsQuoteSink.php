@@ -53,7 +53,7 @@ final class FleetOpsQuoteSink implements QuoteSink
             'amount'            => $total,
             'currency'          => $currency,
             'request_id'        => 'esr_' . Str::random(16),
-            'expired_at'        => $expiresAt?->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s'),
+            'expired_at'        => $expiresAt?->setTimezone(new \DateTimeZone(date_default_timezone_get()))->format('Y-m-d H:i:s'),
             'meta'              => ['extended_service_rates' => $meta],
         ]);
         $uuid = $created->getAttribute('uuid');

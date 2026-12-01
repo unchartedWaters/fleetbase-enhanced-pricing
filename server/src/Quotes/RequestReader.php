@@ -2,6 +2,7 @@
 
 namespace Fleetbase\ExtendedServiceRates\Quotes;
 
+use Fleetbase\ExtendedServiceRates\Models\OrderPricing;
 use Fleetbase\ExtendedServiceRates\Orders\PricingSubject;
 use Illuminate\Http\Request;
 
@@ -27,6 +28,11 @@ final class RequestReader
         $customerUuid = is_string($customerUuid) && $customerUuid !== '' ? $customerUuid : null;
         $isContact    = is_string($customerType) ? stripos($customerType, 'contact') !== false : str_starts_with((string) $customerUuid, 'contact_');
 
+        if ($customerUuid !== null && str_starts_with($customerUuid, 'contact_')) {
+            // the order form may send the contact's public id; customers are stored by uuid
+            $uuid         = (new OrderPricing())->getConnection()->table('contacts')->where('public_id', $customerUuid)->where('company_uuid', $company)->whereNull('deleted_at')->value('uuid');
+            $customerUuid = is_string($uuid) ? $uuid : $customerUuid;
+        }
         $entities    = $request->input('payload.entities', $request->input('entities'));
         $distance    = $request->input('distance');
         $scheduledAt = $request->input('scheduled_at');
@@ -40,12 +46,28 @@ final class RequestReader
             scheduledAt: is_string($scheduledAt) && $scheduledAt !== '' ? $scheduledAt : null,
             createdAt: null,
             distanceMeters: is_numeric($distance) ? (int) round((float) $distance) : null,
-            entities: is_array($entities) ? array_values(array_filter($entities, 'is_array')) : [],
+            entities: is_array($entities) ? array_map(self::attributesFromMeta(...), array_values(array_filter($entities, 'is_array'))) : [],
             inputs: is_array($inputs) ? $inputs : [],
         );
     }
 
-    private function company(Request $request): ?string
+    /**
+     * The console sends an entity's custom attributes as `meta`; pricing reads them as `attributes`.
+     *
+     * @param array<string, mixed> $entity
+     *
+     * @return array<string, mixed>
+     */
+    private static function attributesFromMeta(array $entity): array
+    {
+        if (!isset($entity['attributes']) && is_array($entity['meta'] ?? null)) {
+            $entity['attributes'] = $entity['meta'];
+        }
+
+        return $entity;
+    }
+
+    public function company(Request $request): ?string
     {
         $company = $request->hasSession() ? $request->session()->get('company') : null;
         $company ??= $request->user()?->company_uuid; // @phpstan-ignore-line the auth user model is Fleetbase's

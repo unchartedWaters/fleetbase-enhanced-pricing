@@ -2,6 +2,7 @@
 
 namespace Fleetbase\ExtendedServiceRates\Quotes;
 
+use Fleetbase\ExtendedServiceRates\Models\Settings;
 use Fleetbase\ExtendedServiceRates\Orders\QuotePricer;
 use Fleetbase\ExtendedServiceRates\Orders\QuoteSink;
 use Illuminate\Http\Request;
@@ -33,7 +34,7 @@ final class AppendExtendedQuote
         }
 
         try {
-            $body = $kind === 'rates' ? $this->merger->withRateEntry((string) $response->getContent()) : $this->quoted($request, $kind, (string) $response->getContent());
+            $body = $kind === 'rates' ? $this->rates($request, (string) $response->getContent()) : $this->quoted($request, $kind, (string) $response->getContent());
             if ($body !== null) {
                 $response->setContent($body);
             }
@@ -42,6 +43,18 @@ final class AppendExtendedQuote
         }
 
         return $response;
+    }
+
+    /** The dropdown entry shows only for a company that has switched order pricing on with a default profile. */
+    private function rates(Request $request, string $body): ?string
+    {
+        $company  = $this->reader->company($request);
+        $settings = $company === null ? null : Settings::of($company);
+        if ($settings === null || $settings->order_pricing_enabled !== true || Settings::defaultProfile($company) === null) {
+            return null;
+        }
+
+        return $this->merger->withRateEntry($body);
     }
 
     private function quoted(Request $request, string $kind, string $body): ?string

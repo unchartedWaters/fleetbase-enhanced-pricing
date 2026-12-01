@@ -7,6 +7,10 @@ use Fleetbase\ExtendedServiceRates\Quotes\AppendExtendedQuote;
 use Fleetbase\ExtendedServiceRates\Quotes\Registration;
 use Fleetbase\ExtendedServiceRates\Quotes\RequestReader;
 use Fleetbase\ExtendedServiceRates\Quotes\ResponseMerger;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Database;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Stores;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Subjects;
+use Illuminate\Database\Capsule\Manager as Capsule;
 use Illuminate\Events\Dispatcher;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -144,15 +148,41 @@ test('api resource collection, bare or wrapped, gets a public-shaped quote', fun
     'wrapped' => ['{"data":[{"id":"quote_a"}],"links":"keep"}', true],
 ]);
 
-test('service rates list gets the dropdown entry without pricing', function () {
+test('service rates list gets the dropdown entry without pricing, only when order pricing is on', function (bool $enabled, int $count) {
+    Database::fresh();
+    Database::seed();
+    Subjects::settings('a', Stores::profile('a')->uuid, $enabled);
     $fakes = quoteFakes(PRICED);
-    $out   = json_decode(runQuote($fakes, quoteRequest([], 'company-1', 'GET'), 'rates', '[{"uuid":"r1","service_name":"Std"}]')->getContent());
+    $out   = json_decode(runQuote($fakes, quoteRequest([], Database::company('a'), 'GET'), 'rates', '[{"uuid":"r1","service_name":"Std"}]')->getContent());
 
-    expect($out)->toHaveCount(2)
-        ->and($out[1]->id)->toBe('extended-service-rates')
-        ->and($out[1]->uuid)->toBe('extended-service-rates')
-        ->and($out[1]->service_name)->toBe('Extended Service Rates')
+    expect($out)->toHaveCount($count)
         ->and($fakes->priced)->toBeNull();
+    if ($enabled) {
+        expect($out[1]->id)->toBe('extended-service-rates')
+            ->and($out[1]->uuid)->toBe('extended-service-rates')
+            ->and($out[1]->service_name)->toBe('Extended Service Rates');
+    }
+})->with([[true, 2], [false, 1]]);
+
+test('a company with no settings gets no dropdown entry', function () {
+    Database::fresh();
+    Database::seed();
+    $out = json_decode(runQuote(quoteFakes(PRICED), quoteRequest([], Database::company('a'), 'GET'), 'rates', '[{"uuid":"r1"}]')->getContent());
+
+    expect($out)->toHaveCount(1);
+});
+
+test('the reader gives an entity its meta as attributes and turns a contact public id into the uuid', function () {
+    Database::fresh();
+    Database::seed();
+    Capsule::table('contacts')->where('uuid', Database::customer('a'))->update(['public_id' => 'contact_abc']);
+    $request = quoteRequest(['customer' => 'contact_abc', 'payload' => ['entities' => [['type' => 'box', 'meta' => ['fragile' => true]]]]], Database::company('a'));
+
+    $subject = (new RequestReader())->read($request);
+
+    expect($subject->customerUuid)->toBe(Database::customer('a'))
+        ->and($subject->customerIsContact)->toBeTrue()
+        ->and($subject->entities[0]['attributes'])->toBe(['fragile' => true]);
 });
 
 test('choosing the extended entry shows only that quote', function () {

@@ -159,6 +159,7 @@ final class Database
         Schema::create('contacts', static function (Blueprint $table): void {
             $table->string('uuid', 191)->unique();
             $table->string('company_uuid', 191)->nullable();
+            $table->string('public_id', 191)->nullable();
             $table->string('type')->nullable();
             $table->string('name')->nullable();
             $table->timestamp('deleted_at')->nullable();

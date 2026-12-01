@@ -61,3 +61,12 @@ test('another company\'s, deleted and unknown orders give null', function () {
         ->and($source->subject(Database::company('a'), Database::order('a')))->toBeNull()
         ->and($source->subject(Database::company('a'), 'nope'))->toBeNull();
 });
+
+test('entities whose company_uuid Fleet-Ops left empty are still priced', function () {
+    FleetOpsDoubles::order('a', ['distance' => 1000], [['type' => 'box', 'weight' => '5', 'weight_unit' => 'kg']]);
+    Capsule::table('entities')->update(['company_uuid' => null]);
+
+    $subject = (new FleetOpsOrderSource())->subject(Database::company('a'), Database::order('a'));
+
+    expect($subject->entities)->toHaveCount(1);
+});

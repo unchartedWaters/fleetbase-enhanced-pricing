@@ -32,8 +32,8 @@ final class FleetOpsOrderSource implements OrderSource
         $entities = [];
         if (is_string($order->payload_uuid ?? null) && $order->payload_uuid !== '') {
             $rows = $db->table('entities')
+                // entities.company_uuid is nullable and Fleet-Ops does not always fill it; the order, found above by company, owns the payload
                 ->where('payload_uuid', $order->payload_uuid)
-                ->where('company_uuid', $company)
                 ->whereNull('deleted_at')
                 ->orderBy('id')
                 ->get(['type', 'weight', 'weight_unit', 'length', 'width', 'height', 'dimensions_unit', 'meta']);

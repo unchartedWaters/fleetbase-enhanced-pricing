@@ -3,6 +3,7 @@
 namespace Fleetbase\ExtendedServiceRates\Listeners;
 
 use Fleetbase\ExtendedServiceRates\Models\OrderPricing;
+use Fleetbase\ExtendedServiceRates\Orders\DistanceRefresh;
 use Fleetbase\ExtendedServiceRates\Orders\Failure;
 use Fleetbase\ExtendedServiceRates\Orders\PriceOrder;
 use Illuminate\Container\Container;
@@ -22,6 +23,7 @@ class PriceOrderOnReady implements ShouldQueue
             if (!is_string($company) || $company === '') {
                 return;
             }
+            (new DistanceRefresh())->refresh($company, $uuid);
             $price = Container::getInstance()->make(PriceOrder::class);
             if ($price instanceof PriceOrder) {
                 $price->handle($company, $uuid);
