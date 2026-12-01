@@ -154,6 +154,10 @@ extended-service-rates:
     rows-changed: "Another change was saved to these rows after you opened them. Reload the screen and make your change again."
     text-too-long: "Use at most {max} characters."
     too-many: "Send at most {max}."
+  order-form:
+    choose: Choose
+    route-row: Route row
+    service-rate: Service rate
   console:
     title: "Extended Service Rates"
     cancel: "Cancel"

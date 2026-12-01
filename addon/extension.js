@@ -1,9 +1,9 @@
-import { MenuItem } from '@fleetbase/ember-core/contracts';
+import { MenuItem, ExtensionComponent } from '@fleetbase/ember-core/contracts';
 
 // The console's header item for the admin page. Its id is the extension's name, because the
 // header shows an item only to users who can "{id} see extension" (ember-ui smart-nav-menu), and
 // the extension's permissions are named extended-service-rates (server/src/Auth/Schemas). The order
-// form fields and the order details panel arrive with the order inputs.
+// form inputs are registered below; the order details panel arrives later.
 export default {
     setupExtension(app, universe) {
         const menuService = universe.getService('universe/menu-service');
@@ -23,5 +23,13 @@ export default {
                 ],
             })
         );
+
+        // The inputs on the order form (the component receives @order).
+        universe
+            .getService('registry')
+            .registerRenderableComponent(
+                'fleet-ops:component:order:form:details',
+                new ExtensionComponent('@unchartedwaters/extended-service-rates-engine', 'order-form/extended-service-rates-inputs')
+            );
     },
 };
