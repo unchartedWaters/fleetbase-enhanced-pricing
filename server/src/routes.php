@@ -13,6 +13,9 @@ Route::prefix('extended-service-rates/int/v1')
         $router->get('admin/form', 'ProfileController@form');
         $router->get('admin/holiday-calendars', 'HolidayCalendarController@index');
         $router->get('admin/holiday-calendars/{country}', 'HolidayCalendarController@show');
+        $router->get('admin/settings', 'SettingsController@show');
+        $router->put('admin/settings', 'SettingsController@update');
+        $router->get('admin/order-form-options', 'SettingsController@orderFormOptions');
         $router->get('admin/profiles', 'ProfileController@index');
         $router->post('admin/profiles', 'ProfileController@store');
         $router->get('admin/profiles/{key}', 'ProfileController@show');

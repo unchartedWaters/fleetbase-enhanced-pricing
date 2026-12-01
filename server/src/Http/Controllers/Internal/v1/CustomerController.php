@@ -56,7 +56,7 @@ class CustomerController extends ConsoleController
 
         return $this->respond(fn () => (new Customers($this->company()))->save(
             $customer,
-            self::text($request, 'profile'),
+            self::profileKey($request),
             $request->has('overrides') ? self::object($request, 'overrides') : null,
             $request->boolean('accept_large_change'),
         ));
@@ -112,6 +112,17 @@ class CustomerController extends ConsoleController
             self::query($request, 'table'),
             self::query($request, 'format'),
         ));
+    }
+
+    /** The profile to put a customer on; none (or blank) puts it on the company default. */
+    private static function profileKey(Request $request): ?string
+    {
+        $value = $request->input('profile');
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        return is_string($value) ? $value : throw AdminRefused::invalid('field-invalid', [], 'profile');
     }
 
     /**

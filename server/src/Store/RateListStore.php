@@ -7,6 +7,7 @@ use Fleetbase\ExtendedServiceRates\Models\Customer;
 use Fleetbase\ExtendedServiceRates\Models\Profile;
 use Fleetbase\ExtendedServiceRates\Models\RateList;
 use Fleetbase\ExtendedServiceRates\Models\RateListRow;
+use Fleetbase\ExtendedServiceRates\Models\Settings;
 use Fleetbase\ExtendedServiceRates\Profile\Problem;
 use Illuminate\Support\Str;
 
@@ -35,40 +36,43 @@ final class RateListStore
      */
     public function saveCustomer(
         string $customerUuid,
-        Profile $profile,
+        ?Profile $profile,
         ?array $overrides,
         ?array $meta,
         bool $acceptLargeChange = false,
     ): Customer {
-        $this->context->own($profile);
+        // A customer with no profile of its own is priced on the company default.
+        $effective = $profile ?? Settings::defaultProfile($this->context->company)
+            ?? throw StoreRefused::refuse('no-default-profile', [], 'profile');
+        $this->context->own($effective);
         $this->context->checkMeta($meta);
         if ($this->isCustomer($customerUuid) === false) {
             throw StoreRefused::refuse('not-a-customer', [], 'customer_uuid');
         }
 
-        $save = function () use ($customerUuid, $profile, $overrides, $meta, $acceptLargeChange): Customer {
-            $this->context->lock($profile);
+        $save = function () use ($customerUuid, $profile, $effective, $overrides, $meta, $acceptLargeChange): Customer {
+            $this->context->lock($effective);
             $customer = Customer::firstOf(
                 Customer::ofCompany($this->context->company)->where('customer_uuid', $customerUuid),
             ) ?? new Customer(['company_uuid' => $this->context->company, 'customer_uuid' => $customerUuid]);
-            if ($customer->exists && $customer->profile_uuid !== $profile->uuid && $customer->hasRateLists()) {
+            if ($customer->exists && $customer->profile_uuid !== $profile?->uuid && $customer->hasRateLists()) {
                 throw StoreRefused::refuse('customer-has-rate-lists', [], 'profile_uuid');
             }
-            $stored                 = $customer->profile_uuid === $profile->uuid ? $customer->overrides ?? [] : [];
-            $customer->profile_uuid = $profile->uuid;
+            $stored                 = $customer->profile_uuid === $profile?->uuid ? $customer->overrides ?? [] : [];
+            $customer->profile_uuid = $profile?->uuid;
             if ($overrides !== null) {
                 $customer->overrides = $overrides;
                 $customer->checkOverrides();
                 (new TimelineCheck($this->context))->checkOverrides(
-                    $profile,
-                    $this->context->current($profile)['normalized'],
+                    $effective,
+                    $this->context->current($effective)['normalized'],
                     $customerUuid,
                     $stored,
                     $overrides,
                 );
             }
             if ($overrides !== null && $acceptLargeChange === false) {
-                SlipCheck::run($this->context->current($profile)['normalized'], $overrides, $stored);
+                SlipCheck::run($this->context->current($effective)['normalized'], $overrides, $stored);
             }
             if ($meta !== null) {
                 $customer->meta = $meta;

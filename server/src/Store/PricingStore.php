@@ -59,7 +59,7 @@ final class PricingStore
     }
 
     /**
-     * Saves a customer. A money or percent override ten or more times away from the profile's value
+     * Saves a customer, on the company default profile when $profile is null. A money or percent override ten or more times away from the profile's value
      * is refused as a likely unit slip, unless $acceptLargeChange.
      *
      * @param array<string, mixed>|null $overrides null keeps the stored ones, [] clears them
@@ -67,7 +67,7 @@ final class PricingStore
      */
     public function saveCustomer(
         string $customerUuid,
-        Profile $profile,
+        ?Profile $profile,
         ?array $overrides = null,
         ?array $meta = null,
         bool $acceptLargeChange = false,

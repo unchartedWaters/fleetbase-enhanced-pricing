@@ -1,0 +1,74 @@
+<?php
+
+use Fleetbase\ExtendedServiceRates\Admin\OrderFormOptions;
+use Fleetbase\ExtendedServiceRates\Models\RateListRow;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Database;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Stores;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Subjects;
+
+// What the console's order form offers a customer.
+
+beforeEach(function () {
+    Database::fresh();
+    Database::seed();
+});
+
+function formOptions(?string $customer, string $company = 'a'): array
+{
+    return (new OrderFormOptions(Database::company($company)))->for($customer);
+}
+
+test('nothing is offered while order pricing is off or there is no default profile', function () {
+    $profile = Stores::profile('a');
+    $off     = ['enabled' => false, 'service_rates' => [], 'rows' => [], 'attributes' => []];
+
+    expect(formOptions(Database::customer('a')))->toBe($off);
+    Subjects::settings('a', $profile->uuid, false);
+    expect(formOptions(Database::customer('a')))->toBe($off);
+});
+
+test('a customer without a row gets the default profile\'s rate methods and order attributes', function () {
+    $profile = Stores::profile('a');
+    Subjects::settings('a', $profile->uuid);
+
+    $options = formOptions(Database::customer('a'));
+
+    expect($options['enabled'])->toBeTrue()
+        ->and($options['rows'])->toBe([])
+        ->and($options['service_rates'])->not->toBe([])
+        ->and(array_keys($options['service_rates'][0]))->toBe(['key', 'name'])
+        ->and(formOptions(null))->toBe($options)
+        ->and(formOptions('not-a-contact'))->toBe($options);
+    foreach ($options['attributes'] as $attribute) {
+        expect(array_keys($attribute))->toBe(['key', 'label', 'type']);
+    }
+});
+
+test('a customer on the default offers its own rows only', function () {
+    $profile = Stores::profile('a');
+    Subjects::settings('a', $profile->uuid);
+    Stores::for('a')->saveCustomer(Database::customer('a'), null);
+    $own   = Stores::rateList('a', Fleetbase\ExtendedServiceRates\Models\Customer::firstOf(
+        Fleetbase\ExtendedServiceRates\Models\Customer::ofCompany(Database::company('a')),
+    ), 'North');
+    Stores::for('a')->saveRows($own, 'rows', [['values' => Stores::row('R1')]]);
+    $other = Stores::rateList('a', Stores::for('a')->saveCustomer(Database::customer('a', 2), null), 'Other');
+    Stores::for('a')->saveRows($other, 'rows', [['values' => Stores::row('R2')]]);
+
+    $rows = formOptions(Database::customer('a'))['rows'];
+
+    expect($rows)->toHaveCount(1)
+        ->and($rows[0]['label'])->toBe('North: R1')
+        ->and($rows[0]['uuid'])->toBe(RateListRow::firstOf(RateListRow::ofCompany(Database::company('a'))->where('rate_list_uuid', $own->uuid))->uuid);
+});
+
+test('the customer\'s own profile decides, and another company\'s customer gets the default only', function () {
+    $default = Stores::profile('a');
+    Subjects::settings('a', $default->uuid);
+    $own = Stores::profile('a', null, 'own');
+    Stores::for('a')->saveCustomer(Database::customer('a'), $own);
+    Stores::profile('b');
+
+    expect(formOptions(Database::customer('a'))['enabled'])->toBeTrue()
+        ->and(formOptions(Database::customer('b'))['rows'])->toBe([]);
+});
