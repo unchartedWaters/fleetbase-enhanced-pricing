@@ -30,7 +30,7 @@ class SettingsController extends ConsoleController
             return $refused;
         }
 
-        return $this->respond(fn () => (new Settings($this->company()))->save($request->only(['default_profile', 'order_pricing_enabled'])));
+        return $this->respond(fn () => (new Settings($this->company()))->save(array_intersect_key($request->all(), ['default_profile' => 0, 'order_pricing_enabled' => 0])));
     }
 
     public function orderFormOptions(Request $request): JsonResponse

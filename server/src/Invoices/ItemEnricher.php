@@ -63,8 +63,9 @@ final class ItemEnricher
         if ($quote === null) {
             return;
         }
-        $meta = $this->decode($quote->meta ?? null);
-        if (is_array($meta['extended_service_rates'] ?? null) === false) {
+        $meta  = $this->decode($quote->meta ?? null);
+        $rates = $meta['extended_service_rates'] ?? null;
+        if (is_array($rates) === false) {
             return;
         }
 
@@ -73,19 +74,25 @@ final class ItemEnricher
         $items = DB::table('service_quote_items')->where('service_quote_uuid', $quote->uuid)->whereNull('deleted_at')->orderBy('id')->get()->all();
         $match = $at === false ? null : ($items[$at] ?? null);
         if ($match === null || $this->text($match->details ?? $match->code ?? 'Service charge') !== $this->text($item['description'] ?? null)
-            || (int) ($match->amount ?? 0) !== (int) ($item['amount'] ?? 0)) {
+            || $this->amount($match->amount ?? null) !== $this->amount($item['amount'] ?? null)) {
             $this->warn('Invoice item does not match its quote item; left untouched.', $item, ['quote_uuid' => $quote->uuid]);
 
             return;
         }
 
-        $line   = $meta['extended_service_rates']['lines'][$at] ?? null;
+        $quoted = $rates['lines'] ?? null;
+        $line   = is_array($quoted) ? ($quoted[$at] ?? null) : null;
         $update = ['billing_code' => $this->text($match->code ?? null)];
         if (is_array($line) && isset($line['product'], $line['name'])) {
             $update['product'] = ['name' => $this->text($line['name']), 'code' => $this->text($line['product'])];
         }
         $current = DB::table('ledger_invoice_items')->where('uuid', $uuid)->value('meta');
         DB::table('ledger_invoice_items')->where('uuid', $uuid)->update(['meta' => json_encode($update + $this->decode($current))]);
+    }
+
+    private function amount(mixed $value): int
+    {
+        return is_numeric($value) ? (int) $value : 0;
     }
 
     /**

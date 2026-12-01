@@ -16,6 +16,11 @@ final class InvoiceItemObserver
 
     public function created(object $item): void
     {
-        $this->enricher->enrich(method_exists($item, 'getAttributes') ? $item->getAttributes() : []);
+        $attributes = method_exists($item, 'getAttributes') ? $item->getAttributes() : [];
+        $item       = [];
+        foreach (is_array($attributes) ? $attributes : [] as $key => $value) {
+            $item[(string) $key] = $value;
+        }
+        $this->enricher->enrich($item);
     }
 }

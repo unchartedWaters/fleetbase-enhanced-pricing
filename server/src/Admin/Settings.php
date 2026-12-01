@@ -27,7 +27,7 @@ final class Settings
 
         return [
             'default_profile'       => $default?->key,
-            'order_pricing_enabled' => StoredSettings::of($this->company)?->order_pricing_enabled ?? false,
+            'order_pricing_enabled' => StoredSettings::of($this->company)->order_pricing_enabled ?? false,
             'profiles'              => array_map(
                 static fn (Profile $profile): array => ['key' => $profile->key, 'name' => $profile->name],
                 $profiles,
@@ -47,7 +47,7 @@ final class Settings
     {
         $row     = StoredSettings::of($this->company);
         $default = $row?->default_profile_uuid;
-        $enabled = $row?->order_pricing_enabled ?? false;
+        $enabled = $row->order_pricing_enabled ?? false;
         if (array_key_exists('default_profile', $input)) {
             $key = $input['default_profile'];
             if ($key === null) {

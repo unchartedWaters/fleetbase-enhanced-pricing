@@ -46,7 +46,7 @@ final class OrderFormOptions
             [],
             [],
         ));
-        if ($choice->profile === null || (Settings::of($this->company)?->order_pricing_enabled ?? false) === false) {
+        if ($choice->profile === null || (Settings::of($this->company)->order_pricing_enabled ?? false) === false) {
             return $none;
         }
         $normalized = (new ProfileState($this->context, $choice->profile))->normalized;

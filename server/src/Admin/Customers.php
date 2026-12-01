@@ -56,9 +56,12 @@ final class Customers
         $onDefault = Settings::of($this->company)?->default_profile_uuid === $profile->uuid;
         // A customer with no profile of its own is on the company default.
         $found = Customer::ofCompany($this->company)->where(
-            static fn (Builder $query): Builder => $onDefault
-                ? $query->where('profile_uuid', $profile->uuid)->orWhereNull('profile_uuid')
-                : $query->where('profile_uuid', $profile->uuid),
+            static function (Builder $query) use ($onDefault, $profile): void {
+                $query->where('profile_uuid', $profile->uuid);
+                if ($onDefault) {
+                    $query->orWhereNull('profile_uuid');
+                }
+            },
         );
         if ($stale) {
             $found->whereNotNull('problems');

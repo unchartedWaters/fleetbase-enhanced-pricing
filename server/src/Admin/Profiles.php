@@ -43,7 +43,9 @@ final class Profiles
                 $versions[$profile->uuid] = $version;
             }
         }
-        $customers = Counts::by(Customer::ofCompany($this->company)->whereNotNull('profile_uuid'), 'profile_uuid');
+        $withProfile = Customer::ofCompany($this->company);
+        $withProfile->getQuery()->whereNotNull('profile_uuid');
+        $customers = Counts::by($withProfile, 'profile_uuid');
         // Customers with no profile of their own are the default profile's.
         $default = Settings::of($this->company)?->default_profile_uuid;
         if ($default !== null) {

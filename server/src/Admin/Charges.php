@@ -130,7 +130,7 @@ final class Charges
                     serviceRate: '',
                     pickupAt: $this->pickupAt($order),
                     timezone: $zone,
-                    overrides: $customer?->overrides ?? [],
+                    overrides: $customer->overrides ?? [],
                     datedChanges: $state->fittingChanges(),
                     labels: $labels,
                 ));

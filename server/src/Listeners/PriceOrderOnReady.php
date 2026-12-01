@@ -24,10 +24,7 @@ class PriceOrderOnReady implements ShouldQueue
                 return;
             }
             (new DistanceRefresh())->refresh($company, $uuid);
-            $price = Container::getInstance()->make(PriceOrder::class);
-            if ($price instanceof PriceOrder) {
-                $price->handle($company, $uuid);
-            }
+            Container::getInstance()->make(PriceOrder::class)->handle($company, $uuid);
         } catch (\Throwable $failure) {
             Failure::log($failure, $uuid);
         }
