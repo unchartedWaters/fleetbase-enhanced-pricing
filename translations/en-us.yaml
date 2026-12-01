@@ -170,6 +170,17 @@ extended-service-rates:
     choose: Choose
     route-row: Route row
     service-rate: Rate method
+  order-pricing:
+    already-purchased: The order's service was already purchased, so it was not priced.
+    disabled: Automatic pricing is turned off, so the order was not priced.
+    failed: The order could not be priced.
+    profile: "Profile {key}, version {version}"
+    no-profile: No default profile is chosen, so the order was not priced.
+    retry: Retry pricing
+    skipped: Pricing was skipped for this order.
+    unsupported-customer: The order's customer can't be priced, so it was not priced.
+    title: Extended Service Rates
+    total: Total
   orders:
     customer-stale: "This customer's overrides don't fit the profile's current version, so the order can't be priced."
     input-invalid: "The order's pricing details can't be read."
