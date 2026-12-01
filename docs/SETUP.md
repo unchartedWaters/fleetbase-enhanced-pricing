@@ -248,7 +248,11 @@ upload the new bundle.
 version; `.github/workflows/check_versions.py` checks this in CI.
 
 `.github/dependabot.yml` has Dependabot check the Composer, npm and GitHub
-Actions dependencies each week and open a pull request for each update.
+Actions dependencies each week and open a pull request for each update. It
+skips the minor and major versions of the packages Fleetbase ships (see the
+comments in that file for the Fleetbase release they come from), so a bump
+cannot put a second copy next to Fleetbase's. Remove an entry when a Fleetbase
+release moves to the new version.
 
 ## Tests
 
