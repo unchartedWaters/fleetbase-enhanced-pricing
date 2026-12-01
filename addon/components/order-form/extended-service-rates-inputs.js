@@ -24,6 +24,8 @@ export default class OrderFormExtendedServiceRatesInputsComponent extends Compon
     constructor() {
         super(...arguments);
         this.#customer = this.customerUuid;
+        // shortcut: an observer, because no render-modifier dependency is installed to react to the customer changing; swap for one if added
+        // eslint-disable-next-line ember/no-observers
         addObserver(this.args.order, 'customer_uuid', this, this.customerChanged);
         registerDestructor(this, () => removeObserver(this.args.order, 'customer_uuid', this, this.customerChanged));
         this.load();
