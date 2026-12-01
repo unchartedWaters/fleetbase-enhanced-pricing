@@ -78,6 +78,6 @@ final class AppendExtendedQuote
         $source = $result['source'] ?? [];
         $uuid   = $this->sink->create($subject->company, $quote, ['profile' => $result['profile'] ?? null, 'version' => $result['version'] ?? null, 'source' => $source, 'lines' => $quote['lines'] ?? []], new \DateTimeImmutable(self::QUOTE_LIFETIME));
 
-        return $this->merger->withQuote($request, $kind, $body, $this->sink->render($subject->company, $uuid));
+        return $this->merger->withQuote($request, $kind === 'api' ? 'api' : 'internal', $body, $this->sink->render($subject->company, $uuid));
     }
 }

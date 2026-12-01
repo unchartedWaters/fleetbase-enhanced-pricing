@@ -67,6 +67,9 @@ final class FleetOpsQuoteSink implements QuoteSink
         return $uuid;
     }
 
+    /**
+     * @param array<string, mixed> $meta
+     */
     public function purchase(string $company, string $orderUuid, string $quoteUuid, array $meta): void
     {
         $quoteClass = $this->model($this->quoteClass);
@@ -94,27 +97,39 @@ final class FleetOpsQuoteSink implements QuoteSink
 
     public function render(string $company, string $quoteUuid): array
     {
-        $quote = $this->model($this->quoteClass)::query()->withoutGlobalScopes()
-            ->where('uuid', $quoteUuid)->where('company_uuid', $company)->whereNull('deleted_at')->first()
-            ?? throw new \RuntimeException('No such quote.');
-        $items = $this->model($this->itemClass)::query()->withoutGlobalScopes()
-            ->where('service_quote_uuid', $quoteUuid)->whereNull('deleted_at')->orderBy('id')->get();
+        $quoteClass = $this->model($this->quoteClass);
+        $itemClass  = $this->model($this->itemClass);
+        $quote      = $quoteClass::query()->withoutGlobalScopes()
+            ->where('uuid', $quoteUuid)->where('company_uuid', $company)->where('deleted_at', null)->first();
+        if (!$quote instanceof Model) {
+            throw new \RuntimeException('No such quote.');
+        }
+        $items = [];
+        foreach ($itemClass::query()->withoutGlobalScopes()
+            ->where('service_quote_uuid', $quoteUuid)->where('deleted_at', null)->get()->sortBy('id') as $item) {
+            $items[] = [
+                'details' => $item->getAttribute('details'),
+                'amount'  => self::int($item->getAttribute('amount')),
+                'code'    => $item->getAttribute('code'),
+            ];
+        }
 
         return [
             'uuid'              => $quote->getAttribute('uuid'),
             'public_id'         => $quote->getAttribute('public_id'),
             'request_id'        => $quote->getAttribute('request_id'),
-            'amount'            => (int) $quote->getAttribute('amount'),
+            'amount'            => self::int($quote->getAttribute('amount')),
             'currency'          => $quote->getAttribute('currency'),
             'service_rate_name' => self::SERVICE,
             'service_name'      => self::SERVICE,
-            'items'             => $items->map(static fn (Model $item): array => [
-                'details' => $item->getAttribute('details'),
-                'amount'  => (int) $item->getAttribute('amount'),
-                'code'    => $item->getAttribute('code'),
-            ])->all(),
-            'meta' => $quote->getAttribute('meta'),
+            'items'             => $items,
+            'meta'              => $quote->getAttribute('meta'),
         ];
+    }
+
+    private static function int(mixed $value): int
+    {
+        return is_numeric($value) ? (int) $value : 0;
     }
 
     /**

@@ -66,9 +66,9 @@ final class OrderPricer implements QuotePricer
                 'entities'        => $subject->entities,
             ]));
         } catch (AdminRefused $refused) {
-            /** @var array<string, mixed> $first */
-            $first = $refused->body['problems'][0] ?? [];
-            $key   = $first['key'] ?? null;
+            $problems = $refused->body['problems'] ?? null;
+            $first    = is_array($problems) && is_array($problems[0] ?? null) ? $problems[0] : [];
+            $key      = $first['key'] ?? null;
 
             return [
                 'status' => 'failed',
