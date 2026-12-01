@@ -46,9 +46,26 @@ final class RequestReader
             scheduledAt: is_string($scheduledAt) && $scheduledAt !== '' ? $scheduledAt : null,
             createdAt: null,
             distanceMeters: is_numeric($distance) ? (int) round((float) $distance) : null,
-            entities: is_array($entities) ? array_map(self::attributesFromMeta(...), array_values(array_filter($entities, 'is_array'))) : [],
-            inputs: is_array($inputs) ? $inputs : [],
+            entities: is_array($entities) ? array_map(self::attributesFromMeta(...), self::entityArrays($entities)) : [],
+            inputs: is_array($inputs) ? array_filter($inputs, 'is_string', ARRAY_FILTER_USE_KEY) : [],
         );
+    }
+
+    /**
+     * @param array<mixed> $entities
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function entityArrays(array $entities): array
+    {
+        $list = [];
+        foreach ($entities as $entity) {
+            if (is_array($entity)) {
+                $list[] = array_filter($entity, 'is_string', ARRAY_FILTER_USE_KEY);
+            }
+        }
+
+        return $list;
     }
 
     /**

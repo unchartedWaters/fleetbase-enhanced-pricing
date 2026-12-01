@@ -17,7 +17,11 @@ interface QuoteSink
      */
     public function create(string $company, array $quote, array $meta, ?\DateTimeImmutable $expiresAt): string;
 
-    /** Buys the quote for the order (Order::purchaseServiceQuote) and clears the quote's expiry. */
+    /**
+     * Buys the quote for the order (Order::purchaseServiceQuote) and clears the quote's expiry.
+     *
+     * @param array<string, mixed> $meta
+     */
     public function purchase(string $company, string $orderUuid, string $quoteUuid, array $meta): void;
 
     /** True when the quote exists and belongs to the company. */

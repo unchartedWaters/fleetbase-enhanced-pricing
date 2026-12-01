@@ -77,11 +77,12 @@ final class PriceOrder
      */
     private function priced(string $company, string $orderUuid, array $result): OrderPricing
     {
-        $quote = is_array($result['quote'] ?? null) ? $result['quote'] : throw new \UnexpectedValueException('No quote.');
-        $meta  = [
+        $quote     = is_array($result['quote'] ?? null) ? array_filter($result['quote'], 'is_string', ARRAY_FILTER_USE_KEY) : throw new \UnexpectedValueException('No quote.');
+        $quoteMeta = is_array($quote['meta'] ?? null) ? $quote['meta'] : [];
+        $meta      = [
             'profile' => $result['profile'] ?? null,
             'version' => $result['version'] ?? null,
-            'inputs'  => $result['inputs'] ?? ($quote['meta']['inputs'] ?? null),
+            'inputs'  => $result['inputs'] ?? ($quoteMeta['inputs'] ?? null),
             'source'  => $result['source'] ?? null,
             // in the order of the quote's items: the invoice reads lines[i] for item i
             'lines'   => $quote['lines'] ?? [],

@@ -19,7 +19,7 @@ final class Registration
 
     public static function register(?Dispatcher $events = null): void
     {
-        ($events ?? app('events'))->listen(RouteMatched::class, static function (RouteMatched $matched): void {
+        ($events ?? app(Dispatcher::class))->listen(RouteMatched::class, static function (RouteMatched $matched): void {
             $kind = self::ROUTES[$matched->route->getActionName()] ?? null;
             if ($kind !== null) {
                 $matched->route->middleware(AppendExtendedQuote::class . ':' . $kind);

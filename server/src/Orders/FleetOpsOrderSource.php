@@ -62,7 +62,7 @@ final class FleetOpsOrderSource implements OrderSource
             createdAt: is_string($order->created_at) ? $order->created_at : null,
             distanceMeters: is_numeric($order->distance) ? (int) $order->distance : null,
             entities: $entities,
-            inputs: is_array($inputs) ? $inputs : [],
+            inputs: is_array($inputs) ? array_filter($inputs, 'is_string', ARRAY_FILTER_USE_KEY) : [],
             alreadyPurchased: $order->purchase_rate_uuid !== null && $order->purchase_rate_uuid !== '',
         );
     }
