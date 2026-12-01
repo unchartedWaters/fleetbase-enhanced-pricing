@@ -80,7 +80,7 @@ def check_automatic_pricing(base, token, profile_uuid):
     invoice items must carry meta.billing_code.
     """
     status, body = call(base, "PUT", PREFIX + "/settings", {
-        "default_profile_uuid": profile_uuid, "order_pricing_enabled": True,
+        "default_profile": "ci-example", "order_pricing_enabled": True,
     }, token=token)
     expect(status == 200, "the default profile is set and automatic pricing is on", [status, body])
 
