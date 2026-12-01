@@ -78,7 +78,9 @@ final class FleetOpsQuoteSink implements QuoteSink
         $quote = $quoteClass::query()->withoutGlobalScopes()
             ->where('uuid', $quoteUuid)->where('company_uuid', $company)->first();
         // Locked inside PriceOrder's transaction, so a concurrent run waits and then sees the purchase
-        $order = $orderClass::query()->where('uuid', $orderUuid)->where('company_uuid', $company)->lockForUpdate()->first();
+        $locked = $orderClass::query();
+        $locked->lockForUpdate();
+        $order = $locked->where('uuid', $orderUuid)->where('company_uuid', $company)->first();
         if ($quote === null || $order === null) {
             throw new \RuntimeException('The quote or the order is not the company\'s.');
         }
