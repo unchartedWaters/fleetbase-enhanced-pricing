@@ -23,6 +23,7 @@ final class Tables
             'extended_service_rates_rate_list_rows',
             'extended_service_rates_manual_charges',
             'extended_service_rates_dated_changes',
+            'extended_service_rates_settings',
         ];
     }
 

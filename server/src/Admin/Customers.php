@@ -152,7 +152,7 @@ final class Customers
     {
         $customer = Customer::firstOf(Customer::ofCompany($this->company)->whereKey($uuid))
             ?? throw AdminRefused::notFound();
-        $profile  = $customer->profile() ?? throw AdminRefused::notFound();
+        $profile  = $customer->effectiveProfile() ?? throw AdminRefused::notFound();
         $state    = new ProfileState($this->context, $profile);
         $paths    = array_map(
             static fn (int|string $path): string => (string) $path,

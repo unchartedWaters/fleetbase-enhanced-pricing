@@ -50,8 +50,27 @@ final class Preview
     {
         $order    = new PreviewInput($input);
         $customer = $this->customer($input['customer'] ?? null);
-        $profile  = $customer === null ? $this->profile($input['profile'] ?? null) : $customer->profile();
-        $state    = new ProfileState($this->context, $profile ?? throw AdminRefused::notFound());
+        $profile  = $customer === null
+            ? $this->profile($input['profile'] ?? null)
+            : $customer->effectiveProfile() ?? throw AdminRefused::notFound();
+
+        return $this->priceFor($profile, $customer, $order);
+    }
+
+    /**
+     * The shared body of pricing: the profile's current version, the customer's overrides (if any)
+     * and the live dated changes that still fit. Preview and the order pricer both come here.
+     *
+     * @return array{
+     *     quote: array<string, mixed>|null,
+     *     failed: array<string, mixed>|null,
+     *     stale: list<array<string, mixed>>|null,
+     *     skipped_changes: list<array{path: string, effective_from: string}>
+     * }
+     */
+    public function priceFor(Profile $profile, ?Customer $customer, PreviewInput $order): array
+    {
+        $state    = new ProfileState($this->context, $profile);
         $changes  = [];
         $skipped  = [];
         foreach ($state->live as $change) {

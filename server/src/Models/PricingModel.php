@@ -27,6 +27,13 @@ abstract class PricingModel extends Model
     protected const PARENTS = [];
 
     /**
+     * Parent columns that may be NULL (no parent); a value in them must still be the company's.
+     *
+     * @var list<string>
+     */
+    protected const NULLABLE_PARENTS = [];
+
+    /**
      * Columns that never change once saved, besides company_uuid, which no record changes.
      *
      * @var list<string>
@@ -122,6 +129,9 @@ abstract class PricingModel extends Model
                 continue;
             }
             $parent = $this->getAttribute($column);
+            if ($parent === null && in_array($column, static::NULLABLE_PARENTS, true)) {
+                continue;
+            }
             $found  = is_string($company) && is_string($parent)
                 && $class::ofCompany($company)->whereKey($parent)->exists();
             if ($found === false) {

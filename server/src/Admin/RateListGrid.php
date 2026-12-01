@@ -226,7 +226,7 @@ final class RateListGrid
     private function target(string $customerUuid, string $tableKey): array
     {
         $customer = $this->customer($customerUuid);
-        $profile  = $customer->profile() ?? throw AdminRefused::notFound();
+        $profile  = $customer->effectiveProfile() ?? throw AdminRefused::notFound();
         $table    = RowCheck::table((new ProfileState($this->context, $profile))->normalized, $tableKey);
         if ($table === null) {
             throw AdminRefused::problems([StoreRefused::problem('row-unknown-table', ['table' => $tableKey], 'table_key')]);

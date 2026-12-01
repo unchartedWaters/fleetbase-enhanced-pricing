@@ -148,7 +148,7 @@ final class RateListStore
         $rateList     = RateList::firstOf(RateList::ofCompany($this->context->company)->whereKey($rateList->uuid))
             ?? throw new CrossCompanyReference(RateList::class, 'uuid');
         $customer = $rateList->customer();
-        $profile  = $customer?->profile();
+        $profile  = $customer?->effectiveProfile();
         if ($customer === null || $profile === null) {
             throw new CrossCompanyReference(RateList::class, 'pricing_customer_uuid');
         }

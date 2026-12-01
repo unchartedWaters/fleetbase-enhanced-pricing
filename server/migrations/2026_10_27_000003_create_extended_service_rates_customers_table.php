@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
     /**
-     * The Fleet-Ops customers set up for pricing, each with one profile and its overrides.
+     * The Fleet-Ops customers set up for pricing, each with an optional profile (none means the company default) and its overrides.
      * checked_version and problems record the last check against a profile version.
      */
     public function up(): void
@@ -15,7 +15,7 @@ return new class extends Migration {
             $table->uuid('uuid')->primary();
             $table->char('company_uuid', 36);
             $table->char('customer_uuid', 36);
-            $table->char('profile_uuid', 36);
+            $table->char('profile_uuid', 36)->nullable();
             $table->json('overrides')->nullable();
             $table->unsignedInteger('checked_version')->nullable();
             $table->json('problems')->nullable();
