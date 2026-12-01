@@ -33,6 +33,9 @@ importers:
       '@babel/core':
         specifier: ^7.23.2
         version: 7.29.7(supports-color@8.1.1)
+      '@ember/render-modifiers':
+        specifier: ^2.1.0
+        version: 2.1.0(@babel/core@7.29.7(supports-color@8.1.1))(ember-source@4.12.4(@babel/core@7.29.7(supports-color@8.1.1))(@glimmer/component@1.1.2(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(supports-color@8.1.1)(webpack@5.108.1(clean-css@5.3.3)(postcss@8.5.18)(uglify-js@3.19.3)))(supports-color@8.1.1)
       '@embroider/test-setup':
         specifier: ^4.0.0
         version: 4.0.0

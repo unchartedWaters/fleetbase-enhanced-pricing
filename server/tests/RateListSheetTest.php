@@ -104,6 +104,16 @@ test('a value past the last header is refused rather than dropped', function () 
     expect(refusedKeys(fn () => parsed('r.csv', "code,first\nA,1,extra\n")))->toBe(['admin.import-extra-cell']);
 });
 
+test('a csv separated by semicolons or tabs is read like a comma one', function (string $separator) {
+    $csv = implode($separator, ['Route', 'first', 'included', 'rate']) . "\r\n" . implode($separator, ['"North' . $separator . 'East"', '12.5', '3', '1.25']) . "\r\n";
+
+    expect(parsed('r.csv', $csv)[0]['values'])->toBe(['code' => 'North' . $separator . 'East', 'first' => 1250, 'included' => 3, 'rate' => '1.25']);
+})->with([[','], [';'], ["\t"]]);
+
+test('a decimal comma in a semicolon csv is refused, not guessed', function () {
+    expect(refusedKeys(fn () => parsed('r.csv', "code;first\nA;12,5\n")))->not->toBe([]);
+});
+
 test('only csv and xlsx files of a sane size and content are read', function (string $name, string $bytes, string $key) {
     expect(refusedKeys(fn () => parsed($name, $bytes)))->toBe([$key]);
 })->with([

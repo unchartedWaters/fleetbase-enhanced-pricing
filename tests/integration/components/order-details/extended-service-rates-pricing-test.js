@@ -20,6 +20,11 @@ module('Integration | Component | order-details/extended-service-rates-pricing',
             class extends Service {
                 async orderPricing(id) {
                     test.calls.push(['get', id]);
+                    if (test.readError) {
+                        const error = test.readError;
+                        test.readError = test.readErrorOnce ? null : error;
+                        throw error;
+                    }
 
                     return test.answer;
                 }
@@ -88,5 +93,28 @@ module('Integration | Component | order-details/extended-service-rates-pricing',
 
         assert.dom('[data-test-esr-pricing-refusal]').exists();
         assert.dom('[data-test-esr-pricing-retry]').exists();
+    });
+
+    test('a failed read shows the reason and reading again recovers', async function (assert) {
+        this.readError = { refused: 'error', message: 'offline' };
+        this.readErrorOnce = true;
+        this.answer = PRICED;
+
+        await render(hbs`<OrderDetails::ExtendedServiceRatesPricing @resource={{this.order}} />`);
+
+        assert.dom('[data-test-esr-pricing-failure]').includesText('offline');
+
+        await click('[data-test-esr-pricing-reload]');
+
+        assert.dom('[data-test-esr-pricing-failure]').doesNotExist();
+        assert.dom('[data-test-esr-pricing-total]').exists();
+    });
+
+    test('a user without permission sees no card, not an error', async function (assert) {
+        this.readError = { refused: 'forbidden' };
+
+        await render(hbs`<OrderDetails::ExtendedServiceRatesPricing @resource={{this.order}} />`);
+
+        assert.dom('[data-test-esr-pricing]').doesNotExist();
     });
 });

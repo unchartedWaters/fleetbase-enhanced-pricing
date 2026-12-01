@@ -168,6 +168,7 @@ extended-service-rates:
     too-many: "Send at most {max}."
   order-form:
     choose: Choose
+    reload: Try again
     route-row: Route row
     service-rate: Rate method
   order-pricing:
@@ -176,6 +177,7 @@ extended-service-rates:
     failed: The order could not be priced.
     profile: "Profile {key}, version {version}"
     no-profile: No default profile is chosen, so the order was not priced.
+    reload: Try again
     retry: Retry pricing
     skipped: Pricing was skipped for this order.
     unsupported-customer: The order's customer can't be priced, so it was not priced.

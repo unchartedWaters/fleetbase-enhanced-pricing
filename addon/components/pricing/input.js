@@ -10,8 +10,8 @@ const TEXT = new Set(['key', 'code', 'text', 'number']);
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7];
 
 // Currency and timezone are typed into a search box over the browser's own lists (Intl), so no
-// list is shipped. The server still checks the value (an ISO code, an IANA name). shortcut: a
-// browser without Intl.supportedValuesOf gets a plain text box, which the server checks.
+// list is shipped. The server still checks the value (an ISO code, an IANA name), so a browser
+// without Intl.supportedValuesOf simply gets a plain text box.
 function supported(kind) {
     try {
         return Intl.supportedValuesOf(kind);

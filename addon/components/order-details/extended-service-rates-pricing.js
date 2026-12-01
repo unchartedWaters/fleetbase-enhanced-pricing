@@ -6,17 +6,18 @@ import { inject as service } from '@ember/service';
 // The card on the order details page (registry fleet-ops:component:order:details:after-details,
 // which passes @resource, the order) showing how the extension priced the order. The server's
 // answer (GET admin/orders/{order}/pricing) is { status: priced|failed|skipped|none, quote, problem,
-// profile }; "none" renders nothing, as does a failed request, so installs without the feature
-// show nothing.
+// profile }; "none" renders nothing. A failed read shows its reason with a button to read again,
+// except for a user without the extension's permissions, who just has no card.
 export default class OrderDetailsExtendedServiceRatesPricingComponent extends Component {
     @service pricingApi;
 
     @tracked pricing = null;
     @tracked refusal = null;
+    @tracked failure = null;
     @tracked retrying = false;
 
-    constructor() {
-        super(...arguments);
+    constructor(owner, args) {
+        super(owner, args);
         this.load();
     }
 
@@ -31,7 +32,7 @@ export default class OrderDetailsExtendedServiceRatesPricingComponent extends Co
     }
 
     get visible() {
-        return ['priced', 'failed', 'skipped'].includes(this.status);
+        return this.failure !== null || ['priced', 'failed', 'skipped'].includes(this.status);
     }
 
     // A skip because pricing is off or no profile is chosen can be fixed and retried; the other
@@ -45,11 +46,12 @@ export default class OrderDetailsExtendedServiceRatesPricingComponent extends Co
         return this.status === 'failed' || (this.status === 'skipped' && ['disabled', 'no-profile'].includes(reason));
     }
 
-    async load() {
+    @action async load() {
+        this.failure = null;
         try {
             this.pricing = await this.pricingApi.orderPricing(this.orderId);
-        } catch {
-            // shortcut: a failed read hides the card without a message, add one if support asks
+        } catch (refusal) {
+            this.failure = refusal?.refused === 'forbidden' ? null : refusal;
         }
     }
 

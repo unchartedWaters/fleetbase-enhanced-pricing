@@ -1,7 +1,10 @@
 {{#if this.visible}}
     <div class="mt-4 rounded border border-gray-200 p-3 text-sm dark:border-gray-700" data-test-esr-pricing>
         <h3 class="mb-2 text-base font-semibold text-gray-900 dark:text-white">{{t "extended-service-rates.order-pricing.title"}}</h3>
-        {{#if (eq this.status "priced")}}
+        {{#if this.failure}}
+            <p class="text-red-700 dark:text-red-300" role="alert" data-test-esr-pricing-failure><Pricing::Refusal @refusal={{this.failure}} /></p>
+            <Button class="mt-2" @size="xs" @text={{t "extended-service-rates.order-pricing.reload"}} @onClick={{this.load}} data-test-esr-pricing-reload />
+        {{else if (eq this.status "priced")}}
             <div data-test-esr-pricing-total>{{t "extended-service-rates.order-pricing.total"}}: {{pricing-money this.pricing.quote.amount this.pricing.quote.currency}}</div>
             {{#if this.pricing.profile}}
                 <div class="text-xs text-gray-500 dark:text-gray-400" data-test-esr-pricing-profile>{{t

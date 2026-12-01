@@ -1,5 +1,5 @@
 import { module, test } from 'qunit';
-import { render, fillIn, settled } from '@ember/test-helpers';
+import { render, fillIn, click, settled } from '@ember/test-helpers';
 import Service from '@ember/service';
 import { set } from '@ember/object';
 import { hbs } from 'ember-cli-htmlbars';
@@ -27,6 +27,11 @@ module('Integration | Component | order-form/extended-service-rates-inputs', (ho
             class extends Service {
                 async orderFormOptions(customer) {
                     test.calls.push(customer);
+                    if (test.readError) {
+                        const error = test.readError;
+                        test.readError = test.readErrorOnce ? null : error;
+                        throw error;
+                    }
 
                     return test.options;
                 }
@@ -80,5 +85,29 @@ module('Integration | Component | order-form/extended-service-rates-inputs', (ho
         assert.deepEqual(this.calls, ['c1', 'c2'], 'the options are asked for again when the customer changes');
         assert.dom('[data-test-esr-inputs]').doesNotExist();
         assert.strictEqual(this.order.meta.extended_service_rates, undefined);
+    });
+
+    test('a failed request shows the reason and trying again loads the panel', async function (assert) {
+        this.readError = { refused: 'error', message: 'offline' };
+        this.readErrorOnce = true;
+
+        await render(hbs`<OrderForm::ExtendedServiceRatesInputs @order={{this.order}} />`);
+
+        assert.dom('[data-test-esr-inputs-failure]').includesText('offline');
+        assert.dom('[data-test-esr-inputs]').doesNotExist();
+
+        await click('[data-test-esr-inputs-reload]');
+
+        assert.dom('[data-test-esr-inputs-failure]').doesNotExist();
+        assert.dom('[data-test-esr-inputs]').exists();
+    });
+
+    test('a user without permission sees no panel, not an error', async function (assert) {
+        this.readError = { refused: 'forbidden' };
+
+        await render(hbs`<OrderForm::ExtendedServiceRatesInputs @order={{this.order}} />`);
+
+        assert.dom('[data-test-esr-inputs-failure]').doesNotExist();
+        assert.dom('[data-test-esr-inputs]').doesNotExist();
     });
 });
