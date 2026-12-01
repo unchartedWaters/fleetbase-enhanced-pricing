@@ -10,9 +10,9 @@ namespace Fleetbase\ExtendedServiceRates\Orders;
 final class PricingSubject
 {
     /**
-     * @param list<array<string, mixed>> $entities  type, weight, weight_unit, length, width, height,
-     *                                              dimensions_unit, attributes (as Fleet-Ops stores them)
-     * @param array<string, mixed>       $inputs    order.meta.extended_service_rates: service_rate, row, attributes
+     * @param list<array<string, mixed>> $entities type, weight, weight_unit, length, width, height,
+     *                                             dimensions_unit, attributes (as Fleet-Ops stores them)
+     * @param array<string, mixed>       $inputs   order.meta.extended_service_rates: service_rate, row, attributes
      */
     public function __construct(
         public readonly string $company,

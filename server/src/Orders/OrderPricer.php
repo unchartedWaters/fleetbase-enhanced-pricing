@@ -88,6 +88,11 @@ final class OrderPricer implements QuotePricer
             'quote'   => $result['quote'],
             'profile' => $profile->key,
             'version' => $profile->current_version,
+            'inputs'  => [
+                'service_rate' => $serviceRate,
+                'row'          => $subject->inputs['row'] ?? null,
+                'attributes'   => $subject->inputs['attributes'] ?? [],
+            ],
             'source'  => [
                 'distance' => $subject->distanceMeters === null ? 'none' : 'order',
                 'pickup'   => $subject->scheduledAt !== null ? 'scheduled_at' : 'created_at',

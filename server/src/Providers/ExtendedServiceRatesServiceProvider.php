@@ -5,7 +5,8 @@ namespace Fleetbase\ExtendedServiceRates\Providers;
 use Fleetbase\Providers\CoreServiceProvider;
 
 /**
- * Loads the extension's tables and the console's routes. The extension has no commands yet.
+ * Loads the extension's tables and the console's routes, and hooks it into Fleet-Ops' orders, quote
+ * lists and Ledger's invoices (Wiring). The extension has no commands yet.
  */
 class ExtendedServiceRatesServiceProvider extends CoreServiceProvider
 {
@@ -23,6 +24,7 @@ class ExtendedServiceRatesServiceProvider extends CoreServiceProvider
     public function register()
     {
         $this->app->register(CoreServiceProvider::class);
+        Wiring::bind($this->app);
     }
 
     /**
@@ -35,5 +37,6 @@ class ExtendedServiceRatesServiceProvider extends CoreServiceProvider
     {
         $this->loadMigrationsFrom(__DIR__ . '/../../migrations');
         $this->loadRoutesFrom(__DIR__ . '/../routes.php');
+        Wiring::boot($this->app->make('events'));
     }
 }
