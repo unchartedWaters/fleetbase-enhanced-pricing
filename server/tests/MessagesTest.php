@@ -107,7 +107,7 @@ test('profile problems fill every placeholder, with types and kinds in plain wor
     'an unknown service rate'     => [
         'attributes.0.required_for',
         ['nope'],
-        'There is no service rate named nope.',
+        'There is no rate method named nope.',
     ],
 ]);
 
@@ -198,7 +198,7 @@ test('a pricing message fills every placeholder', function (array $price, string
     ],
     'an invalid profile'                     => [
         [fn () => Orders::price(['profile' => Profiles::set(Profiles::example(), 'currency', 'cad')])],
-        "The pricing profile isn't valid. Problems found: 1.",
+        "The profile isn't valid. Problems found: 1.",
     ],
 ]);
 

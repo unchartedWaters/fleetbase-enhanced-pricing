@@ -12,13 +12,13 @@ export default {
             new MenuItem({
                 id: 'extended-service-rates',
                 slug: 'extended-service-rates',
-                title: 'Pricing',
+                title: 'Extended Service Rates',
                 route: 'console.extended-service-rates',
                 icon: 'tags',
                 priority: 5,
-                description: 'Pricing profiles, customer rate lists and overrides, subtotal fees and quote previews.',
+                description: 'Profiles, customer rate lists and overrides, subtotal fees and quote previews.',
                 shortcuts: [
-                    { id: 'extended-service-rates-profiles', title: 'Pricing profiles', icon: 'tags', route: 'console.extended-service-rates.profiles' },
+                    { id: 'extended-service-rates-profiles', title: 'Profiles', icon: 'tags', route: 'console.extended-service-rates.profiles' },
                     { id: 'extended-service-rates-preview', title: 'Quote preview', icon: 'calculator', route: 'console.extended-service-rates.preview' },
                 ],
             })

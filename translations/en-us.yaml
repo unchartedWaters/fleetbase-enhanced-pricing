@@ -5,7 +5,7 @@
 # service rates and attributes are named by their names.
 extended-service-rates:
   profile:
-    column-needs-rate-structure: A column can be used only when the service rate names a rate structure.
+    column-needs-rate-structure: A column can be used only when the rate method names a rate structure.
     change-timeline-invalid: "From {date}, with the dated changes in effect by then, the profile isn't valid at {path}."
     column-wrong-type: "The rate structure column {column} must be a {column_type} column."
     divisor-not-allowed: A divisor is used only for weight measured as dimensional or greater.
@@ -33,7 +33,7 @@ extended-service-rates:
     per-unit-needs-number: A per-unit charge needs a number attribute.
     product-in-two-lists: "{code} is in two product lists."
     row-key-not-required: "The row key column {column} must be required."
-    table-not-used: "No service rate uses the rate structure {key}, so a fee can't read a column of it."
+    table-not-used: "No rate method uses the rate structure {key}, so a fee can't read a column of it."
     tiers-need-rate-structure: Tiers need a rate structure when an entity type has its own price.
     too-few: "The number of entries must be at least {min}."
     too-large: "The profile is larger than {max} bytes."
@@ -80,9 +80,9 @@ extended-service-rates:
     no-entities: The order has no entities to price.
     overrides-invalid: "{customer}'s overrides aren't valid at {path}."
     overrides-invalid-all: "{customer}'s overrides aren't valid."
-    profile-invalid: "The pricing profile isn't valid. Problems found: {problems}."
+    profile-invalid: "The profile isn't valid. Problems found: {problems}."
     profile-invalid-for-order: "With this customer's overrides and changes, the profile isn't valid at {path}."
-    row-from-other-table: "{rule} reads its amount from the rate structure {table}, which this order's service rate doesn't use, so there is no row of it to read."
+    row-from-other-table: "{rule} reads its amount from the rate structure {table}, which this order's rate method doesn't use, so there is no row of it to read."
     row-invalid: "Row {row} of {customer}'s rate list {rate_list} has a value for {column} that isn't valid."
     row-required: "{service_rate} needs a rate list row."
     service-rate-disabled: "{service_rate} is turned off."
@@ -95,7 +95,7 @@ extended-service-rates:
     too-many-manual-charges: "An order can have at most {max} manual charges."
     unknown-entity-type: "Entity {entity} has an unknown type, {type}."
     unknown-manual-charge: "There is no manual charge named {charge}."
-    unknown-service-rate: "There is no service rate named {service_rate}."
+    unknown-service-rate: "There is no rate method named {service_rate}."
   store:
     change-breaks-customer: "This change would leave {customer}'s overrides and dated changes invalid from {date}, at {path}."
     change-in-effect: "The change dated {date} is already in effect, so it can't be changed or cancelled. Add a change dated later instead."
@@ -150,27 +150,27 @@ extended-service-rates:
     order-not-priced: "This order's customer isn't set up for pricing, so the order can't take manual charges."
     profile-unreadable: "The profile's current version can't be read. Save a new version first."
     replace-empty: "The file has no rows, so replacing would remove every row. Add the rows, or merge instead."
-    row-not-usable: "The row must be one of the customer's rows, from the service rate's rate structure, with no problems."
+    row-not-usable: "The row must be one of the customer's rows, from the rate method's rate structure, with no problems."
     rows-changed: "Another change was saved to these rows after you opened them. Reload the screen and make your change again."
     text-too-long: "Use at most {max} characters."
     too-many: "Send at most {max}."
   console:
-    title: "Pricing"
+    title: "Extended Service Rates"
     cancel: "Cancel"
     unknown-person: "Unknown"
     value-from: "{value} from {date}"
     paging: "{from}–{to} of {total}"
     nav:
       profiles: "Profiles"
-      profiles-help: "Pricing profiles, their versions, customers and subtotal fees."
+      profiles-help: "Profiles, their versions, customers and subtotal fees."
       preview: "Quote preview"
       preview-help: "Price a sample order without saving it."
     header:
-      description: "Price orders from pricing profiles: rate lists, overrides, fees and dated changes."
+      description: "Price orders from profiles: rate lists, overrides, fees and dated changes."
     profiles:
-      title: "Pricing profiles"
+      title: "Profiles"
       new: "New profile"
-      empty: "No pricing profiles yet. Create one to start pricing orders."
+      empty: "No profiles yet. Create one to start pricing orders."
       tax-notice: "Prices here are before tax, unless the profile has tax lines of its own, so a Ledger invoice for a priced order starts without any other tax. When invoices sync both ways, QuickBooks is Primary and works out the tax (the QuickBooks plugin's defaults), the next QuickBooks sync copies the tax QuickBooks charges, the new total and the QuickBooks invoice number onto the Ledger invoice. Check that a Ledger invoice shows tax before sending a customer its public link, and don't set up a payment gateway in Ledger."
     profile:
       key: "Code"
@@ -215,7 +215,7 @@ extended-service-rates:
       too-many: "That would pass the {max} dates a list can hold, so nothing was added. Remove some dates or choose fewer years."
     editor:
       title: "Edit {name}"
-      new-title: "New pricing profile"
+      new-title: "New profile"
       sections: "Profile sections"
       save: "Save a new version"
       create: "Create the profile"
@@ -274,18 +274,18 @@ extended-service-rates:
       attribute: "Attribute"
       entity_type: "Entity type"
       rate_structure: "Rate structure"
-      service_rate: "Service rate"
+      service_rate: "Rate method"
       fee: "Fee"
       subtotal_fee: "Subtotal fee"
       manual_charge: "Manual charge"
     section-help:
       general: "The profile's currency, timezone and distance unit. Currency and distance unit are fixed once the profile is made."
-      products: "What an invoice line is billed as. Each product has a code that becomes the line's billing code in Ledger and your accounting. Service rates and fees each name one."
+      products: "What an invoice line is billed as. Each product has a code that becomes the line's billing code in Ledger and your accounting. Rate methods and fees each name one."
       attributes: "Extra facts about an order or its packages, such as 'signature required' or 'waiting hours', that fees can charge for."
-      entity_types: "The kinds of package in an order, such as Standard or Oversize. A type decides how a package is priced: in the service rate's tiers, or on its own line."
-      rate_structures: "The layout of a customer's rate list: its typed columns, and which columns identify a row. Service rates read prices from these columns."
-      service_rates: "How the main delivery charge is worked out. Every order uses exactly one service rate: tiers by package count, a price per distance, or a fixed price."
-      fees: "Charges added after the service rate: peak hours, heavy or large parcels, and extras triggered by an attribute. Fees apply in the order listed."
+      entity_types: "The kinds of package in an order, such as Standard or Oversize. A type decides how a package is priced: in the rate method's tiers, or on its own line."
+      rate_structures: "The layout of a customer's rate list: its typed columns, and which columns identify a row. Rate methods read prices from these columns."
+      service_rates: "How the main delivery charge is worked out. Every order uses exactly one rate method: tiers by package count, a price per distance, or a fixed price."
+      fees: "Charges added after the rate method: peak hours, heavy or large parcels, and extras triggered by an attribute. Fees apply in the order listed."
       subtotal_fees: "Charges worked out from the lines above them, such as a fuel surcharge as a percentage. They come last and apply in the order listed."
       manual_charges: "Charges staff add to an order by hand, such as waiting time. A charge is priced when it is added and keeps that amount."
       holiday_lists: "Named lists of dates. Peak hours fees can charge on the dates of a list."
@@ -325,7 +325,7 @@ extended-service-rates:
         name: "The label shown on the order form."
         scope: "Order: one value for the whole order. Entity: one value for each package."
         required: "When on, every order (or package) must have a value, or pricing stops. Use this or 'required for', not both."
-        required_for: "The service rates that need a value for this attribute. Pricing stops for orders using one of them without it."
+        required_for: "The rate methods that need a value for this attribute. Pricing stops for orders using one of them without it."
         type: "Yes or no, a choice from a list, or a number."
         choices: "The choices an order can pick from, each with a key and a label."
         unit: "The unit shown beside a number, such as h for hours."
@@ -336,27 +336,27 @@ extended-service-rates:
       entity_type:
         key: "A short code for this type, used by orders to say what a package is."
         name: "The label shown for this type, and the name of its own line when it has its own price."
-        own_price: "When set, packages of this type are billed on their own line at a rate list column's value, and are not counted in the service rate's tiers."
+        own_price: "When set, packages of this type are billed on their own line at a rate list column's value, and are not counted in the rate method's tiers."
       own_price:
         column: "The money column of the rate list whose value is the price of one package of this type."
         product: "The product the packages' own line is billed as."
       rate_structure:
-        key: "A short code for this table, used by service rates."
+        key: "A short code for this table, used by rate methods."
         columns: "The columns of each rate list row. A row must hold every required column, of the matching type."
         row_key: "The columns that together identify a row, such as a route code. They must be required columns."
       column:
-        key: "A short code for this column, used by service rates and fees to read a value."
+        key: "A short code for this column, used by rate methods and fees to read a value."
         type: "What the column holds: text, money, a whole number, or a number with decimals."
         required: "When on, every rate list row must fill this column. A blank value in an optional column counts as a missing amount."
       service_rate:
-        key: "A short code for this service rate. Customers' allowed rates and overrides refer to it."
-        name: "The label shown in the order form's service rate picker and in messages."
+        key: "A short code for this rate method. Customers' allowed rates and overrides refer to it."
+        name: "The label shown in the order form's rate method picker and in messages."
         product: "The product the service fee is billed as."
-        rate_structure: "The table whose row the order picks (for example a route). Leave blank for a service rate with no rate list."
+        rate_structure: "The table whose row the order picks (for example a route). Leave blank for a rate method with no rate list."
         line_name: "How the invoice line is named: fixed text, a text column of the row, or both."
         billing_code_column: "A text column whose value replaces the product's code as the line's billing code, so each route can bill under its own code."
         minimum: "The lowest service fee. A smaller total is replaced by one line at this amount."
-        enabled: "Turn off to refuse new orders that use this service rate."
+        enabled: "Turn off to refuse new orders that use this rate method."
         method: "How the price is worked out: tiers by package count, a price per distance, or a fixed price."
         tiers: "Price bands by package count. The first tier covers packages 1 up to its limit, the next the packages after that, and so on."
         per_meter: "Price from the driving distance: a price per kilometre or mile, plus an optional base fee."
@@ -428,7 +428,7 @@ extended-service-rates:
       attributes: "Attributes"
       entity_types: "Entity types"
       rate_structures: "Rate structures"
-      service_rates: "Service rates"
+      service_rates: "Rate methods"
       fees: "Fees"
       holiday_lists: "Holiday lists"
     variant:
@@ -559,7 +559,7 @@ extended-service-rates:
       customer-search: "Search customers by name"
       customer-help: "Type part of a name to find a customer; the best matches are listed."
       profile-values: "None: the profile's own values"
-      service-rate: "Service rate"
+      service-rate: "Rate method"
       row: "Rate list row"
       row-stale: "(needs attention)"
       pickup-date: "Pickup date"
@@ -624,5 +624,5 @@ extended-service-rates:
     holiday_list: holiday list
     manual_charge: manual charge
     rate_structure: rate structure
-    service_rate: service rate
+    service_rate: rate method
     subtotal_fee: subtotal fee

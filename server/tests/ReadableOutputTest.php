@@ -82,7 +82,7 @@ test('an override for a rule the profile does not have names the rule', function
 })->with([
     'a fee'           => ['fees.overwieght.thresholds', 'There is no fee named overwieght.'],
     'a subtotal fee'  => ['subtotal_fees.nope.amount', 'There is no subtotal fee named nope.'],
-    'a service rate'  => ['service_rates.nope.minimum', 'There is no service rate named nope.'],
+    'a service rate'  => ['service_rates.nope.minimum', 'There is no rate method named nope.'],
     'a manual charge' => ['manual_charges.nope.amount', 'There is no manual charge named nope.'],
 ]);
 

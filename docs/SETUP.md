@@ -1,9 +1,9 @@
 # Setup
 
-Extended Service Rates prices Fleet-Ops orders from pricing profiles. This release
+Extended Service Rates prices Fleet-Ops orders from profiles. This release
 contains the profile checks, the pricing engine, the tables that store
 profiles, customers, rate lists, dated changes and manual charges, and the
-console's **Pricing** page: profiles and their versions, the profile editor, subtotal fees
+console's **Extended Service Rates** page: profiles and their versions, the profile editor, subtotal fees
 and their dated changes, each customer's overrides (read-only) and rate lists
 (rows can be edited, imported and exported), and a quote preview. It also has
 console endpoints for an order's manual charges. The order form fields and the
@@ -70,7 +70,7 @@ in the console's IAM settings:
 
 | Permission | Allows |
 | --- | --- |
-| `extended-service-rates see extension` | the Pricing item in the console header, the profile editor's field list and the holiday calendars (bundled data, no customer's) |
+| `extended-service-rates see extension` | the Extended Service Rates item in the console header, the profile editor's field list and the holiday calendars (bundled data, no customer's) |
 | `extended-service-rates manage pricing-profile` | reading and saving profiles, their versions and dated changes; reading customers, their overrides and rate lists, and exporting rows; previewing quotes |
 | `extended-service-rates manage rate-list` | reading profiles, customers' overrides and rate lists; putting a customer on a profile with its overrides; saving, importing and exporting rate list rows; previewing quotes |
 | `extended-service-rates manage manual-charge` | adding and removing an order's manual charges, and listing them; it also counts as `see extension` |
@@ -83,13 +83,13 @@ but only `manage manual-charge` adds or removes one. `see extension` alone
 opens none.
 
 It also makes two policies: `ExtendedServiceRatesManager`, with all of them, and
-`ExtendedServiceRatesRateLists`, with the Pricing page and rate lists.
+`ExtendedServiceRatesRateLists`, with the Extended Service Rates page and rate lists.
 Administrators have every permission. Drivers, customers and contacts are
-refused on every Pricing endpoint, whatever they hold.
+refused on every Extended Service Rates endpoint, whatever they hold.
 
 ## Loading customers, overrides and rate lists
 
-The Pricing page shows customers and their overrides, and edits, imports and
+The Extended Service Rates page shows customers and their overrides, and edits, imports and
 exports the rows of their rate lists, but it does not create customers or
 overrides. A loader does, through the console endpoints, signed in
 as a user with `extended-service-rates manage rate-list` (and, for the profile,
@@ -267,7 +267,7 @@ console source, built for production. It then runs the release's own
 - an administrator can save the example profile, an incomplete profile is
   refused, and a quote preview matches the worked example
   (`api_smoke.py`);
-- in Chromium, the Pricing page lists and opens the profile, and the quote
+- in Chromium, the Extended Service Rates page lists and opens the profile, and the quote
   preview form prices the same quote (`console_smoke.mjs`).
 
 The scripts are in `.github/fleetbase-compat/`. Screenshots and logs are
