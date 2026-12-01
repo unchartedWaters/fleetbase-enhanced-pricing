@@ -5,7 +5,7 @@ import fixtures from 'dummy/tests/helpers/console-fixtures';
 // it registers the extension's own components, helpers and services there, as the engine would.
 // The engine's namespace also holds the components its addons re-export; those are left alone.
 const PREFIX = '@unchartedwaters/extended-service-rates-engine/';
-const TYPES = { 'components/pricing/': 'component:pricing/', 'helpers/pricing-': 'helper:pricing-', 'services/pricing-': 'service:pricing-' };
+const TYPES = { 'components/pricing/': 'component:pricing/', 'components/order-form/': 'component:order-form/', 'helpers/pricing-': 'helper:pricing-', 'services/pricing-': 'service:pricing-' };
 
 export function setupEngineRenderingTest(hooks) {
     setupRenderingTest(hooks);

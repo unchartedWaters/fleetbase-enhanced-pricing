@@ -57,6 +57,13 @@ export default class PricingApiService extends Service {
         holidays: (country, region, years) => this.get(`admin/holiday-calendars/${this.segment(country)}`, { region, years: years.join(',') }),
     };
 
+    // The order form's inputs (GET admin/order-form-options): { enabled, service_rates: [{ key, name }],
+    // rows: [{ uuid, label }] (the customer's rate-list rows, empty without a customer or rows),
+    // attributes: [{ key, label, type }] }.
+    orderFormOptions(customerUuid) {
+        return this.get('admin/order-form-options', { customer: customerUuid ?? '' });
+    }
+
     segment(value) {
         return encodeURIComponent(String(value));
     }
