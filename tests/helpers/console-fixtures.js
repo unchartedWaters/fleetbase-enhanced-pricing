@@ -1553,6 +1553,8 @@ export default {
                 "uuid": "00000000-0000-4000-8000-000000000003",
                 "customer_uuid": "00000000-0000-4000-8000-000000000004",
                 "name": "Customer a 1",
+                "uses_default": false,
+                "profile": "main",
                 "overrides": 2,
                 "rate_lists": 1,
                 "checked_version": 2,
@@ -1562,6 +1564,8 @@ export default {
                 "uuid": "00000000-0000-4000-8000-000000000005",
                 "customer_uuid": "00000000-0000-4000-8000-000000000006",
                 "name": "Customer a 2",
+                "uses_default": false,
+                "profile": "main",
                 "overrides": 0,
                 "rate_lists": 0,
                 "checked_version": 2,
@@ -1631,6 +1635,7 @@ export default {
                 }
             ]
         },
+        "uses_default": false,
         "checked_version": 2,
         "problems": null,
         "overrides": [
