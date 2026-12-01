@@ -111,6 +111,7 @@ extended-service-rates:
     large-change: "{path} goes from {from} to {to}, a change of ten times or more. Money is in the currency's minor unit, such as cents, and percentages in basis points. Save it anyway if that's right."
     name-invalid: "A profile name is 1 to 255 characters."
     meta-too-large: "Metadata can be at most {max} bytes."
+    no-default-profile: "The company has no default profile, so a customer can't be left on it. Choose a profile."
     not-a-customer: This contact isn't one of the company's customers.
     not-found: The record wasn't found.
     order-not-found: The order wasn't found.
@@ -133,6 +134,8 @@ extended-service-rates:
   order:
     pricing-error: The order could not be priced because of an error. It was not changed.
   admin:
+    default-profile-unknown: "Choose one of the company's profiles as the default."
+    order-pricing-needs-default: "Choose a default profile before pricing orders."
     conflict: "Another change was saved at the same moment, so this one wasn't. Reload and try again."
     change-not-allowed: "Only a subtotal fee's percentage or amount can be scheduled here, not {path}."
     field-invalid: This value isn't valid.

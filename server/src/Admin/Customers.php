@@ -6,6 +6,7 @@ use Fleetbase\ExtendedServiceRates\Models\Customer;
 use Fleetbase\ExtendedServiceRates\Models\Profile;
 use Fleetbase\ExtendedServiceRates\Models\RateList;
 use Fleetbase\ExtendedServiceRates\Models\RateListRow;
+use Fleetbase\ExtendedServiceRates\Models\Settings;
 use Fleetbase\ExtendedServiceRates\Store\RateListStore;
 use Fleetbase\ExtendedServiceRates\Store\StoreContext;
 use Fleetbase\ExtendedServiceRates\Store\StoreRefused;
@@ -51,8 +52,14 @@ final class Customers
     ): array {
         $profile = Profile::firstOf(Profile::ofCompany($this->company)->where('key', $profileKey))
             ?? throw AdminRefused::notFound();
-        $perPage = max(1, min(self::PER_PAGE, $perPage));
-        $found   = Customer::ofCompany($this->company)->where('profile_uuid', $profile->uuid);
+        $perPage   = max(1, min(self::PER_PAGE, $perPage));
+        $onDefault = Settings::of($this->company)?->default_profile_uuid === $profile->uuid;
+        // A customer with no profile of its own is on the company default.
+        $found = Customer::ofCompany($this->company)->where(
+            static fn (Builder $query): Builder => $onDefault
+                ? $query->where('profile_uuid', $profile->uuid)->orWhereNull('profile_uuid')
+                : $query->where('profile_uuid', $profile->uuid),
+        );
         if ($stale) {
             $found->whereNotNull('problems');
         }
@@ -69,12 +76,18 @@ final class Customers
         $rateListQuery = RateList::ofCompany($this->company);
         $rateListQuery->getQuery()->whereIn('pricing_customer_uuid', $pageUuids);
         $rateLists     = Counts::by($rateListQuery, 'pricing_customer_uuid');
+        $keys          = [];
+        foreach (Profile::listOf(Profile::ofCompany($this->company)) as $each) {
+            $keys[$each->uuid] = $each->key;
+        }
 
         return [
             'customers' => array_map(fn (Customer $customer): array => [
                 'uuid'                  => $customer->uuid,
                 'customer_uuid'         => $customer->customer_uuid,
                 'name'                  => $names[$customer->customer_uuid] ?? '',
+                'uses_default'          => $customer->profile_uuid === null,
+                'profile'               => $customer->profile_uuid === null ? null : ($keys[$customer->profile_uuid] ?? null),
                 'overrides'             => count($customer->overrides ?? []),
                 'rate_lists'            => $rateLists[$customer->uuid] ?? 0,
                 'checked_version'       => $customer->checked_version,
@@ -117,8 +130,8 @@ final class Customers
     }
 
     /**
-     * Puts a Fleet-Ops customer (a contact of type customer, of this company) on a profile, or
-     * updates its overrides: null keeps the stored ones, [] clears them. A money or percent
+     * Puts a Fleet-Ops customer (a contact of type customer, of this company) on a profile (null: the
+     * company default), or updates its overrides: null keeps the stored ones, [] clears them. A money or percent
      * override ten or more times away from the global value is refused as a likely unit slip,
      * unless $acceptLargeChange.
      *
@@ -126,10 +139,11 @@ final class Customers
      *
      * @return array<string, mixed> the customer, as show() returns it
      */
-    public function save(string $customerUuid, string $profileKey, ?array $overrides, bool $acceptLargeChange = false): array
+    public function save(string $customerUuid, ?string $profileKey, ?array $overrides, bool $acceptLargeChange = false): array
     {
-        $profile = Profile::firstOf(Profile::ofCompany($this->company)->where('key', $profileKey))
-            ?? throw AdminRefused::notFound();
+        $profile = $profileKey === null
+            ? null
+            : Profile::firstOf(Profile::ofCompany($this->company)->where('key', $profileKey)) ?? throw AdminRefused::notFound();
         try {
             $customer = (new RateListStore($this->context))->saveCustomer(
                 $customerUuid,
@@ -172,6 +186,7 @@ final class Customers
                 'columns'         => self::columns($state->normalized),
                 'tables'          => self::tables($state->normalized),
             ],
+            'uses_default'    => $customer->profile_uuid === null,
             'checked_version' => $customer->checked_version,
             'problems'        => $customer->problems,
             'overrides'       => array_map(static fn (string $path): array => [

@@ -5,6 +5,7 @@ namespace Fleetbase\ExtendedServiceRates\Admin;
 use Fleetbase\ExtendedServiceRates\Models\Customer;
 use Fleetbase\ExtendedServiceRates\Models\Profile;
 use Fleetbase\ExtendedServiceRates\Models\ProfileVersion;
+use Fleetbase\ExtendedServiceRates\Models\Settings;
 use Fleetbase\ExtendedServiceRates\Store\PricingStore;
 use Fleetbase\ExtendedServiceRates\Store\StoreRefused;
 
@@ -42,7 +43,13 @@ final class Profiles
                 $versions[$profile->uuid] = $version;
             }
         }
-        $customers = Counts::by(Customer::ofCompany($this->company), 'profile_uuid');
+        $customers = Counts::by(Customer::ofCompany($this->company)->whereNotNull('profile_uuid'), 'profile_uuid');
+        // Customers with no profile of their own are the default profile's.
+        $default = Settings::of($this->company)?->default_profile_uuid;
+        if ($default !== null) {
+            $customers[$default] = ($customers[$default] ?? 0)
+                + Customer::ofCompany($this->company)->whereNull('profile_uuid')->count();
+        }
         $names     = $this->names->users(array_values(array_map(
             static fn (ProfileVersion $version): ?string => $version->created_by_uuid,
             $versions,
