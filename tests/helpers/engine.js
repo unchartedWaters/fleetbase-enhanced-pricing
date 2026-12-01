@@ -8,6 +8,7 @@ const PREFIX = '@unchartedwaters/extended-service-rates-engine/';
 const TYPES = {
     'components/pricing/': 'component:pricing/',
     'components/order-form/': 'component:order-form/',
+    'components/order-details/': 'component:order-details/',
     'helpers/pricing-': 'helper:pricing-',
     'services/pricing-': 'service:pricing-',
 };

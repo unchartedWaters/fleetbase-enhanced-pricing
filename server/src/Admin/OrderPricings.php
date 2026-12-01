@@ -3,6 +3,7 @@
 namespace Fleetbase\ExtendedServiceRates\Admin;
 
 use Fleetbase\ExtendedServiceRates\Models\OrderPricing;
+use Fleetbase\ExtendedServiceRates\Orders\DistanceRefresh;
 use Fleetbase\ExtendedServiceRates\Orders\PriceOrder;
 use Fleetbase\ExtendedServiceRates\Store\StoreContext;
 use Illuminate\Container\Container;
@@ -40,6 +41,8 @@ final class OrderPricings
         if ($this->row($uuid)?->status === OrderPricing::PRICED) {
             throw AdminRefused::invalid('order-already-priced');
         }
+        // the listener refreshes the distance first (OrderReady carries only a preliminary one); so does a retry
+        (new DistanceRefresh())->refresh($this->company, $uuid);
         Container::getInstance()->make(PriceOrder::class)->handle($this->company, $uuid);
 
         return $this->body($uuid);
