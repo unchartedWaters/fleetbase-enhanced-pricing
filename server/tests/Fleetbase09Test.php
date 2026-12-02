@@ -14,7 +14,8 @@ test('extension.json declares the Fleetbase 0.9 compat ranges', function () {
 test('the engine uses the ember-core Fleetbase 0.9 ships and no module the console lacks', function () {
     $package = json_decode(Docs::text('package.json'), true);
     $imports = '';
-    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(Docs::path('addon'), FilesystemIterator::SKIP_DOTS)) as $file) {
+    $files   = new RecursiveDirectoryIterator(Docs::path('addon'), FilesystemIterator::SKIP_DOTS);
+    foreach (new RecursiveIteratorIterator($files) as $file) {
         $imports .= $file->getExtension() === 'js' ? (string) file_get_contents($file->getPathname()) : '';
     }
 
@@ -43,7 +44,8 @@ test('a tag release is accepted only from the fleetbase-0.9 branch', function (s
 test('the registry publish uses trusted publishing with the pinned Fleetbase CLI action', function () {
     $publish = Yaml::parse(Docs::text('.github/workflows/deploy.yml'))['jobs']['registry_publish'];
     $actions = array_column($publish['steps'], 'uses');
-    $cli     = array_values(array_filter($actions, static fn ($uses): bool => str_starts_with((string) $uses, 'fleetbase/fleetbase-cli/action@')));
+    $isCli   = static fn ($uses): bool => str_starts_with((string) $uses, 'fleetbase/fleetbase-cli/action@');
+    $cli     = array_values(array_filter($actions, $isCli));
 
     expect($publish['permissions'])->toBe(['contents' => 'read', 'id-token' => 'write'])
         ->and(json_encode($publish))->not->toContain('secrets.')
