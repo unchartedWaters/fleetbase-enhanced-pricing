@@ -12,25 +12,26 @@ rental business.
 
 ## Requirements
 
-**Fleetbase 0.8.1 or later.** The extension requires `fleetbase/core-api`
-`^2.0`, and its compatibility workflow last passed on Fleetbase v0.8.3.
-Fleetbase v0.7 and earlier use core-api 1.x, so Composer refuses to install
-the extension there. PHP `^8.2` and Node `>= 22` are also required; see
+**Fleetbase 0.9.0 or later**, the release with the new Extensions registry. The
+extension requires `fleetbase/core-api` `^2.0`. Fleetbase 0.8.x and earlier,
+including v0.7 and its core-api 1.x, are not supported on this branch; `main`
+is the line for 0.8. PHP `^8.2` and Node `>= 22` are also required; see
 [docs/SETUP.md](docs/SETUP.md#requirements).
 
 ## Quick start
 
-From the Fleetbase directory, install the extension from the Fleetbase
-registry:
+Fleetbase 0.9 installs an extension from the Extensions registry without
+rebuilding the console: the API installs the Composer package, and the console
+mounts the extension's prebuilt engine at boot. Open Extensions in the console
+and choose Install, or from the Fleetbase directory run the Fleetbase CLI 2:
 
 ```bash
 flb install @unchartedwaters/extended-service-rates-engine
 ```
 
-`flb install` only adds the packages. From the Fleetbase API directory, run
+The installer only adds the packages. From the Fleetbase API directory, run
 `php artisan migrate --force` and `php artisan fleetbase:create-permissions`
-(both are part of Fleetbase's `api/deploy.sh`), then rebuild or restart the
-console so it includes the engine.
+(both are part of Fleetbase's `api/deploy.sh`), then reload the console.
 
 An administrator then gives the `extended-service-rates` permissions to roles or
 users in the console's IAM settings. Extended Service Rates appears in the console header,
