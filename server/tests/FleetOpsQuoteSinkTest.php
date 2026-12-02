@@ -91,3 +91,13 @@ test('without the Fleet-Ops classes the sink refuses instead of fataling', funct
 
     expect(fn () => $sink->create($this->company, $this->quote, [], null))->toThrow(RuntimeException::class);
 });
+
+test('buying a quote for an order that already has a purchase rate is refused', function () {
+    FleetOpsDoubles::order('a');
+    $uuid = $this->sink->create($this->company, $this->quote, [], null);
+    Capsule::table('orders')->update(['purchase_rate_uuid' => 'rate-1']);
+
+    expect(fn () => $this->sink->purchase($this->company, Database::order('a'), $uuid, []))
+        ->toThrow(Fleetbase\ExtendedServiceRates\Orders\AlreadyPurchased::class)
+        ->and(FleetOpsDoubles::ORDER::$purchases)->toBe([]);
+});

@@ -21,8 +21,9 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
  * units. Reading refuses what it can't read exactly (formulas, dates, grouped or over-precise
  * money) instead of guessing; whether a row fits the table is the store's check, not this one's.
  *
- * shortcut: CSV is comma-separated UTF-8 only; add delimiter sniffing if staff exports from a
- * semicolon locale.
+ * A CSV is UTF-8, separated by commas, semicolons or tabs (the header row decides, as a spreadsheet
+ * in a semicolon locale exports it). Money stays a decimal point: a decimal comma is refused like any
+ * other money it can't read exactly.
  */
 final class RateListSheet
 {
@@ -210,8 +211,9 @@ final class RateListSheet
         $handle = self::memory();
         fwrite($handle, $bytes);
         rewind($handle);
-        $rows = [];
-        while (($record = fgetcsv($handle, 0, ',', '"', '')) !== false) {
+        $rows      = [];
+        $delimiter = self::delimiter($bytes);
+        while (($record = fgetcsv($handle, 0, $delimiter, '"', '')) !== false) {
             $cells = array_map(static fn (?string $cell): ?string => $cell === null ? null : self::unguard(trim($cell)), $record);
             if (count($rows) < self::MAX_ROWS + 2) {
                 $rows[] = $cells;
@@ -222,6 +224,26 @@ final class RateListSheet
         }
 
         return $rows;
+    }
+
+    /**
+     * The separator the header row uses most outside quotes; a comma when it has none of them.
+     */
+    private static function delimiter(string $bytes): string
+    {
+        $header = (string) strtok($bytes, "\r\n");
+        $counts = [',' => 0, ';' => 0, "\t" => 0];
+        $quoted = false;
+        foreach (str_split($header) as $char) {
+            if ($char === '"') {
+                $quoted = !$quoted;
+            } elseif ($quoted === false && isset($counts[$char])) {
+                $counts[$char]++;
+            }
+        }
+        arsort($counts);
+
+        return reset($counts) > 0 ? (string) array_key_first($counts) : ',';
     }
 
     private static function unguard(string $text): string

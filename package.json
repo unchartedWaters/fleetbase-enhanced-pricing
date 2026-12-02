@@ -43,6 +43,7 @@
   },
   "dependencies": {
     "@babel/core": "^7.23.2",
+    "@ember/render-modifiers": "^2.1.0",
     "@embroider/test-setup": "^4.0.0",
     "@fleetbase/ember-core": "^0.3.27",
     "@fleetbase/ember-ui": "^0.4.7",

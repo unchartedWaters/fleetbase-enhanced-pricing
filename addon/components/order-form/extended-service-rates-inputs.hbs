@@ -1,3 +1,4 @@
+<span hidden {{did-update this.customerChanged this.customerUuid}}></span>
 {{#if this.enabled}}
     <div class="mt-4 space-y-3" data-test-esr-inputs>
         {{#if (gt this.serviceRates.length 1)}}
@@ -34,5 +35,11 @@
                 />
             </div>
         {{/each}}
+    </div>
+{{/if}}
+{{#if this.failure}}
+    <div class="mt-4 text-sm text-red-700 dark:text-red-300" role="alert" data-test-esr-inputs-failure>
+        <Pricing::Refusal @refusal={{this.failure}} />
+        <Button class="mt-2" @size="xs" @text={{t "extended-service-rates.order-form.reload"}} @onClick={{this.customerChanged}} data-test-esr-inputs-reload />
     </div>
 {{/if}}

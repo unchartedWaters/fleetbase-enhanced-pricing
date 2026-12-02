@@ -1,15 +1,14 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { action, set } from '@ember/object';
-import { addObserver, removeObserver } from '@ember/object/observers';
-import { registerDestructor } from '@ember/destroyable';
+import { action, get, set } from '@ember/object';
 import { inject as service } from '@ember/service';
 
 // The extension's inputs on the order form's details panel (registry
 // fleet-ops:component:order:form:details, which passes @order). They are stored in
 // order.meta.extended_service_rates = { service_rate, row, attributes }, which the order and
 // service-quotes/preliminary requests already carry as `meta`. The panel renders only when the
-// company has the extension enabled, and removes the entry when it does not.
+// company has the extension enabled, and removes the entry when it does not. A failed request
+// shows its reason with a button to ask again.
 export default class OrderFormExtendedServiceRatesInputsComponent extends Component {
     @service pricingApi;
 
@@ -18,23 +17,20 @@ export default class OrderFormExtendedServiceRatesInputsComponent extends Compon
     @tracked row = '';
     @tracked attributes = {};
 
-    #customer;
+    @tracked failure = null;
+
     #load = 0;
 
-    constructor() {
-        super(...arguments);
-        this.#customer = this.customerUuid;
-        // shortcut: an observer, because no render-modifier dependency is installed to react to the customer changing; swap for one if added
-        // eslint-disable-next-line ember/no-observers
-        addObserver(this.args.order, 'customer_uuid', this, this.customerChanged);
-        registerDestructor(this, () => removeObserver(this.args.order, 'customer_uuid', this, this.customerChanged));
+    constructor(owner, args) {
+        super(owner, args);
         this.load();
     }
 
     get customerUuid() {
         const { order } = this.args;
 
-        return order?.customer_uuid ?? order?.customer?.uuid ?? null;
+        // get() so a plain object, not only a tracked model, is watched by {{did-update}}.
+        return get(order ?? {}, 'customer_uuid') ?? get(get(order ?? {}, 'customer') ?? {}, 'uuid') ?? null;
     }
 
     get enabled() {
@@ -57,15 +53,18 @@ export default class OrderFormExtendedServiceRatesInputsComponent extends Compon
     async load() {
         const load = ++this.#load;
         let options = null;
+        let failure = null;
         try {
             options = await this.pricingApi.orderFormOptions(this.customerUuid);
-        } catch {
-            // shortcut: a failed request hides the panel without a message, add one if support asks
+        } catch (refusal) {
+            failure = refusal;
         }
         if (load !== this.#load || this.isDestroying || this.isDestroyed) {
             return;
         }
         this.options = options;
+        // A user without the extension's permissions has no panel, which is not an error.
+        this.failure = failure?.refused === 'forbidden' ? null : failure;
         if (this.options?.enabled !== true) {
             this.serviceRate = this.row = '';
             this.attributes = {};
@@ -81,11 +80,9 @@ export default class OrderFormExtendedServiceRatesInputsComponent extends Compon
         this.write();
     }
 
-    customerChanged() {
-        if (this.customerUuid !== this.#customer) {
-            this.#customer = this.customerUuid;
-            this.load();
-        }
+    // Run by {{did-update}} when the order's customer changes.
+    @action customerChanged() {
+        this.load();
     }
 
     write() {

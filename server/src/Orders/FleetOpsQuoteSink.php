@@ -77,9 +77,16 @@ final class FleetOpsQuoteSink implements QuoteSink
 
         $quote = $quoteClass::query()->withoutGlobalScopes()
             ->where('uuid', $quoteUuid)->where('company_uuid', $company)->first();
-        $order = $orderClass::query()->where('uuid', $orderUuid)->where('company_uuid', $company)->first();
+        // Locked inside PriceOrder's transaction, so a concurrent run waits and then sees the purchase
+        $locked = $orderClass::query();
+        $locked->lockForUpdate();
+        $order = $locked->where('uuid', $orderUuid)->where('company_uuid', $company)->first();
         if ($quote === null || $order === null) {
             throw new \RuntimeException('The quote or the order is not the company\'s.');
+        }
+        $bought = $order->getAttribute('purchase_rate_uuid');
+        if (is_string($bought) && $bought !== '') {
+            throw new AlreadyPurchased('The order already has a purchase rate.');
         }
         // Fleet-Ops' own purchase: PurchaseRate, its transaction and the order's purchase_rate_uuid
         if (!method_exists($order, 'purchaseServiceQuote') || $order->purchaseServiceQuote($quote, $meta) === false) {

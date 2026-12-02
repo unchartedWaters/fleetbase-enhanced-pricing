@@ -221,3 +221,18 @@ test('the listener is registered only when the OrderReady class exists', functio
     Registration::register($events, stdClass::class);
     expect($events->hasListeners(stdClass::class))->toBeTrue();
 });
+
+test('an order bought while it was being priced is skipped, with no quote kept and no second purchase', function () {
+    $this->pricer = FleetOpsDoubles::pricer(static function () {
+        Capsule::table('orders')->update(['purchase_rate_uuid' => 'rate-concurrent']);
+
+        return FleetOpsDoubles::priced();
+    });
+
+    $row = ($this->make)()->handle($this->company, $this->order);
+
+    expect($row->status)->toBe('skipped')
+        ->and($row->problem_key)->toBe('already-purchased')
+        ->and(Capsule::table('service_quotes')->count())->toBe(0)
+        ->and(FleetOpsDoubles::ORDER::$purchases)->toBe([]);
+});

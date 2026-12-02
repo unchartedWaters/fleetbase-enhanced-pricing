@@ -68,7 +68,7 @@ final class PriceOrder
         } catch (\Throwable $failure) {
             Failure::log($failure, $orderUuid);
 
-            return $this->failed($company, $orderUuid);
+            return $this->failed($company, $orderUuid, $failure instanceof AlreadyPurchased);
         }
     }
 
@@ -111,12 +111,16 @@ final class PriceOrder
     /**
      * After a rollback: a run that lost a race may find the winner's row, which must stand.
      */
-    private function failed(string $company, string $orderUuid): ?OrderPricing
+    private function failed(string $company, string $orderUuid, bool $purchased = false): ?OrderPricing
     {
         try {
             $winner = $this->row($company, $orderUuid);
             if ($winner !== null && $this->done($company, $winner)) {
                 return $winner;
+            }
+
+            if ($purchased) {
+                return $this->record($company, $orderUuid, OrderPricing::SKIPPED, ['problem_key' => 'already-purchased']);
             }
 
             return $this->record($company, $orderUuid, OrderPricing::FAILED, ['problem_key' => self::ERROR_KEY]);
