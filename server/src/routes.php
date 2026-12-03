@@ -31,8 +31,8 @@ Route::prefix('extended-service-rates/int/v1')
         $router->delete('admin/dated-changes/{uuid}', 'DatedChangeController@destroy');
         $router->get('admin/orders/{order}/manual-charges', 'ManualChargeController@index');
         $router->post('admin/orders/{order}/manual-charges', 'ManualChargeController@store');
-        $router->get('admin/orders/{order}/pricing', 'OrderPricingController@show');
-        $router->post('admin/orders/{order}/pricing', 'OrderPricingController@retry');
+        $router->get('admin/orders/{order}/rating', 'OrderRatingController@show');
+        $router->post('admin/orders/{order}/rating', 'OrderRatingController@retry');
         $router->delete('admin/manual-charges/{uuid}', 'ManualChargeController@destroy');
         $router->post('admin/preview', 'PreviewController@preview');
     });

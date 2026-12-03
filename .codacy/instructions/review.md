@@ -2,7 +2,7 @@
 
 ## Purpose
 
-- Fleetbase extension that prices Fleet-Ops orders from pricing profiles: a
+- Fleetbase extension that prices Fleet-Ops orders from rating profiles: a
   Laravel API package (`unchartedwaters/extended-service-rates-api`, namespace
   `Fleetbase\ExtendedServiceRates`) plus an Ember engine
   (`@unchartedwaters/extended-service-rates-engine`).
@@ -16,7 +16,7 @@
   the shape is valid, `ProfileReferences` (checks between parts).
   `OverrideValidator` and `ChangeValidator` check customer overrides and dated
   changes against `OverridePaths`; `ProfileResolver` applies them.
-- `server/src/Pricing`: `PricingEngine::price` checks the request, resolves
+- `server/src/Rating`: `RatingEngine::price` checks the request, resolves
   the profile for the pickup's local date, then runs `ServiceFee`,
   `ManualCharges`, `Fees` and `SubtotalFees` in that order into a `LineBook`.
 - The engine is pure: no database, HTTP, clock, config or container. The
@@ -49,7 +49,7 @@
 - PHP: php-cs-fixer `@Symfony` plus aligned `=>`/`=`, single quotes. Boolean
   checks are written `=== true`/`=== false`, not `!`.
 - User-facing text is a key in `translations/en-us.yaml` under
-  `extended-service-rates.profile` or `extended-service-rates.pricing`; problems and
+  `extended-service-rates.profile` or `extended-service-rates.rating`; problems and
   errors carry the key and parameters, never English.
 - Codacy runs Lizard's 50-line function limit on `server/src`; split long
   methods rather than suppressing.
@@ -58,7 +58,7 @@
 - PHP lines stay within 120 columns (PHPCS PSR12).
 - Markdown: 80-column lines (MD013).
 - Format or behavior changes update `docs/profile-format.md` or
-  `docs/pricing-engine.md` in the same PR.
+  `docs/rating-engine.md` in the same PR.
 
 ## PR-specific rules
 
@@ -66,7 +66,7 @@
 - `package.json`, `composer.json` and `extension.json` versions must match
   (`check_versions.py`).
 - The npm pack must keep the manifests, the service provider,
-  `translations/en-us.yaml`, `server/src/Pricing/` and `server/src/Profile/`
+  `translations/en-us.yaml`, `server/src/Rating/` and `server/src/Profile/`
   (`check_registry_manifest.py`).
 
 ## Common pitfalls
@@ -81,7 +81,7 @@
 
 - PHPMD rules excluded in `phpmd.xml` (`StaticAccess`, `ElseExpression`,
   `BooleanArgumentFlag`), and its raised limits: cyclomatic 15, NPath 1000,
-  class complexity 100, and 13 parameters for `PricingRequest`'s named
+  class complexity 100, and 13 parameters for `RatingRequest`'s named
   arguments.
 - Paths excluded in `.codacy.yml`: JSHint on Ember/JS code, Lizard on
   `server/tests` and `tests`, PHPMD on `server/tests`.

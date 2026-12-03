@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
     /**
-     * A company's pricing profiles. currency and distance_unit come from the first version and never
+     * A company's rating profiles. currency and distance_unit come from the first version and never
      * change; current_version is the newest saved version.
      */
     public function up(): void

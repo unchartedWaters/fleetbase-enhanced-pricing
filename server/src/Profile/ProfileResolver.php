@@ -4,7 +4,7 @@ namespace Fleetbase\ExtendedServiceRates\Profile;
 
 /**
  * The profile one order is priced with: the profile's values, then the dated changes in effect on
- * the pricing date, then the customer's overrides, which always win. The overrides and changes
+ * the rating date, then the customer's overrides, which always win. The overrides and changes
  * must already have passed their checks.
  */
 final class ProfileResolver

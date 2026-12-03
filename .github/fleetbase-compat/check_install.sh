@@ -33,7 +33,7 @@ echo "ok   all $expected extended-service-rates routes are registered"
 
 names="$("${compose[@]}" exec -T database mysql -N -uroot fleetbase -e \
     "SELECT name FROM permissions WHERE name LIKE 'extended-service-rates %' UNION ALL SELECT name FROM policies WHERE name LIKE 'ExtendedServiceRates%'")"
-for name in 'extended-service-rates see extension' 'extended-service-rates manage pricing-profile' \
+for name in 'extended-service-rates see extension' 'extended-service-rates manage rating-profile' \
     'extended-service-rates manage rate-list' 'extended-service-rates manage manual-charge' \
     ExtendedServiceRatesManager ExtendedServiceRatesRateLists; do
     grep -qxF "$name" <<<"$names" || { echo "$names"; fail "missing permission or policy: $name"; }

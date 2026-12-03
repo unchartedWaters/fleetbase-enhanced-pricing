@@ -6,17 +6,17 @@ use Fleetbase\ExtendedServiceRates\Models\Customer;
 use Fleetbase\ExtendedServiceRates\Models\Profile;
 use Fleetbase\ExtendedServiceRates\Models\RateList;
 use Fleetbase\ExtendedServiceRates\Models\RateListRow;
-use Fleetbase\ExtendedServiceRates\Pricing\PricingEngine;
-use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
-use Fleetbase\ExtendedServiceRates\Pricing\PricingRequest;
 use Fleetbase\ExtendedServiceRates\Profile\ProfileReferences as R;
+use Fleetbase\ExtendedServiceRates\Rating\RatingEngine;
+use Fleetbase\ExtendedServiceRates\Rating\RatingFailed;
+use Fleetbase\ExtendedServiceRates\Rating\RatingRequest;
 use Fleetbase\ExtendedServiceRates\Store\StoreContext;
 
 /**
  * The admin page's quote preview: a sample order priced by the real engine from what is stored for
  * a customer, or from the profile's global values, saving nothing.
  *
- * It gets what pricing will get: the current version, the customer's overrides, and the live
+ * It gets what rating will get: the current version, the customer's overrides, and the live
  * dated changes that still fit. A stale dated change is left out and listed. A
  * customer with stale overrides gets its problems instead of a quote. A row must
  * be the customer's, of the service rate's table, and without problems.
@@ -58,7 +58,7 @@ final class Preview
     }
 
     /**
-     * The shared body of pricing: the profile's current version, the customer's overrides (if any)
+     * The shared body of rating: the profile's current version, the customer's overrides (if any)
      * and the live dated changes that still fit. Preview and the order pricer both come here.
      *
      * @return array{
@@ -91,7 +91,7 @@ final class Preview
         $serviceRate    = $order->serviceRate();
         [$row, $labels] = $this->row($order->row(), $customer, $state, $serviceRate);
         $timezone       = $order->timezone(R::text($state->normalized['scheduling_timezone']));
-        $request        = new PricingRequest(
+        $request        = new RatingRequest(
             profile: $state->definition,
             serviceRate: $serviceRate,
             pickupAt: $order->pickupAt($timezone),
@@ -106,8 +106,8 @@ final class Preview
             labels: $labels,
         );
         try {
-            return ['quote' => (new PricingEngine())->price($request)->toArray()] + $result;
-        } catch (PricingFailed $failed) {
+            return ['quote' => (new RatingEngine())->price($request)->toArray()] + $result;
+        } catch (RatingFailed $failed) {
             return ['failed' => ['key' => $failed->key, 'params' => $failed->params]] + $result;
         }
     }
@@ -160,7 +160,7 @@ final class Preview
             }
         }
         $fits = $row !== null && $rateList !== null && $customer !== null
-            && $rateList->pricing_customer_uuid === $customer->uuid
+            && $rateList->rating_customer_uuid === $customer->uuid
             && $row->table_key === $table
             && $row->problems === null;
         if ($fits === false) {

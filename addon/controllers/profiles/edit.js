@@ -6,7 +6,7 @@ import { route } from '../../utils/route-names';
 // Saves a new version built on the one opened. Opening the newer version reloads the editor and
 // drops the draft, which the editor has confirmed.
 export default class ProfilesEditController extends Controller {
-    @service pricingApi;
+    @service ratingApi;
     @service hostRouter;
     @service notifications;
     @service intl;
@@ -18,7 +18,7 @@ export default class ProfilesEditController extends Controller {
     }
 
     @action async save(payload) {
-        const saved = await this.pricingApi.put(`admin/profiles/${this.pricingApi.segment(this.model.key)}`, payload);
+        const saved = await this.ratingApi.put(`admin/profiles/${this.ratingApi.segment(this.model.key)}`, payload);
         this.dirty = false;
         this.notifications.success(this.intl.t('extended-service-rates.console.editor.saved', { number: saved.current_version }));
 

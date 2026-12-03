@@ -1,11 +1,11 @@
 <?php
 
-use Fleetbase\ExtendedServiceRates\Pricing\EntityInput;
-use Fleetbase\ExtendedServiceRates\Pricing\LineBook;
-use Fleetbase\ExtendedServiceRates\Pricing\ManualChargeInput;
 use Fleetbase\ExtendedServiceRates\Profile\ChangeValidator;
 use Fleetbase\ExtendedServiceRates\Profile\OverrideValidator;
 use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
+use Fleetbase\ExtendedServiceRates\Rating\EntityInput;
+use Fleetbase\ExtendedServiceRates\Rating\LineBook;
+use Fleetbase\ExtendedServiceRates\Rating\ManualChargeInput;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Messages;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
@@ -29,11 +29,11 @@ test('an amount sent with a charge whose amount is set says so', function () {
 test('an entered charge sent with no amount asks for one', function () {
     $failed = Messages::failure(fn () => Orders::price(['manual' => [ManualChargeInput::new('entered')]]));
 
-    expect($failed->key)->toBe('extended-service-rates.pricing.manual-charge-amount-required')
+    expect($failed->key)->toBe('extended-service-rates.rating.manual-charge-amount-required')
         ->and(Messages::english($failed->key, $failed->params))->toBe('Entered charge needs an amount.');
 });
 
-test('money in pricing messages is an amount in the profile currency, not cents', function () {
+test('money in rating messages is an amount in the profile currency, not cents', function () {
     expect(($this->failure)(['manual' => [ManualChargeInput::new('entered', amount: 1)]]))
         ->toBe('The amount for Entered charge must be from 8.00 to 150.00 USD.')
         ->and(($this->failure)([

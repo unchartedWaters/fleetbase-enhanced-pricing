@@ -10,7 +10,7 @@ import { inject as service } from '@ember/service';
 // company has the extension enabled, and removes the entry when it does not. A failed request
 // shows its reason with a button to ask again.
 export default class OrderFormExtendedServiceRatesInputsComponent extends Component {
-    @service pricingApi;
+    @service ratingApi;
 
     @tracked options = null;
     @tracked serviceRate = '';
@@ -55,7 +55,7 @@ export default class OrderFormExtendedServiceRatesInputsComponent extends Compon
         let options = null;
         let failure = null;
         try {
-            options = await this.pricingApi.orderFormOptions(this.customerUuid);
+            options = await this.ratingApi.orderFormOptions(this.customerUuid);
         } catch (refusal) {
             failure = refusal;
         }

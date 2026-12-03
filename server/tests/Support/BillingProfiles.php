@@ -2,8 +2,8 @@
 
 namespace Fleetbase\ExtendedServiceRates\Tests\Support;
 
-use Fleetbase\ExtendedServiceRates\Pricing\Quote;
-use Fleetbase\ExtendedServiceRates\Pricing\QuoteLine;
+use Fleetbase\ExtendedServiceRates\Rating\Quote;
+use Fleetbase\ExtendedServiceRates\Rating\QuoteLine;
 
 /**
  * The example profile with a `billing_code` column on its rate structure, read by the tiered rate.

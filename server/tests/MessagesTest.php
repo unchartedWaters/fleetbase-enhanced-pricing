@@ -1,10 +1,10 @@
 <?php
 
 use Fleetbase\ExtendedServiceRates\Admin\ProfileForm;
-use Fleetbase\ExtendedServiceRates\Pricing\ManualChargeInput;
 use Fleetbase\ExtendedServiceRates\Profile\InvalidProfile;
 use Fleetbase\ExtendedServiceRates\Profile\Problem;
 use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
+use Fleetbase\ExtendedServiceRates\Rating\ManualChargeInput;
 use Fleetbase\ExtendedServiceRates\Tests\Support\BillingProfiles;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Messages;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
@@ -13,19 +13,19 @@ use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 // The messages people see: every key has English text, every placeholder in that text gets a
 // value, and each message names the right cause.
 
-test('every problem and pricing key has English text, however its call is written', function () {
+test('every problem and rating key has English text, however its call is written', function () {
     $all      = Messages::translations();
     $problems = Messages::keysPassedTo(['atPath']);
-    $pricing  = Messages::keysPassedTo(['fail', 'because', 'note']);
+    $rating   = Messages::keysPassedTo(['fail', 'because', 'note']);
 
     expect($problems)->toContain('unknown-field')
         ->and(count($problems))->toBeGreaterThan(30)
-        ->and(count($pricing))->toBeGreaterThan(25);
+        ->and(count($rating))->toBeGreaterThan(25);
     foreach ($problems as $key) {
         expect($all['profile'][$key] ?? null)->toBeString("profile.$key has no English text");
     }
-    foreach ($pricing as $key) {
-        expect($all['pricing'][$key] ?? null)->toBeString("pricing.$key has no English text");
+    foreach ($rating as $key) {
+        expect($all['rating'][$key] ?? null)->toBeString("rating.$key has no English text");
     }
 });
 
@@ -112,7 +112,7 @@ test('profile problems fill every placeholder, with types and kinds in plain wor
 ]);
 
 // Each order is wrapped in a list, so Pest passes the closure rather than calling it.
-test('a pricing message fills every placeholder', function (array $price, string $text) {
+test('a rating message fills every placeholder', function (array $price, string $text) {
     $failed = Messages::failure($price[0]);
 
     expect(Messages::english($failed->key, $failed->params))->toBe($text);
@@ -246,7 +246,7 @@ test('a profile made invalid by overrides and changes together is named by rule 
         'changes'   => [['path' => 'fees.heavy.minimum', 'value' => 5000, 'effective_from' => '2027-01-01']],
     ]));
 
-    expect($failed->key)->toBe('extended-service-rates.pricing.profile-invalid-for-order')
+    expect($failed->key)->toBe('extended-service-rates.rating.profile-invalid-for-order')
         ->and($failed->params['path'])->toStartWith('fees.heavy.');
 });
 

@@ -3,10 +3,10 @@
 Usage: python3 api_smoke.py <api base url> <extension checkout> <credentials out file>
 
 Run after api/deploy.sh. It signs up the first user (who becomes the administrator), then uses
-the extension's console endpoints the way the Pricing page does: the form, saving a profile, a
+the extension's console endpoints the way the Rating page does: the form, saving a profile, a
 refused save, the profile list and a quote preview, whose lines must match the worked example in
 server/tests/WorkedExamplesTest.php. Then it makes the profile the company's default, creates an order
-without a quote and waits for the queued automatic pricing (see check_automatic_pricing). It writes the user's email and password for the console
+without a quote and waits for the queued automatic rating (see check_automatic_rating). It writes the user's email and password for the console
 check. Python's standard library only.
 """
 
@@ -73,17 +73,17 @@ def drain_queue():
         subprocess.run(shlex.split(command), check=False, timeout=120)
 
 
-def check_automatic_pricing(base, token, profile_uuid):
-    """Turns on automatic pricing, creates an order with no quote and checks what the queue made.
+def check_automatic_rating(base, token, profile_uuid):
+    """Turns on automatic rating, creates an order with no quote and checks what the queue made.
 
     The order must get a purchase rate whose quote carries meta.extended_service_rates and items
     adding up to its amount. When Ledger is installed (its invoice route answers) the order's
     invoice items must carry meta.billing_code.
     """
     status, body = call(base, "PUT", PREFIX + "/settings", {
-        "default_profile": "ci-example", "order_pricing_enabled": True,
+        "default_profile": "ci-example", "order_rating_enabled": True,
     }, token=token)
-    expect(status == 200, "the default profile is set and automatic pricing is on", [status, body])
+    expect(status == 200, "the default profile is set and automatic rating is on", [status, body])
 
     place = lambda lat, lng: {"name": "CI place", "latitude": lat, "longitude": lng, "country": "US"}
     status, body = call(base, "POST", "/fleet-ops/int/v1/orders", {
@@ -133,15 +133,15 @@ def main():
     status, body = call(base, "GET", PREFIX + "/profiles")
     expect(status == 401, "the profile list refuses a request without a session", [status, body])
 
-    email = "pricing-ci@unchartedwaters.dev"
+    email = "rating-ci@unchartedwaters.dev"
     password = secrets.token_urlsafe(18) + "Aa1!"
     status, body = call(base, "POST", "/int/v1/onboard/create-account", {
-        "name": "Pricing CI",
+        "name": "Rating CI",
         "email": email,
         "phone": "+14155552671",
         "password": password,
         "password_confirmation": password,
-        "organization_name": "Pricing CI Co",
+        "organization_name": "Rating CI Co",
     })
     token = body.get("token") if isinstance(body, dict) else None
     expect(status == 200 and token,
@@ -198,7 +198,7 @@ def main():
     status, body = call(base, "GET", PREFIX + "/profiles/ci-example", token=token)
     profile_uuid = body.get("uuid") if isinstance(body, dict) else None
     expect(profile_uuid, "the profile has a uuid for the settings", [status, body])
-    check_automatic_pricing(base, token, profile_uuid)
+    check_automatic_rating(base, token, profile_uuid)
 
     print("API checks passed.")
 

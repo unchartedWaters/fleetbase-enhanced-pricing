@@ -43,7 +43,7 @@ The rest of setup, including the permissions, is in
 
 - [Profile format](docs/profile-format.md): the profile's JSON, how each rule
   prices an order, overrides, dated changes, limits and errors.
-- [Pricing engine](docs/pricing-engine.md): how to call the engine and read
+- [Rating engine](docs/rating-engine.md): how to call the engine and read
   its quote, with an example.
 - [Holiday calendars](docs/holidays.md): filling holiday lists by country and
   state or province, and adding a country.

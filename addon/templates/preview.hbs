@@ -10,7 +10,7 @@
             </select>
         </label>
         {{#each (array (concat @model.key "/" @model.customer))}}
-            <Pricing::QuotePreview
+            <Rating::QuotePreview
                 @profile={{@model.profile}}
                 @definition={{@model.profile.version.definition}}
                 @customers={{@model.customers}}

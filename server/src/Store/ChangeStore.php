@@ -8,7 +8,7 @@ use Fleetbase\ExtendedServiceRates\Models\Profile;
 use Fleetbase\ExtendedServiceRates\Profile\ChangeValidator;
 
 /**
- * Dated changes, for PricingStore. A change sent again is matched against the stored ones first,
+ * Dated changes, for RatingStore. A change sent again is matched against the stored ones first,
  * so a loader rerun does nothing, and a change cancelled on the admin page is never re-added.
  */
 final class ChangeStore

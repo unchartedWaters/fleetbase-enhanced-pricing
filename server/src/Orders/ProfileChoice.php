@@ -24,7 +24,7 @@ final class ProfileChoice
     ) {
     }
 
-    public static function for(string $company, PricingSubject $subject): self
+    public static function for(string $company, RatingSubject $subject): self
     {
         $customer = $subject->customerIsContact && $subject->customerUuid !== null
             ? Customer::firstOf(Customer::ofCompany($company)->where('customer_uuid', $subject->customerUuid))

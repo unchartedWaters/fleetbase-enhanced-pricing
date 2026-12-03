@@ -6,9 +6,9 @@
         </LinkTo>
     {{else}}
         {{t "extended-service-rates.console.profile.viewing" number=@model.profile.version.number current=@model.profile.current_version}}
-        · {{or @model.profile.version.saved_by.name (t "extended-service-rates.console.unknown-person")}} · {{pricing-time @model.profile.version.saved_at}}
+        · {{or @model.profile.version.saved_by.name (t "extended-service-rates.console.unknown-person")}} · {{rating-time @model.profile.version.saved_at}}
     {{/if}}
 </p>
 {{#each (array @model.profile.version.number) as |number|}}
-    <Pricing::ProfileEditor @form={{@model.form}} @profile={{@model.profile}} @definition={{@model.profile.version.definition}} @builtOn={{number}} @readOnly={{true}} />
+    <Rating::ProfileEditor @form={{@model.form}} @profile={{@model.profile}} @definition={{@model.profile.version.definition}} @builtOn={{number}} @readOnly={{true}} />
 {{/each}}

@@ -1,8 +1,8 @@
 <?php
 
-use Fleetbase\ExtendedServiceRates\Pricing\ManualChargeInput;
-use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
 use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
+use Fleetbase\ExtendedServiceRates\Rating\ManualChargeInput;
+use Fleetbase\ExtendedServiceRates\Rating\RatingFailed;
 use Fleetbase\ExtendedServiceRates\Tests\Support\BillingProfiles;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
@@ -74,7 +74,7 @@ test('a route\'s billing code may not be a fee code', function (string $section,
     $profile = Profiles::set(BillingProfiles::profile(), "$section.0.code", 'MILEAGE');
 
     Orders::price(['profile' => $profile, 'row' => Orders::ROW_1 + ['billing_code' => $code]]);
-})->throws(PricingFailed::class, 'extended-service-rates.pricing.billing-code-is-product')->with([
+})->throws(RatingFailed::class, 'extended-service-rates.rating.billing-code-is-product')->with([
     'a fee'            => ['fees', 'MILEAGE'],
     'a fee, cased'     => ['fees', 'mileage'],
     'a subtotal fee'   => ['subtotal_fees', 'MILEAGE'],

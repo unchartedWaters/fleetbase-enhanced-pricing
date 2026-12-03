@@ -10,7 +10,7 @@ use Fleetbase\ExtendedServiceRates\Profile\ProfileReferences as R;
 use Illuminate\Database\UniqueConstraintViolationException;
 
 /**
- * Profiles and their versions, for PricingStore. A new version is checked against every stored
+ * Profiles and their versions, for RatingStore. A new version is checked against every stored
  * entry that depends on the profile, and each entry records the result.
  *
  * @phpstan-import-type Entry from StaleCheck

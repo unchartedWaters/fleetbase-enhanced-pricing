@@ -50,12 +50,12 @@ export default {
                 new ExtensionComponent('@unchartedwaters/extended-service-rates-engine', 'order-form/extended-service-rates-inputs')
             );
 
-        // The pricing card on the order details page (the component receives @resource, the order).
+        // The rating card on the order details page (the component receives @resource, the order).
         universe
             .getService('registry')
             .registerRenderableComponent(
                 'fleet-ops:component:order:details:after-details',
-                new ExtensionComponent('@unchartedwaters/extended-service-rates-engine', 'order-details/extended-service-rates-pricing')
+                new ExtensionComponent('@unchartedwaters/extended-service-rates-engine', 'order-details/extended-service-rates-rating')
             );
     },
 };

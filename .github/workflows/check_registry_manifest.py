@@ -20,7 +20,7 @@ REQUIRED = (
     "translations/en-us.yaml",
 )
 
-REQUIRED_PREFIXES = ("server/src/Pricing/", "server/src/Profile/")
+REQUIRED_PREFIXES = ("server/src/Rating/", "server/src/Profile/")
 
 
 def pack_paths() -> "list[str]":

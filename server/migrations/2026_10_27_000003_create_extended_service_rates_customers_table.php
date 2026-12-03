@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
     /**
-     * The Fleet-Ops customers set up for pricing, each with an optional profile (none means the company default) and its overrides.
+     * The Fleet-Ops customers set up for rating, each with an optional profile (none means the company default) and its overrides.
      * checked_version and problems record the last check against a profile version.
      */
     public function up(): void

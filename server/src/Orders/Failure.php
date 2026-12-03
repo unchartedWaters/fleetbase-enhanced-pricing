@@ -4,7 +4,7 @@ namespace Fleetbase\ExtendedServiceRates\Orders;
 
 use Illuminate\Support\Facades\Log;
 
-/** Order pricing never blocks an order, so a failure is logged and never rethrown, even if logging fails. */
+/** Order rating never blocks an order, so a failure is logged and never rethrown, even if logging fails. */
 final class Failure
 {
     public static function log(\Throwable $failure, string $orderUuid): void

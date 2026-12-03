@@ -23,7 +23,7 @@ final class Authorizer
 
     public const SEE = 'see extension';
 
-    public const PROFILES = 'manage pricing-profile';
+    public const PROFILES = 'manage rating-profile';
 
     public const RATE_LISTS = 'manage rate-list';
 

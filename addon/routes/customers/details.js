@@ -4,11 +4,11 @@ import { action } from '@ember/object';
 import { confirmLeaving } from '../../utils/unsaved';
 
 export default class CustomersDetailsRoute extends Route {
-    @service pricingApi;
+    @service ratingApi;
     @service intl;
 
     model({ uuid }) {
-        return this.pricingApi.get(`admin/rate-lists/${this.pricingApi.segment(uuid)}`);
+        return this.ratingApi.get(`admin/rate-lists/${this.ratingApi.segment(uuid)}`);
     }
 
     // Leaving with edited grid cells asks first. A refresh of this same customer (after a save)

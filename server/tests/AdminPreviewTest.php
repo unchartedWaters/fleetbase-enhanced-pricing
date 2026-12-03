@@ -3,7 +3,7 @@
 use Fleetbase\ExtendedServiceRates\Admin\AdminRefused;
 use Fleetbase\ExtendedServiceRates\Admin\Preview;
 use Fleetbase\ExtendedServiceRates\Admin\PreviewInput;
-use Fleetbase\ExtendedServiceRates\Pricing\PricingEngine;
+use Fleetbase\ExtendedServiceRates\Rating\RatingEngine;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Database;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Stores;
@@ -70,7 +70,7 @@ function previewCustomer(array $overrides = []): array
 
 test('a customer\'s preview prices the same lines as the engine', function () {
     $input  = previewInput(previewCustomer());
-    $engine = (new PricingEngine())->price(Orders::request([
+    $engine = (new RatingEngine())->price(Orders::request([
         'pickup'     => Orders::SATURDAY,
         'attributes' => ['extra' => true],
         'entities'   => [
@@ -101,7 +101,7 @@ test('a failure comes back with its message key', function () {
     $preview = adminPreview()->price(previewInput(previewCustomer() + ['entities' => []]));
 
     expect($preview['quote'])->toBeNull()
-        ->and($preview['failed']['key'])->toBe('extended-service-rates.pricing.no-entities');
+        ->and($preview['failed']['key'])->toBe('extended-service-rates.rating.no-entities');
 });
 
 test('a customer\'s overrides and live dated changes are used', function () {

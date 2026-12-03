@@ -77,8 +77,8 @@ final class Customers
             static fn (Customer $left, Customer $right): int => $position[$left->uuid] <=> $position[$right->uuid],
         );
         $rateListQuery = RateList::ofCompany($this->company);
-        $rateListQuery->getQuery()->whereIn('pricing_customer_uuid', $pageUuids);
-        $rateLists     = Counts::by($rateListQuery, 'pricing_customer_uuid');
+        $rateListQuery->getQuery()->whereIn('rating_customer_uuid', $pageUuids);
+        $rateLists     = Counts::by($rateListQuery, 'rating_customer_uuid');
         $keys          = [];
         foreach (Profile::listOf(Profile::ofCompany($this->company)) as $each) {
             $keys[$each->uuid] = $each->key;
@@ -265,7 +265,7 @@ final class Customers
      */
     private function rateLists(Customer $customer): array
     {
-        $query = RateList::ofCompany($this->company)->where('pricing_customer_uuid', $customer->uuid);
+        $query = RateList::ofCompany($this->company)->where('rating_customer_uuid', $customer->uuid);
         $query->getQuery()->orderBy('label');
         $rateLists      = RateList::listOf($query);
         $rows           = [];

@@ -8,7 +8,7 @@ use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Stores;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Subjects;
 
-// Pricing a subject with the profile chosen for it. No session exists in these tests, so the
+// Rating a subject with the profile chosen for it. No session exists in these tests, so the
 // company can only come from the subject.
 
 beforeEach(function () {
@@ -26,7 +26,7 @@ function engineTotal(array $options = []): int
     return Orders::price($options + ['service_rate' => 'distance', 'distance_meters' => 5000, 'row' => null])->total();
 }
 
-test('it skips when there are no settings or pricing is off', function () {
+test('it skips when there are no settings or rating is off', function () {
     expect(pricer()->price(Subjects::subject()))->toBe(['status' => 'skipped', 'reason' => 'disabled']);
 
     Subjects::settings('a', Stores::profile('a')->uuid, false);
@@ -136,13 +136,13 @@ test('a missing service rate fails when the profile has more than one', function
     ]);
 });
 
-test('a pricing problem comes back as a failure, not an exception', function () {
+test('a rating problem comes back as a failure, not an exception', function () {
     Subjects::settings('a', Stores::profile('a')->uuid);
 
     $result = pricer()->price(Subjects::subject('a', ['distanceMeters' => null]));
 
     expect($result['status'])->toBe('failed')
-        ->and($result['key'])->toBe('extended-service-rates.pricing.distance-required');
+        ->and($result['key'])->toBe('extended-service-rates.rating.distance-required');
 });
 
 test('another company\'s settings and profile are never used', function () {

@@ -4,16 +4,16 @@
 </Layout::Section::Header>
 <Layout::Section::Body class="overflow-y-auto h-full">
     <nav class="flex space-x-4 border-b border-gray-200 px-4 lg:px-10 dark:border-gray-700" aria-label={{@model.profile.name}}>
-        <LinkTo @route="profiles.details.index" @model={{@model.key}} @query={{hash version=null}} class="pricing-tab py-3 text-sm" @activeClass="font-semibold border-b-2 border-blue-500">
+        <LinkTo @route="profiles.details.index" @model={{@model.key}} @query={{hash version=null}} class="rating-tab py-3 text-sm" @activeClass="font-semibold border-b-2 border-blue-500">
             {{t "extended-service-rates.console.profile.tabs.overview"}}
         </LinkTo>
-        <LinkTo @route="profiles.details.versions" @model={{@model.key}} class="pricing-tab py-3 text-sm" @activeClass="font-semibold border-b-2 border-blue-500">
+        <LinkTo @route="profiles.details.versions" @model={{@model.key}} class="rating-tab py-3 text-sm" @activeClass="font-semibold border-b-2 border-blue-500">
             {{t "extended-service-rates.console.profile.tabs.versions"}}
         </LinkTo>
-        <LinkTo @route="profiles.details.subtotal-fees" @model={{@model.key}} class="pricing-tab py-3 text-sm" @activeClass="font-semibold border-b-2 border-blue-500">
+        <LinkTo @route="profiles.details.subtotal-fees" @model={{@model.key}} class="rating-tab py-3 text-sm" @activeClass="font-semibold border-b-2 border-blue-500">
             {{t "extended-service-rates.console.profile.tabs.subtotal-fees"}}
         </LinkTo>
-        <LinkTo @route="profiles.details.customers" @model={{@model.key}} class="pricing-tab py-3 text-sm" @activeClass="font-semibold border-b-2 border-blue-500">
+        <LinkTo @route="profiles.details.customers" @model={{@model.key}} class="rating-tab py-3 text-sm" @activeClass="font-semibold border-b-2 border-blue-500">
             {{t "extended-service-rates.console.profile.tabs.customers"}}
         </LinkTo>
     </nav>

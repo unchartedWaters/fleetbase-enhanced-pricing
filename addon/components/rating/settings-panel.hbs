@@ -1,0 +1,24 @@
+<section class="mb-4 rounded border border-gray-200 p-3 text-sm dark:border-gray-700" data-test-settings>
+    <h3 class="mb-1 text-base font-semibold text-gray-900 dark:text-white">{{t "extended-service-rates.settings.title"}}</h3>
+    <p class="mb-3 text-xs text-gray-500 dark:text-gray-400">{{t "extended-service-rates.settings.help"}}</p>
+    <div class="mb-3 max-w-md">
+        <label for="esr-default-profile" class="block font-medium">{{t "extended-service-rates.settings.default-profile"}}</label>
+        <select id="esr-default-profile" class="form-select form-input-sm mt-1 block w-full" data-test-default-profile {{on "change" this.chooseProfile}}>
+            <option value="" selected={{this.noProfile}}>{{t "extended-service-rates.settings.none"}}</option>
+            {{#each this.profiles key="key" as |profile|}}
+                <option value={{profile.key}} selected={{eq profile.key this.defaultProfile}}>{{profile.name}}</option>
+            {{/each}}
+        </select>
+    </div>
+    <label class="mb-3 flex items-center">
+        <input type="checkbox" class="form-checkbox mr-2" checked={{this.enabled}} disabled={{this.noProfile}} data-test-rating-enabled {{on "change" this.toggleEnabled}} />
+        {{t "extended-service-rates.settings.price-automatically"}}
+    </label>
+    {{#if this.noProfile}}
+        <p class="mb-3 text-xs text-gray-500 dark:text-gray-400" data-test-choose-first>{{t "extended-service-rates.settings.choose-first"}}</p>
+    {{/if}}
+    {{#if this.refusal}}
+        <p class="mb-3 text-red-700 dark:text-red-300" role="alert" data-test-settings-refusal><Rating::Refusal @refusal={{this.refusal}} /></p>
+    {{/if}}
+    <Button @type="primary" @text={{t "extended-service-rates.settings.save"}} @disabled={{this.saving}} @onClick={{this.save}} data-test-save-settings />
+</section>

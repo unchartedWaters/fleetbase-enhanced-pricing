@@ -2,8 +2,8 @@
 
 namespace Fleetbase\ExtendedServiceRates\Tests\Support;
 
-use Fleetbase\ExtendedServiceRates\Orders\PricingSubject;
 use Fleetbase\ExtendedServiceRates\Orders\QuotePricer;
+use Fleetbase\ExtendedServiceRates\Orders\RatingSubject;
 use Illuminate\Database\Capsule\Manager as Capsule;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
@@ -94,9 +94,9 @@ final class FleetOpsDoubles
         return $uuid;
     }
 
-    public static function subject(string $company = 'a', bool $purchased = false): PricingSubject
+    public static function subject(string $company = 'a', bool $purchased = false): RatingSubject
     {
-        return new PricingSubject(Database::company($company), Database::order($company), null, true, null, null, null, [], [], $purchased);
+        return new RatingSubject(Database::company($company), Database::order($company), null, true, null, null, null, [], [], $purchased);
     }
 
     /**
@@ -116,7 +116,7 @@ final class FleetOpsDoubles
     }
 
     /**
-     * @param \Closure(PricingSubject): array<string, mixed> $price
+     * @param \Closure(RatingSubject): array<string, mixed> $price
      */
     public static function pricer(\Closure $price): QuotePricer
     {
@@ -127,7 +127,7 @@ final class FleetOpsDoubles
             {
             }
 
-            public function price(PricingSubject $subject): array
+            public function price(RatingSubject $subject): array
             {
                 $this->calls++;
 

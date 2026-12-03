@@ -5,16 +5,16 @@ namespace Fleetbase\ExtendedServiceRates\Admin;
 use Fleetbase\ExtendedServiceRates\Models\Customer;
 use Fleetbase\ExtendedServiceRates\Models\ManualCharge;
 use Fleetbase\ExtendedServiceRates\Models\Settings;
-use Fleetbase\ExtendedServiceRates\Pricing\LineBook;
-use Fleetbase\ExtendedServiceRates\Pricing\ManualChargeInput;
-use Fleetbase\ExtendedServiceRates\Pricing\ManualCharges;
-use Fleetbase\ExtendedServiceRates\Pricing\OrderContext;
-use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
-use Fleetbase\ExtendedServiceRates\Pricing\PricingRequest;
-use Fleetbase\ExtendedServiceRates\Pricing\RequestResolver;
 use Fleetbase\ExtendedServiceRates\Profile\Problem;
 use Fleetbase\ExtendedServiceRates\Profile\ProfileReferences as R;
-use Fleetbase\ExtendedServiceRates\Store\PricingStore;
+use Fleetbase\ExtendedServiceRates\Rating\LineBook;
+use Fleetbase\ExtendedServiceRates\Rating\ManualChargeInput;
+use Fleetbase\ExtendedServiceRates\Rating\ManualCharges;
+use Fleetbase\ExtendedServiceRates\Rating\OrderContext;
+use Fleetbase\ExtendedServiceRates\Rating\RatingFailed;
+use Fleetbase\ExtendedServiceRates\Rating\RatingRequest;
+use Fleetbase\ExtendedServiceRates\Rating\RequestResolver;
+use Fleetbase\ExtendedServiceRates\Store\RatingStore;
 use Fleetbase\ExtendedServiceRates\Store\StoreContext;
 use Fleetbase\ExtendedServiceRates\Store\StoreRefused;
 use Fleetbase\ExtendedServiceRates\Support\Exact;
@@ -23,14 +23,14 @@ use Illuminate\Support\Facades\Config;
 /**
  * An order's manual charges, as the console adds, removes and lists them.
  *
- * A charge is priced when it is added, by the engine's own manual charge rules, from what pricing
+ * A charge is priced when it is added, by the engine's own manual charge rules, from what rating
  * will use for the order's customer: the current version of the customer's profile, the customer's
- * overrides and the live dated changes that still fit on the pricing date. The pricing date is the
+ * overrides and the live dated changes that still fit on the rating date. The rating date is the
  * order's pickup time (scheduled_at, else created_at) on the clock of the timezone the caller sends
  * (the pickup place's, which nothing here looks up), or the profile's scheduling timezone when none is sent.
  * The charge keeps the version's uuid and the amount, which it bills from then on. The order's
  * customer is its customer_uuid when customer_type is a Fleet-Ops contact; a vendor's order, or a
- * customer not set up for pricing, has no profile, so the order takes no charge.
+ * customer not set up for rating, has no profile, so the order takes no charge.
  */
 final class Charges
 {
@@ -43,7 +43,7 @@ final class Charges
 
     private readonly StoreContext $context;
 
-    private readonly PricingStore $store;
+    private readonly RatingStore $store;
 
     private readonly Names $names;
 
@@ -53,7 +53,7 @@ final class Charges
     public function __construct(private readonly string $company, ?callable $clock = null)
     {
         $this->context = new StoreContext($company, $clock);
-        $this->store   = new PricingStore($company, $clock);
+        $this->store   = new RatingStore($company, $clock);
         $this->names   = new Names($company);
     }
 
@@ -125,7 +125,7 @@ final class Charges
             ];
 
             try {
-                $resolved = (new RequestResolver())->resolve(new PricingRequest(
+                $resolved = (new RequestResolver())->resolve(new RatingRequest(
                     profile: $state->definition,
                     serviceRate: '',
                     pickupAt: $this->pickupAt($order),
@@ -136,9 +136,9 @@ final class Charges
                 ));
                 $context = new OrderContext($resolved['profile'], [], $resolved['local'], $labels, null);
                 $line    = (new ManualCharges($context))->line(ManualChargeInput::new($key, $quantity, $amount));
-                // A line over the largest amount would stop the order pricing, so it isn't stored.
+                // A line over the largest amount would stop the order rating, so it isn't stored.
                 $context->book->add([[...$line, 'quantity' => 1, 'source' => 'manual_charge:' . $key]]);
-            } catch (PricingFailed $failed) {
+            } catch (RatingFailed $failed) {
                 throw self::refusal($failed);
             }
 
@@ -247,9 +247,9 @@ final class Charges
     }
 
     /**
-     * What stopped the pricing, at the field it is about when it is about one.
+     * What stopped the rating, at the field it is about when it is about one.
      */
-    private static function refusal(PricingFailed $failed): AdminRefused
+    private static function refusal(RatingFailed $failed): AdminRefused
     {
         $path = match (true) {
             str_contains($failed->key, 'timezone')      => 'timezone',

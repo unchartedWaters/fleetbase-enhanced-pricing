@@ -16,7 +16,7 @@ namespace Fleetbase\ExtendedServiceRates\Models;
  * @property list<array<string, mixed>>|null $problems
  * @property array<mixed>|null               $meta
  */
-final class RateListRow extends PricingModel
+final class RateListRow extends RatingModel
 {
     protected const PARENTS = ['rate_list_uuid' => RateList::class];
 

@@ -4,11 +4,11 @@ import { action } from '@ember/object';
 import { confirmLeaving } from '../../utils/unsaved';
 
 export default class ProfilesEditRoute extends Route {
-    @service pricingApi;
+    @service ratingApi;
     @service intl;
 
     async model({ key }) {
-        const [profile, form] = await Promise.all([this.pricingApi.get(`admin/profiles/${this.pricingApi.segment(key)}`), this.pricingApi.form()]);
+        const [profile, form] = await Promise.all([this.ratingApi.get(`admin/profiles/${this.ratingApi.segment(key)}`), this.ratingApi.form()]);
 
         return { key, profile, form };
     }

@@ -1,8 +1,8 @@
 <?php
 
-use Fleetbase\ExtendedServiceRates\Pricing\EntityInput;
-use Fleetbase\ExtendedServiceRates\Pricing\ManualChargeInput;
-use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
+use Fleetbase\ExtendedServiceRates\Rating\EntityInput;
+use Fleetbase\ExtendedServiceRates\Rating\ManualChargeInput;
+use Fleetbase\ExtendedServiceRates\Rating\RatingFailed;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 
@@ -194,11 +194,11 @@ test('parcel fee on the order total', function (string $charge, array $line) {
     'per unit over'  => ['per_unit', ['PARCEL', 'Parcel fee (5 kg)', 1, 200, 200]],
 ]);
 
-test('an entity with no weight stops pricing, unless the fee says to skip it', function (array $fields) {
+test('an entity with no weight stops rating, unless the fee says to skip it', function (array $fields) {
     $profile = ($this->fee)($this->profile, 1, $fields);
 
     expect(fn () => Orders::price(['profile' => $profile, 'entities' => [Orders::entity(5), Orders::entity(null)]]))
-        ->toThrow(PricingFailed::class, 'extended-service-rates.pricing.measure-required');
+        ->toThrow(RatingFailed::class, 'extended-service-rates.rating.measure-required');
 })->with([
     'by default'    => [[]],
     'stop'          => [['if_missing' => 'stop']],
@@ -213,7 +213,7 @@ test('an entity with no weight is not checked with if_missing skip, and the quot
 
     expect($quote->total())->toBe(2700)
         ->and($quote->notes)->toBe([[
-            'key'    => 'extended-service-rates.pricing.entities-not-measured',
+            'key'    => 'extended-service-rates.rating.entities-not-measured',
             'params' => ['entities' => '1', 'rule' => 'Parcel fee', 'rule_key' => 'heavy'],
         ]]);
 });
@@ -326,11 +326,11 @@ test('a manual charge line can make a per-order fee apply', function () {
     expect(Orders::lines($quote)[2])->toBe(['ADDITIONAL', 'Additional fee', 1, 1600, 1600]);
 });
 
-test('a missing amount stops pricing, or is skipped', function () {
+test('a missing amount stops rating, or is skipped', function () {
     $profile = ($this->fee)($this->profile, 0, ['amount' => null]);
 
     expect(fn () => Orders::price(['profile' => $profile, 'attributes' => ['extra' => true]]))
-        ->toThrow(PricingFailed::class, 'extended-service-rates.pricing.missing-amount');
+        ->toThrow(RatingFailed::class, 'extended-service-rates.rating.missing-amount');
 
     $skipping = Profiles::set($profile, 'fees.0.if_missing', 'skip');
 
@@ -397,7 +397,7 @@ test('a fee the profile turns off can be turned on for one customer', function (
     expect($quote->total())->toBe(4300);
 });
 
-test('a required attribute that is missing stops pricing', function (
+test('a required attribute that is missing stops rating', function (
     string $field,
     mixed $required,
     string $rate,
@@ -411,7 +411,7 @@ test('a required attribute that is missing stops pricing', function (
 
     if ($stops) {
         expect(fn () => Orders::price($options))
-            ->toThrow(PricingFailed::class, 'extended-service-rates.pricing.attribute-required');
+            ->toThrow(RatingFailed::class, 'extended-service-rates.rating.attribute-required');
     } else {
         expect(Orders::price($options)->total())->toBeGreaterThan(0);
     }
@@ -422,9 +422,9 @@ test('a required attribute that is missing stops pricing', function (
     'not required'                 => ['required', false, 'tiered', false],
 ]);
 
-test('an attribute value of the wrong kind stops pricing', function (array $attributes) {
+test('an attribute value of the wrong kind stops rating', function (array $attributes) {
     Orders::price(['profile' => $this->profile, 'attributes' => $attributes]);
-})->throws(PricingFailed::class, 'extended-service-rates.pricing.attribute-invalid')->with([
+})->throws(RatingFailed::class, 'extended-service-rates.rating.attribute-invalid')->with([
     'a string for a boolean' => [['extra' => 'yes']],
     'an unknown attribute'   => [['nope' => true]],
 ]);
@@ -477,20 +477,20 @@ test('an entity billed on a $0 line is not counted', function () {
     ]);
 });
 
-test('an entity measurement that is not a number, negative or too large stops pricing', function (mixed $weight) {
+test('an entity measurement that is not a number, negative or too large stops rating', function (mixed $weight) {
     Orders::price(['profile' => $this->profile, 'entities' => [new EntityInput(weight: $weight, weightUnit: 'kg')]]);
-})->throws(PricingFailed::class, 'extended-service-rates.pricing.entity-invalid')->with([
+})->throws(RatingFailed::class, 'extended-service-rates.rating.entity-invalid')->with([
     'text'      => ['heavy'],
     'negative'  => [-1],
     'too large' => [1000001],
     'exponent'  => ['1e3'],
 ]);
 
-test('an unknown weight unit stops pricing', function () {
+test('an unknown weight unit stops rating', function () {
     Orders::price(['profile' => $this->profile, 'entities' => [new EntityInput(weight: 5, weightUnit: 'stone')]]);
-})->throws(PricingFailed::class, 'extended-service-rates.pricing.entity-invalid');
+})->throws(RatingFailed::class, 'extended-service-rates.rating.entity-invalid');
 
-test('a number attribute above its maximum stops pricing', function () {
+test('a number attribute above its maximum stops rating', function () {
     $profile = Profiles::append($this->profile, 'attributes', [
         'key'     => 'hours',
         'name'    => 'Hours',
@@ -500,4 +500,4 @@ test('a number attribute above its maximum stops pricing', function () {
     ]);
 
     Orders::price(['profile' => $profile, 'attributes' => ['hours' => 11]]);
-})->throws(PricingFailed::class, 'extended-service-rates.pricing.attribute-invalid');
+})->throws(RatingFailed::class, 'extended-service-rates.rating.attribute-invalid');

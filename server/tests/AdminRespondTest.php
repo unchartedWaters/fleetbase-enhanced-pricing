@@ -82,12 +82,12 @@ test('a unique key collision is a translated conflict', function () {
 });
 
 test('anything else is reported and answered with a bare error', function () {
-    [$status, $body, $reported] = responded(fn () => throw new RuntimeException('SQLSTATE: table pricing_x'));
+    [$status, $body, $reported] = responded(fn () => throw new RuntimeException('SQLSTATE: table rating_x'));
 
     expect($status)->toBe(500)
         ->and($body)->toBe(['refused' => 'error'])
         ->and($reported)->toHaveCount(1)
-        ->and($reported[0]->getMessage())->toBe('SQLSTATE: table pricing_x');
+        ->and($reported[0]->getMessage())->toBe('SQLSTATE: table rating_x');
 });
 
 test('a save must name the version it was built on, as a whole number', function () {

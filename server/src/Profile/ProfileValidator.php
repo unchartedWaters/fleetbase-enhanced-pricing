@@ -3,7 +3,7 @@
 namespace Fleetbase\ExtendedServiceRates\Profile;
 
 /**
- * Checks a pricing profile against docs/profile-format.md and returns it normalized, with every
+ * Checks a rating profile against docs/profile-format.md and returns it normalized, with every
  * optional field filled in. The shape is checked first; references between parts are checked
  * once the shape is valid, so their messages never point at a value that is itself malformed.
  */

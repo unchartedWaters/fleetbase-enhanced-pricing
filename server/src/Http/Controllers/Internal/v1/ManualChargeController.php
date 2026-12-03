@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 
 /**
  * An order's manual charges: listed, added and removed. Adding and removing need "manage
- * manual-charge" (or the extension's wildcard). Listing is also open to "manage pricing-profile" and
+ * manual-charge" (or the extension's wildcard). Listing is also open to "manage rating-profile" and
  * "manage rate-list", which already read every customer's prices; "see extension" alone is not.
  */
 class ManualChargeController extends ConsoleController

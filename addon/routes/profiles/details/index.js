@@ -3,7 +3,7 @@ import { inject as service } from '@ember/service';
 
 // A profile's overview: any version, read by section. Without ?version, the current one.
 export default class ProfilesDetailsIndexRoute extends Route {
-    @service pricingApi;
+    @service ratingApi;
 
     queryParams = { version: { refreshModel: true } };
 
@@ -12,7 +12,7 @@ export default class ProfilesDetailsIndexRoute extends Route {
         if (!version || Number(version) === parent.profile.current_version) {
             return parent;
         }
-        const profile = await this.pricingApi.get(`admin/profiles/${this.pricingApi.segment(parent.key)}`, { version });
+        const profile = await this.ratingApi.get(`admin/profiles/${this.ratingApi.segment(parent.key)}`, { version });
 
         return { ...parent, profile };
     }

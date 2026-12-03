@@ -5,7 +5,7 @@ use Fleetbase\ExtendedServiceRates\Tests\Support\Database;
 use Fleetbase\ExtendedServiceRates\Tests\Support\FleetOpsDoubles;
 use Illuminate\Database\Capsule\Manager as Capsule;
 
-// Reading a Fleet-Ops order, its payload's entities and its customer into a PricingSubject.
+// Reading a Fleet-Ops order, its payload's entities and its customer into a RatingSubject.
 
 beforeEach(function () {
     Database::fresh();
