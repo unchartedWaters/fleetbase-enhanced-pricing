@@ -68,6 +68,6 @@ test('the translations call the profile method a rate method, and keep Pricing o
         ->and($yaml)->not->toMatch('/title: "Pricing"/');
 });
 
-test('the README explains how it fits with Service Rates', function () {
-    expect(Docs::text('README.md'))->toContain('## How it fits with Service Rates');
+test('the overview explains how it fits with Service Rates', function () {
+    expect(Docs::text('docs/overview.md'))->toContain('## How it fits with Service Rates');
 });

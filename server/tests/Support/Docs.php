@@ -14,6 +14,7 @@ final class Docs
         'docs/profile-format.md',
         'docs/pricing-engine.md',
         'docs/holidays.md',
+        'docs/overview.md',
     ];
 
     public static function path(string $relative): string
