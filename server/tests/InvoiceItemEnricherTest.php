@@ -257,9 +257,9 @@ function invoicePair(string $code, int $amount, int $quantity = 1, int $unit = 0
 }
 
 test('duplicate lines take the quote items with the same description and amount in order, skipping others between', function () {
-    [$a, $x] = invoicePair('C1', 500);
-    [$b, $y] = invoicePair('C2', 500);
-    [$c, $z] = invoicePair('C3', 700);
+    [$a, $x]      = invoicePair('C1', 500);
+    [$b, $y]      = invoicePair('C2', 500);
+    [$c, $z]      = invoicePair('C3', 700);
     $z['details'] = 'Other';
     $c['name']    = 'Other';
     $lines        = [['Delivery', 500, null], ['Other', 700, null], ['Delivery', 500, null]];
@@ -275,10 +275,10 @@ test('duplicate lines take the quote items with the same description and amount 
 });
 
 test('a line is matched to its quote item even when Ledger copied the items in another order', function () {
-    [$a, $x] = invoicePair('C1', 500);
-    [$b, $y] = invoicePair('C2', 900);
-    $b['name']    = 'Fee';
-    $y['details'] = 'Fee';
+    [$a, $x]          = invoicePair('C1', 500);
+    [$b, $y]          = invoicePair('C2', 900);
+    $b['name']        = 'Fee';
+    $y['details']     = 'Fee';
     [$first, $second] = invoiceWorld(['lines' => [['Fee', 900, null], ['Delivery', 500, null]], 'meta' => ['extended_service_rates' => ['lines' => [$a, $b]]], 'quoteItems' => [$x, $y]]);
     invoiceEnrich($first);
     invoiceEnrich($second);
