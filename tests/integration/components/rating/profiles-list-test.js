@@ -3,7 +3,7 @@ import { render, click } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import { setupEngineRenderingTest, fixture } from 'dummy/tests/helpers/engine';
 
-module('Integration | Component | pricing/profiles-list', (hooks) => {
+module('Integration | Component | rating/profiles-list', (hooks) => {
     setupEngineRenderingTest(hooks);
 
     test('each profile shows its version, who saved it and its customers', async function (assert) {
@@ -11,7 +11,7 @@ module('Integration | Component | pricing/profiles-list', (hooks) => {
         this.opened = [];
         this.open = (key) => this.opened.push(key);
 
-        await render(hbs`<Pricing::ProfilesList @profiles={{this.profiles}} @onOpen={{this.open}} />`);
+        await render(hbs`<Rating::ProfilesList @profiles={{this.profiles}} @onOpen={{this.open}} />`);
 
         assert.dom('[data-test-profile="main"]').includesText('Main');
         assert.dom('[data-test-profile="main"]').includesText('USD');
@@ -27,16 +27,16 @@ module('Integration | Component | pricing/profiles-list', (hooks) => {
     test('with no profiles it says how to start', async function (assert) {
         this.profiles = [];
 
-        await render(hbs`<Pricing::ProfilesList @profiles={{this.profiles}} />`);
+        await render(hbs`<Rating::ProfilesList @profiles={{this.profiles}} />`);
 
-        assert.dom('[data-test-empty]').hasText('No profiles yet. Create one to start pricing orders.');
+        assert.dom('[data-test-empty]').hasText('No profiles yet. Create one to start rating orders.');
     });
 
     test('the page says prices are before tax, which a QuickBooks sync adds to Ledger invoices', async function (assert) {
         for (const profiles of [fixture('profiles').profiles, []]) {
             this.profiles = profiles;
 
-            await render(hbs`<Pricing::ProfilesList @profiles={{this.profiles}} />`);
+            await render(hbs`<Rating::ProfilesList @profiles={{this.profiles}} />`);
 
             assert.dom('[data-test-tax-notice]').includesText('Prices here are before tax');
             assert.dom('[data-test-tax-notice]').includesText('invoices sync both ways, QuickBooks is Primary and works out the tax');

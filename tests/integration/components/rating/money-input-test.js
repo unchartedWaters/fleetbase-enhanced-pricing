@@ -4,7 +4,7 @@ import { hbs } from 'ember-cli-htmlbars';
 import { setupEngineRenderingTest } from 'dummy/tests/helpers/engine';
 
 // A money field is typed in the profile currency's own decimals: whole yen, cents, or fils.
-module('Integration | Component | pricing/money-input', (hooks) => {
+module('Integration | Component | rating/money-input', (hooks) => {
     setupEngineRenderingTest(hooks);
 
     hooks.beforeEach(function () {
@@ -15,7 +15,7 @@ module('Integration | Component | pricing/money-input', (hooks) => {
     });
 
     test('dollars are saved as cents', async function (assert) {
-        await render(hbs`<Pricing::MoneyInput @value={{this.value}} @currency="USD" @onChange={{this.change}} @onError={{this.error}} />`);
+        await render(hbs`<Rating::MoneyInput @value={{this.value}} @currency="USD" @onChange={{this.change}} @onError={{this.error}} />`);
 
         await fillIn('input', '45.50');
 
@@ -25,7 +25,7 @@ module('Integration | Component | pricing/money-input', (hooks) => {
 
     test('yen are saved whole, and a decimal is refused', async function (assert) {
         this.value = 4500;
-        await render(hbs`<Pricing::MoneyInput @value={{this.value}} @currency="JPY" @onChange={{this.change}} @onError={{this.error}} />`);
+        await render(hbs`<Rating::MoneyInput @value={{this.value}} @currency="JPY" @onChange={{this.change}} @onError={{this.error}} />`);
         assert.dom('input').hasValue('4500');
 
         await fillIn('input', '1200');
@@ -40,7 +40,7 @@ module('Integration | Component | pricing/money-input', (hooks) => {
 
     test('dinars are saved as thousandths', async function (assert) {
         this.value = 1234;
-        await render(hbs`<Pricing::MoneyInput @value={{this.value}} @currency="KWD" @onChange={{this.change}} @onError={{this.error}} />`);
+        await render(hbs`<Rating::MoneyInput @value={{this.value}} @currency="KWD" @onChange={{this.change}} @onError={{this.error}} />`);
         assert.dom('input').hasValue('1.234');
 
         await fillIn('input', '2.5');
@@ -52,7 +52,7 @@ module('Integration | Component | pricing/money-input', (hooks) => {
     });
 
     test('percents are unchanged by the currency', async function (assert) {
-        await render(hbs`<Pricing::MoneyInput @value={{this.value}} @kind="percent" @currency="JPY" @onChange={{this.change}} @onError={{this.error}} />`);
+        await render(hbs`<Rating::MoneyInput @value={{this.value}} @kind="percent" @currency="JPY" @onChange={{this.change}} @onError={{this.error}} />`);
 
         await fillIn('input', '12.5');
 

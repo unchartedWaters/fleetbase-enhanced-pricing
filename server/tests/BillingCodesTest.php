@@ -1,7 +1,7 @@
 <?php
 
 use Fleetbase\ExtendedServiceRates\Models\RateListRow;
-use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
+use Fleetbase\ExtendedServiceRates\Rating\RatingFailed;
 use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
 use Fleetbase\ExtendedServiceRates\Tests\Support\BillingProfiles;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Database;
@@ -75,7 +75,7 @@ test('fees and subtotal fees still match the service line by product and keep th
         ->and($quote->lines[0]->billingCode)->toBe('R-NORTH');
 });
 
-test('a route with no billing code stops pricing', function (mixed $blank) {
+test('a route with no billing code stops rating', function (mixed $blank) {
     $row = Orders::ROW_1;
     if ($blank !== '__absent__') {
         $row['billing_code'] = $blank;
@@ -83,9 +83,9 @@ test('a route with no billing code stops pricing', function (mixed $blank) {
 
     Orders::price(['profile' => BillingProfiles::profile(), 'row' => $row]);
 })->with(['absent' => ['__absent__'], 'null' => [null], 'empty' => ['']])
-    ->throws(PricingFailed::class, 'extended-service-rates.pricing.missing-billing-code');
+    ->throws(RatingFailed::class, 'extended-service-rates.rating.missing-billing-code');
 
-test('a billing code that is not a code stops pricing', function (string $code) {
+test('a billing code that is not a code stops rating', function (string $code) {
     Orders::price(['profile' => BillingProfiles::profile(), 'row' => Orders::ROW_1 + ['billing_code' => $code]]);
 })->with([
     'space'         => ['R NORTH'],
@@ -94,19 +94,19 @@ test('a billing code that is not a code stops pricing', function (string $code) 
     'too long'      => [str_repeat('A', 65)],
     'markup'        => ['<b>R</b>'],
     'newline'       => ["R-NORTH\n"],
-])->throws(PricingFailed::class, 'extended-service-rates.pricing.billing-code-invalid');
+])->throws(RatingFailed::class, 'extended-service-rates.rating.billing-code-invalid');
 
-test('a billing code that is another product\'s code stops pricing, whatever its case', function (string $code) {
+test('a billing code that is another product\'s code stops rating, whatever its case', function (string $code) {
     Orders::price(['profile' => BillingProfiles::profile(), 'row' => Orders::ROW_1 + ['billing_code' => $code]]);
 })->with(['same case' => ['PEAK'], 'other case' => ['peak']])
-    ->throws(PricingFailed::class, 'extended-service-rates.pricing.billing-code-is-product');
+    ->throws(RatingFailed::class, 'extended-service-rates.rating.billing-code-is-product');
 
 test('a product whose code differs from the rate\'s own only in case is still another product', function () {
     $twin    = ['code' => 'tiered', 'name' => 'Lowercase twin'];
     $profile = Profiles::append(BillingProfiles::profile(), 'products', $twin);
 
     Orders::price(['profile' => $profile, 'row' => Orders::ROW_1 + ['billing_code' => 'tiered']]);
-})->throws(PricingFailed::class, 'extended-service-rates.pricing.billing-code-is-product');
+})->throws(RatingFailed::class, 'extended-service-rates.rating.billing-code-is-product');
 
 test('a billing code may be the service rate\'s own product code', function () {
     $row   = Orders::ROW_1 + ['billing_code' => 'TIERED'];
@@ -116,7 +116,7 @@ test('a billing code may be the service rate\'s own product code', function () {
 });
 
 test('lines with the same product, name and amount but different billing codes stay apart', function () {
-    $book = new Fleetbase\ExtendedServiceRates\Pricing\LineBook('USD');
+    $book = new Fleetbase\ExtendedServiceRates\Rating\LineBook('USD');
     $book->add([
         ['product' => 'P', 'billing_code' => 'A', 'name' => 'N', 'quantity' => 1, 'unit' => 100, 'source' => 's:1'],
         ['product' => 'P', 'billing_code' => 'B', 'name' => 'N', 'quantity' => 1, 'unit' => 100, 'source' => 's:2'],

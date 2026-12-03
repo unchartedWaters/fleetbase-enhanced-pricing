@@ -3,10 +3,10 @@
 namespace Fleetbase\ExtendedServiceRates\Tests\Support;
 
 use Fleetbase\ExtendedServiceRates\Models\Settings;
-use Fleetbase\ExtendedServiceRates\Orders\PricingSubject;
+use Fleetbase\ExtendedServiceRates\Orders\RatingSubject;
 
 /**
- * Pricing subjects and settings for the order pricer's tests.
+ * Rating subjects and settings for the order pricer's tests.
  */
 final class Subjects
 {
@@ -15,18 +15,18 @@ final class Subjects
         return Settings::createWith([
             'company_uuid'          => Database::company($company),
             'default_profile_uuid'  => $profileUuid,
-            'order_pricing_enabled' => $enabled,
+            'order_rating_enabled' => $enabled,
         ]);
     }
 
     /**
      * A subject priced by the example profile's distance rate unless $changes say otherwise.
      *
-     * @param array<string, mixed> $changes PricingSubject constructor arguments
+     * @param array<string, mixed> $changes RatingSubject constructor arguments
      */
-    public static function subject(string $company = 'a', array $changes = []): PricingSubject
+    public static function subject(string $company = 'a', array $changes = []): RatingSubject
     {
-        return new PricingSubject(...array_merge([
+        return new RatingSubject(...array_merge([
             'company'           => Database::company($company),
             'orderUuid'         => null,
             'customerUuid'      => null,

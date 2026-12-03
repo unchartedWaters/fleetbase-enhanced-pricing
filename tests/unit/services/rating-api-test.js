@@ -1,11 +1,11 @@
 import { module, test } from 'qunit';
 import { setupTest } from 'dummy/tests/helpers';
-import PricingApi from '@unchartedwaters/extended-service-rates-engine/services/pricing-api';
+import RatingApi from '@unchartedwaters/extended-service-rates-engine/services/rating-api';
 import Service from '@ember/service';
 
 // Every console call goes to the extension's own endpoints and keeps the server's refusal body,
 // which names why it refused (fetch's rawError drops the status).
-module('Unit | Service | pricing-api', (hooks) => {
+module('Unit | Service | rating-api', (hooks) => {
     setupTest(hooks);
 
     function api(owner, answer) {
@@ -30,9 +30,9 @@ module('Unit | Service | pricing-api', (hooks) => {
             }
         }
         owner.register('service:fetch', FetchStub);
-        owner.register('service:pricing-api', PricingApi);
+        owner.register('service:rating-api', RatingApi);
 
-        return { service: owner.lookup('service:pricing-api'), calls };
+        return { service: owner.lookup('service:rating-api'), calls };
     }
 
     test("calls go to the extension's namespace and keep refusal bodies", async function (assert) {
@@ -77,13 +77,13 @@ module('Unit | Service | pricing-api', (hooks) => {
         const { service, calls } = api(this.owner, () => Promise.resolve({}));
 
         await service.settings();
-        await service.saveSettings({ default_profile: null, order_pricing_enabled: false });
+        await service.saveSettings({ default_profile: null, order_rating_enabled: false });
 
         assert.deepEqual(
             calls.map((call) => [call.method, call.path, call.data]),
             [
                 ['get', 'admin/settings', {}],
-                ['put', 'admin/settings', { default_profile: null, order_pricing_enabled: false }],
+                ['put', 'admin/settings', { default_profile: null, order_rating_enabled: false }],
             ]
         );
     });

@@ -2,7 +2,7 @@
 
 namespace Fleetbase\ExtendedServiceRates\Tests\Support;
 
-use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
+use Fleetbase\ExtendedServiceRates\Rating\RatingFailed;
 use Fleetbase\ExtendedServiceRates\Profile\Problem;
 use Symfony\Component\Yaml\Yaml;
 
@@ -30,7 +30,7 @@ final class Messages
     public static function english(string $key, array $params): string
     {
         $all     = self::translations();
-        $section = str_starts_with($key, 'extended-service-rates.profile.') ? 'profile' : 'pricing';
+        $section = str_starts_with($key, 'extended-service-rates.profile.') ? 'profile' : 'rating';
         $name    = substr($key, strlen("extended-service-rates.$section."));
         $text    = $all[$section][$name] ?? null;
         expect($text)->toBeString("$key has no English text");
@@ -48,14 +48,14 @@ final class Messages
         return (string) $text;
     }
 
-    public static function failure(callable $price): PricingFailed
+    public static function failure(callable $price): RatingFailed
     {
         try {
             $price();
-        } catch (PricingFailed $failed) {
+        } catch (RatingFailed $failed) {
             return $failed;
         }
-        throw new \RuntimeException('Pricing did not stop.');
+        throw new \RuntimeException('Rating did not stop.');
     }
 
     /**

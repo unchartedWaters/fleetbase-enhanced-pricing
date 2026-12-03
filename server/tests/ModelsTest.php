@@ -82,7 +82,7 @@ test('a record cannot point at another company\'s parent', function (string $cla
     expect(fn () => $record->save())->toThrow(CrossCompanyReference::class);
 })->with([
     'customer to profile'       => ['customer', 'profile_uuid', 'profile'],
-    'rate list to customer'     => ['rateList', 'pricing_customer_uuid', 'customer'],
+    'rate list to customer'     => ['rateList', 'rating_customer_uuid', 'customer'],
     'row to rate list'          => ['row', 'rate_list_uuid', 'rateList'],
     'change to profile'         => ['change', 'profile_uuid', 'profile'],
 ]);
@@ -166,7 +166,7 @@ test('unique keys hold in the database', function (string $table, array $duplica
     'rate list label per customer' => ['extended_service_rates_rate_lists', [
         'uuid'                  => 'k2',
         'company_uuid'          => ['rateList', 'company_uuid'],
-        'pricing_customer_uuid' => ['customer', 'uuid'],
+        'rating_customer_uuid' => ['customer', 'uuid'],
         'label'                 => 'Main branch',
     ]],
     'row key per rate list and table' => ['extended_service_rates_rate_list_rows', [
@@ -204,7 +204,7 @@ test('cancelled changes never block their date', function () {
     expect(DatedChange::query()->count())->toBe(3);
 });
 
-test('deleting a company row removes every pricing row of that company only', function () {
+test('deleting a company row removes every rating row of that company only', function () {
     $a = Stores::everything('a');
     Stores::everything('b');
 

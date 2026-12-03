@@ -1,9 +1,9 @@
 import { module, test } from 'qunit';
-import { formatTime } from '@unchartedwaters/extended-service-rates-engine/helpers/pricing-time';
+import { formatTime } from '@unchartedwaters/extended-service-rates-engine/helpers/rating-time';
 
 // A saved time is shown on the person's own clock. The host console's Intl polyfill formats
 // every time as UTC, toLocaleString included, so the helper reads the clock from Date itself.
-module('Unit | Helper | pricing-time', () => {
+module('Unit | Helper | rating-time', () => {
     function local(date) {
         const pad = (number) => String(number).padStart(2, '0');
 

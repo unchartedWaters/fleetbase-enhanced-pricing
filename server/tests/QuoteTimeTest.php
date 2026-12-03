@@ -1,6 +1,6 @@
 <?php
 
-use Fleetbase\ExtendedServiceRates\Orders\PricingSubject;
+use Fleetbase\ExtendedServiceRates\Orders\RatingSubject;
 use Fleetbase\ExtendedServiceRates\Orders\QuotePricer;
 use Fleetbase\ExtendedServiceRates\Orders\QuoteSink;
 use Fleetbase\ExtendedServiceRates\Quotes\AppendExtendedQuote;
@@ -23,7 +23,7 @@ use Psr\Log\AbstractLogger;
 function quoteFakes(array $result): object
 {
     return new class($result) {
-        public ?PricingSubject $priced = null;
+        public ?RatingSubject $priced = null;
         public array $created          = [];
         public array $logs             = [];
         public QuotePricer $pricer;
@@ -38,7 +38,7 @@ function quoteFakes(array $result): object
                 {
                 }
 
-                public function price(PricingSubject $subject): array
+                public function price(RatingSubject $subject): array
                 {
                     $this->me->priced = $subject;
 
@@ -148,7 +148,7 @@ test('api resource collection, bare or wrapped, gets a public-shaped quote', fun
     'wrapped' => ['{"data":[{"id":"quote_a"}],"links":"keep"}', true],
 ]);
 
-test('service rates list gets the dropdown entry without pricing, only when order pricing is on', function (bool $enabled, int $count) {
+test('service rates list gets the dropdown entry without rating, only when order rating is on', function (bool $enabled, int $count) {
     Database::fresh();
     Database::seed();
     Subjects::settings('a', Stores::profile('a')->uuid, $enabled);
@@ -212,7 +212,7 @@ test('skipped, failed, thrown, unreadable and non-json answers stay as they were
     $request = quoteRequest($case === 'no company' ? [] : ['payload' => $case === 'payload id' ? 'payload_x' : []], $case === 'no company' ? null : 'company-1');
     if ($case === 'thrown') {
         $fakes->pricer = new class implements QuotePricer {
-            public function price(PricingSubject $subject): array
+            public function price(RatingSubject $subject): array
             {
                 throw new RuntimeException('boom');
             }

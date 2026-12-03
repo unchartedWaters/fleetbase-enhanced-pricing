@@ -5,7 +5,7 @@ import { setupEngineRenderingTest, fixture } from 'dummy/tests/helpers/engine';
 
 // Subtotal fees: each fee's value today, its upcoming changes, the customers a change won't
 // reach, and scheduling or cancelling a change to its global value.
-module('Integration | Component | pricing/subtotal-fees', (hooks) => {
+module('Integration | Component | rating/subtotal-fees', (hooks) => {
     setupEngineRenderingTest(hooks);
 
     hooks.beforeEach(function () {
@@ -26,7 +26,7 @@ module('Integration | Component | pricing/subtotal-fees', (hooks) => {
     });
 
     test('each fee shows its value today in its unit, and its upcoming changes', async function (assert) {
-        await render(hbs`<Pricing::SubtotalFees @schedule={{this.schedule}} @currency="USD" />`);
+        await render(hbs`<Rating::SubtotalFees @schedule={{this.schedule}} @currency="USD" />`);
 
         assert.dom('[data-test-fee="percent"] [data-test-current]').hasText('11%');
         assert.dom('[data-test-fee="flat_a"] [data-test-current]').hasText('$4.00');
@@ -35,14 +35,14 @@ module('Integration | Component | pricing/subtotal-fees', (hooks) => {
     });
 
     test("customers with their own value are named, since a change won't reach them", async function (assert) {
-        await render(hbs`<Pricing::SubtotalFees @schedule={{this.schedule}} @currency="USD" />`);
+        await render(hbs`<Rating::SubtotalFees @schedule={{this.schedule}} @currency="USD" />`);
 
         assert.dom('[data-test-fee="percent"] [data-test-overridden]').includesText('Customer a 1 (9%)');
         assert.dom('[data-test-fee="flat_a"] [data-test-overridden]').doesNotExist();
     });
 
     test('a percentage change is typed in percent and sent in basis points', async function (assert) {
-        await render(hbs`<Pricing::SubtotalFees @schedule={{this.schedule}} @currency="USD" @onSchedule={{this.add}} />`);
+        await render(hbs`<Rating::SubtotalFees @schedule={{this.schedule}} @currency="USD" @onSchedule={{this.add}} />`);
 
         await fillIn('[data-test-fee="percent"] [data-test-new-value] input', '31');
         assert.dom('[data-test-fee="percent"] [data-test-new-value]').includesText('3100 basis points');
@@ -53,7 +53,7 @@ module('Integration | Component | pricing/subtotal-fees', (hooks) => {
     });
 
     test('an amount change is typed in dollars and sent in cents', async function (assert) {
-        await render(hbs`<Pricing::SubtotalFees @schedule={{this.schedule}} @currency="USD" @onSchedule={{this.add}} />`);
+        await render(hbs`<Rating::SubtotalFees @schedule={{this.schedule}} @currency="USD" @onSchedule={{this.add}} />`);
 
         await fillIn('[data-test-fee="flat_a"] [data-test-new-value] input', '4.5');
         await fillIn('[data-test-fee="flat_a"] [data-test-new-date]', '2027-01-01');
@@ -63,7 +63,7 @@ module('Integration | Component | pricing/subtotal-fees', (hooks) => {
     });
 
     test("a value that is not a plain amount can't be scheduled", async function (assert) {
-        await render(hbs`<Pricing::SubtotalFees @schedule={{this.schedule}} @currency="USD" @onSchedule={{this.add}} />`);
+        await render(hbs`<Rating::SubtotalFees @schedule={{this.schedule}} @currency="USD" @onSchedule={{this.add}} />`);
 
         await fillIn('[data-test-fee="flat_a"] [data-test-new-value] input', '4.555');
         await fillIn('[data-test-fee="flat_a"] [data-test-new-date]', '2027-01-01');
@@ -80,7 +80,7 @@ module('Integration | Component | pricing/subtotal-fees', (hooks) => {
                       refused: 'large-change',
                       problems: [{ path: 'value', key: 'extended-service-rates.store.large-change', params: { path: 'subtotal_fees.percent.percentage', from: 1300, to: 31 } }],
                   });
-        await render(hbs`<Pricing::SubtotalFees @schedule={{this.schedule}} @currency="USD" @onSchedule={{this.add}} />`);
+        await render(hbs`<Rating::SubtotalFees @schedule={{this.schedule}} @currency="USD" @onSchedule={{this.add}} />`);
 
         await fillIn('[data-test-fee="percent"] [data-test-new-value] input', '0.31');
         await fillIn('[data-test-fee="percent"] [data-test-new-date]', '2027-01-01');
@@ -110,7 +110,7 @@ module('Integration | Component | pricing/subtotal-fees', (hooks) => {
                 refused: 'invalid',
                 problems: [{ path: 'effective_from', key: 'extended-service-rates.store.change-too-soon', params: { today: '2026-11-02' } }],
             });
-        await render(hbs`<Pricing::SubtotalFees @schedule={{this.schedule}} @currency="USD" @onSchedule={{this.add}} />`);
+        await render(hbs`<Rating::SubtotalFees @schedule={{this.schedule}} @currency="USD" @onSchedule={{this.add}} />`);
 
         await fillIn('[data-test-fee="percent"] [data-test-new-value] input', '12');
         await fillIn('[data-test-fee="percent"] [data-test-new-date]', '2026-11-02');
@@ -120,7 +120,7 @@ module('Integration | Component | pricing/subtotal-fees', (hooks) => {
     });
 
     test('an upcoming change can be cancelled after a confirm', async function (assert) {
-        await render(hbs`<Pricing::SubtotalFees @schedule={{this.schedule}} @currency="USD" @onCancel={{this.cancel}} />`);
+        await render(hbs`<Rating::SubtotalFees @schedule={{this.schedule}} @currency="USD" @onCancel={{this.cancel}} />`);
         const uuid = this.schedule.subtotal_fees[0].upcoming[0].uuid;
 
         await click(`[data-test-upcoming-change="${uuid}"] [data-test-cancel]`);
@@ -132,7 +132,7 @@ module('Integration | Component | pricing/subtotal-fees', (hooks) => {
 
     test('every stored change is listed with its state', async function (assert) {
         this.schedule.changes.push({ ...this.schedule.changes[0], uuid: 'x', path: 'fees.heavy.minimum', value: 100, state: 'stale' });
-        await render(hbs`<Pricing::SubtotalFees @schedule={{this.schedule}} @currency="USD" />`);
+        await render(hbs`<Rating::SubtotalFees @schedule={{this.schedule}} @currency="USD" />`);
 
         assert.dom('[data-test-change]').exists({ count: 2 });
         assert.dom('[data-test-change="x"]').includesText('fees.heavy.minimum');
@@ -142,13 +142,13 @@ module('Integration | Component | pricing/subtotal-fees', (hooks) => {
 
     test("a fee with no value today says it isn't set", async function (assert) {
         this.schedule.subtotal_fees[1].current = { value: null, effective_from: null };
-        await render(hbs`<Pricing::SubtotalFees @schedule={{this.schedule}} @currency="USD" />`);
+        await render(hbs`<Rating::SubtotalFees @schedule={{this.schedule}} @currency="USD" />`);
 
         assert.dom('[data-test-fee="flat_a"] [data-test-current]').hasText('Not set');
     });
 
     test('the list of dated changes names each fee and its new value', async function (assert) {
-        await render(hbs`<Pricing::SubtotalFees @schedule={{this.schedule}} @currency="USD" />`);
+        await render(hbs`<Rating::SubtotalFees @schedule={{this.schedule}} @currency="USD" />`);
 
         assert.dom('[data-test-changes] thead').includesText('New value');
         assert.dom('[data-test-changes] thead').doesNotIncludeText("Customer's value");

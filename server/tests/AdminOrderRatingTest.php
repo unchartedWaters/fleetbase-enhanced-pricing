@@ -1,9 +1,9 @@
 <?php
 
 use Fleetbase\ExtendedServiceRates\Admin\AdminRefused;
-use Fleetbase\ExtendedServiceRates\Admin\OrderPricings;
-use Fleetbase\ExtendedServiceRates\Http\Controllers\Internal\v1\OrderPricingController;
-use Fleetbase\ExtendedServiceRates\Models\OrderPricing;
+use Fleetbase\ExtendedServiceRates\Admin\OrderRatings;
+use Fleetbase\ExtendedServiceRates\Http\Controllers\Internal\v1\OrderRatingController;
+use Fleetbase\ExtendedServiceRates\Models\OrderRating;
 use Fleetbase\ExtendedServiceRates\Orders\FleetOpsOrderSource;
 use Fleetbase\ExtendedServiceRates\Orders\FleetOpsQuoteSink;
 use Fleetbase\ExtendedServiceRates\Orders\PriceOrder;
@@ -39,15 +39,15 @@ beforeEach(function () {
     Container::getInstance()->instance(PriceOrder::class, new PriceOrder(new FleetOpsOrderSource(), $this->pricer, $this->sink));
 });
 
-function pricingRow(string $status, array $fields = []): void
+function ratingRow(string $status, array $fields = []): void
 {
-    OrderPricing::query()->create(array_merge(
+    OrderRating::query()->create(array_merge(
         ['company_uuid' => Database::company('a'), 'order_uuid' => Database::order('a'), 'status' => $status],
         $fields,
     ));
 }
 
-function pricingRefusal(Closure $call): array
+function ratingRefusal(Closure $call): array
 {
     try {
         $call();
@@ -59,7 +59,7 @@ function pricingRefusal(Closure $call): array
 }
 
 test('an order never priced is none', function () {
-    expect((new OrderPricings($this->company))->show($this->order))->toBe([
+    expect((new OrderRatings($this->company))->show($this->order))->toBe([
         'order_uuid' => $this->order,
         'status'     => 'none',
         'quote'      => null,
@@ -71,9 +71,9 @@ test('an order never priced is none', function () {
 
 test('a priced order shows its quote amount in minor units, its profile and its source', function () {
     Capsule::table('service_quotes')->insert(['uuid' => 'q1', 'company_uuid' => $this->company, 'amount' => '5400', 'currency' => 'USD']);
-    pricingRow('priced', ['quote_uuid' => 'q1', 'profile_key' => 'main', 'profile_version' => 3, 'source' => ['default' => true]]);
+    ratingRow('priced', ['quote_uuid' => 'q1', 'profile_key' => 'main', 'profile_version' => 3, 'source' => ['default' => true]]);
 
-    $body = (new OrderPricings($this->company))->show($this->order);
+    $body = (new OrderRatings($this->company))->show($this->order);
 
     expect($body)->toBe([
         'order_uuid' => $this->order,
@@ -87,31 +87,31 @@ test('a priced order shows its quote amount in minor units, its profile and its 
 
 test('another company\'s quote is not shown', function () {
     Capsule::table('service_quotes')->insert(['uuid' => 'q1', 'company_uuid' => Database::company('b'), 'amount' => 1, 'currency' => 'USD']);
-    pricingRow('priced', ['quote_uuid' => 'q1', 'profile_key' => 'main', 'profile_version' => 3]);
+    ratingRow('priced', ['quote_uuid' => 'q1', 'profile_key' => 'main', 'profile_version' => 3]);
 
-    expect((new OrderPricings($this->company))->show($this->order)['quote'])->toBeNull();
+    expect((new OrderRatings($this->company))->show($this->order)['quote'])->toBeNull();
 });
 
 test('a failed order shows the stored problem and its parameters', function () {
-    pricingRow('failed', ['problem_key' => 'extended-service-rates.pricing.too-many-lines', 'problem_params' => ['max' => 50]]);
+    ratingRow('failed', ['problem_key' => 'extended-service-rates.rating.too-many-lines', 'problem_params' => ['max' => 50]]);
 
-    $body = (new OrderPricings($this->company))->show($this->order);
+    $body = (new OrderRatings($this->company))->show($this->order);
 
     expect($body['status'])->toBe('failed')
-        ->and($body['problem'])->toBe(['key' => 'extended-service-rates.pricing.too-many-lines', 'params' => ['max' => 50]])
+        ->and($body['problem'])->toBe(['key' => 'extended-service-rates.rating.too-many-lines', 'params' => ['max' => 50]])
         ->and($body['quote'])->toBeNull();
 });
 
 test('a failed order without parameters has none', function () {
-    pricingRow('failed', ['problem_key' => 'extended-service-rates.order.pricing-error']);
+    ratingRow('failed', ['problem_key' => 'extended-service-rates.order.rating-error']);
 
-    expect((new OrderPricings($this->company))->show($this->order)['problem']['params'])->toBe([]);
+    expect((new OrderRatings($this->company))->show($this->order)['problem']['params'])->toBe([]);
 });
 
 test('a skipped order names its reason, and every reason has English text', function (string $reason) {
-    pricingRow('skipped', ['problem_key' => $reason]);
+    ratingRow('skipped', ['problem_key' => $reason]);
 
-    $body = (new OrderPricings($this->company))->show($this->order);
+    $body = (new OrderRatings($this->company))->show($this->order);
 
     expect($body['status'])->toBe('skipped')
         ->and($body['problem'])->toBe(['key' => 'extended-service-rates.order.skipped.' . $reason, 'params' => []])
@@ -119,47 +119,47 @@ test('a skipped order names its reason, and every reason has English text', func
 })->with(['disabled', 'no-profile', 'already-purchased', 'unsupported-customer']);
 
 test('an order is found by its public id too', function () {
-    expect((new OrderPricings($this->company))->show('order_a')['order_uuid'])->toBe($this->order);
+    expect((new OrderRatings($this->company))->show('order_a')['order_uuid'])->toBe($this->order);
 });
 
 test('another company\'s order, or none, is not found', function () {
-    expect(pricingRefusal(fn () => (new OrderPricings(Database::company('b')))->show($this->order)))->toBe(['status' => 404, 'refused' => 'not-found'])
-        ->and(pricingRefusal(fn () => (new OrderPricings(Database::company('b')))->show('order_a'))['status'])->toBe(404)
-        ->and(pricingRefusal(fn () => (new OrderPricings($this->company))->retry('nope'))['status'])->toBe(404)
+    expect(ratingRefusal(fn () => (new OrderRatings(Database::company('b')))->show($this->order)))->toBe(['status' => 404, 'refused' => 'not-found'])
+        ->and(ratingRefusal(fn () => (new OrderRatings(Database::company('b')))->show('order_a'))['status'])->toBe(404)
+        ->and(ratingRefusal(fn () => (new OrderRatings($this->company))->retry('nope'))['status'])->toBe(404)
         ->and($this->pricer->calls)->toBe(0);
 });
 
 test('a retry prices the order once and shows the new status', function () {
-    pricingRow('failed', ['problem_key' => 'extended-service-rates.order.pricing-error']);
+    ratingRow('failed', ['problem_key' => 'extended-service-rates.order.rating-error']);
 
-    $body = (new OrderPricings($this->company))->retry($this->order);
+    $body = (new OrderRatings($this->company))->retry($this->order);
 
     expect($this->pricer->calls)->toBe(1)
         ->and($body['status'])->toBe('priced')
         ->and($body['quote']['amount'])->toBe(5400)
         ->and($body['profile'])->toBe(['key' => 'main', 'version' => 3])
         ->and($body['problem'])->toBeNull()
-        ->and(OrderPricing::query()->count())->toBe(1);
+        ->and(OrderRating::query()->count())->toBe(1);
 });
 
 test('a retry of an order never priced prices it', function () {
-    expect((new OrderPricings($this->company))->retry($this->order)['status'])->toBe('priced')
+    expect((new OrderRatings($this->company))->retry($this->order)['status'])->toBe('priced')
         ->and($this->pricer->calls)->toBe(1);
 });
 
 test('a retry that fails again shows the failure', function () {
-    $this->pricer = FleetOpsDoubles::pricer(static fn () => ['status' => 'failed', 'key' => 'extended-service-rates.pricing.too-many-lines', 'params' => ['max' => 50]]);
+    $this->pricer = FleetOpsDoubles::pricer(static fn () => ['status' => 'failed', 'key' => 'extended-service-rates.rating.too-many-lines', 'params' => ['max' => 50]]);
     Container::getInstance()->instance(PriceOrder::class, new PriceOrder(new FleetOpsOrderSource(), $this->pricer, $this->sink));
 
-    $body = (new OrderPricings($this->company))->retry($this->order);
+    $body = (new OrderRatings($this->company))->retry($this->order);
 
     expect($body['status'])->toBe('failed')->and($body['problem']['params'])->toBe(['max' => 50]);
 });
 
 test('a retry of a priced order is refused and prices nothing', function () {
-    (new OrderPricings($this->company))->retry($this->order);
+    (new OrderRatings($this->company))->retry($this->order);
 
-    $refusal = pricingRefusal(fn () => (new OrderPricings($this->company))->retry($this->order));
+    $refusal = ratingRefusal(fn () => (new OrderRatings($this->company))->retry($this->order));
 
     expect($refusal['status'])->toBe(422)
         ->and($refusal['problems'][0]['key'])->toBe('extended-service-rates.admin.order-already-priced')
@@ -172,10 +172,10 @@ test('with no company in the session the order is not found', function () {
     Container::getInstance()->instance('session', $session);
     Facade::setFacadeApplication(Container::getInstance());
     Facade::clearResolvedInstances();
-    $controller = new class extends OrderPricingController {
+    $controller = new class extends OrderRatingController {
         public function run(string $order): int
         {
-            return $this->respond(fn () => (new OrderPricings($this->company()))->show($order))->getStatusCode();
+            return $this->respond(fn () => (new OrderRatings($this->company()))->show($order))->getStatusCode();
         }
     };
 

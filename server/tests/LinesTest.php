@@ -1,6 +1,6 @@
 <?php
 
-use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
+use Fleetbase\ExtendedServiceRates\Rating\RatingFailed;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 
@@ -45,13 +45,13 @@ test('a $0 line is left off', function () {
     expect(Orders::lines($quote))->toBe([['TIERED', 'Tiered delivery', 1, 2700, 2700]]);
 });
 
-test('a line or a total above $1,000,000 stops pricing', function (int $first, int $count) {
+test('a line or a total above $1,000,000 stops rating', function (int $first, int $count) {
     Orders::price([
         'profile'  => $this->profile,
         'row'      => ['first' => $first, 'second' => $first, 'third' => $first] + Orders::ROW_1,
         'entities' => array_fill(0, $count, Orders::entity(5)),
     ]);
-})->throws(PricingFailed::class, 'extended-service-rates.pricing.amount-too-large')->with([
+})->throws(RatingFailed::class, 'extended-service-rates.rating.amount-too-large')->with([
     'one line'  => [100000000, 2],
     'the total' => [60000000, 2],
 ]);

@@ -1,7 +1,7 @@
 <?php
 
-use Fleetbase\ExtendedServiceRates\Pricing\ManualChargeInput;
-use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
+use Fleetbase\ExtendedServiceRates\Rating\ManualChargeInput;
+use Fleetbase\ExtendedServiceRates\Rating\RatingFailed;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 
@@ -104,11 +104,11 @@ test('a later subtotal fee sees an earlier one', function () {
     ]);
 });
 
-test('a missing percentage stops pricing, or is skipped', function () {
+test('a missing percentage stops rating, or is skipped', function () {
     $profile = ($this->with)($this->profile, 0, ['percentage' => null]);
 
     expect(fn () => Orders::price(['profile' => $profile]))
-        ->toThrow(PricingFailed::class, 'extended-service-rates.pricing.missing-amount');
+        ->toThrow(RatingFailed::class, 'extended-service-rates.rating.missing-amount');
 
     $skipping = Profiles::set($profile, 'subtotal_fees.0.if_missing', 'skip');
 

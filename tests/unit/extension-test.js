@@ -65,7 +65,7 @@ module('Unit | extension', (hooks) => {
         assert.strictEqual(calls[0][1].path, 'order-form/extended-service-rates-inputs');
     });
 
-    test('the pricing card is registered on the order details after-details registry', (assert) => {
+    test('the rating card is registered on the order details after-details registry', (assert) => {
         const calls = [];
         const menu = { registerHeaderMenuItem: () => {}, registerMenuItem: () => {} };
         const registry = { registerRenderableComponent: (name, component) => calls.push([name, component]) };
@@ -74,6 +74,6 @@ module('Unit | extension', (hooks) => {
         extension.setupExtension({ lookup: () => null }, universe);
 
         assert.strictEqual(calls[1][0], 'fleet-ops:component:order:details:after-details');
-        assert.strictEqual(calls[1][1].path, 'order-details/extended-service-rates-pricing');
+        assert.strictEqual(calls[1][1].path, 'order-details/extended-service-rates-rating');
     });
 });

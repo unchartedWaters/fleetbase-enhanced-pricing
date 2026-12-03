@@ -1793,7 +1793,7 @@ export default {
             "notes": [],
             "meta": {
                 "timezone": "UTC",
-                "pricing_date": "2027-03-06",
+                "rating_date": "2027-03-06",
                 "service_rate": "tiered",
                 "overrides": {
                     "subtotal_fees.percent.percentage": 900,
@@ -1808,7 +1808,7 @@ export default {
     },
     "failed": {
         "failed": {
-            "key": "extended-service-rates.pricing.no-entities",
+            "key": "extended-service-rates.rating.no-entities",
             "params": {
                 "customer": "Customer a 1",
                 "rate_list": "Main",

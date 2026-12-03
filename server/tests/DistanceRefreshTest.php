@@ -4,7 +4,7 @@ use Fleetbase\ExtendedServiceRates\Orders\DistanceRefresh;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Database;
 use Fleetbase\ExtendedServiceRates\Tests\Support\FleetOpsDoubles;
 
-// OrderReady carries only a preliminary distance; the accurate one is asked for before pricing.
+// OrderReady carries only a preliminary distance; the accurate one is asked for before rating.
 
 beforeEach(function () {
     Database::fresh();

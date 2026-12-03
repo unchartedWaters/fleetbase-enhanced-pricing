@@ -6,7 +6,7 @@ import ProfilesIndexRoute from '@unchartedwaters/extended-service-rates-engine/r
 import NewProfileRoute from '@unchartedwaters/extended-service-rates-engine/routes/new-profile';
 import { fixture } from 'dummy/tests/helpers/engine';
 
-// The routes load what each screen shows through the pricing API.
+// The routes load what each screen shows through the rating API.
 module('Unit | Route | console routes', (hooks) => {
     setupTest(hooks);
 
@@ -29,7 +29,7 @@ module('Unit | Route | console routes', (hooks) => {
                 return Promise.resolve(fixture('form'));
             }
         }
-        owner.register('service:pricing-api', ApiStub);
+        owner.register('service:rating-api', ApiStub);
 
         return asked;
     }
@@ -75,7 +75,7 @@ module('Unit | Route | console routes', (hooks) => {
     });
 
     test("the profiles page lists the company's profiles", async function (assert) {
-        api(this.owner, { 'admin/profiles': fixture('profiles'), 'admin/settings': { default_profile: 'main', order_pricing_enabled: false, profiles: [{ key: 'main', name: 'Main' }] } });
+        api(this.owner, { 'admin/profiles': fixture('profiles'), 'admin/settings': { default_profile: 'main', order_rating_enabled: false, profiles: [{ key: 'main', name: 'Main' }] } });
         this.owner.register('route:test-profiles', ProfilesIndexRoute);
 
         const model = await this.owner.lookup('route:test-profiles').model();

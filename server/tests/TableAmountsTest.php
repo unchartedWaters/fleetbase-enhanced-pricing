@@ -1,6 +1,6 @@
 <?php
 
-use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
+use Fleetbase\ExtendedServiceRates\Rating\RatingFailed;
 use Fleetbase\ExtendedServiceRates\Profile\ChangeValidator;
 use Fleetbase\ExtendedServiceRates\Profile\OverrideValidator;
 use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
@@ -61,7 +61,7 @@ test('a flat subtotal fee amount from a column', function () {
     expect(Orders::lines($quote)[1])->toBe(['FLAT_A', 'Flat subtotal fee A', 1, 1800, 1800]);
 });
 
-test('a blank cell stops pricing, or skips the fee when the fee says skip', function (string $missing, bool $stops) {
+test('a blank cell stops rating, or skips the fee when the fee says skip', function (string $missing, bool $stops) {
     $profile = Profiles::set($this->profile, 'fees.2.enabled', true);
     $profile = Profiles::set($profile, 'fees.2.amount', ['column' => 'separate_price', 'rate_structure' => 'rows']);
     $profile = Profiles::set($profile, 'fees.2.if_missing', $missing);
@@ -70,7 +70,7 @@ test('a blank cell stops pricing, or skips the fee when the fee says skip', func
     $price = fn () => ($this->price)($profile, ['row' => $row]);
 
     if ($stops) {
-        expect($price)->toThrow(PricingFailed::class, 'extended-service-rates.pricing.missing-row-amount');
+        expect($price)->toThrow(RatingFailed::class, 'extended-service-rates.rating.missing-row-amount');
     } else {
         expect($price()->total())->toBe(2700);
     }
@@ -79,7 +79,7 @@ test('a blank cell stops pricing, or skips the fee when the fee says skip', func
     'skip' => ['skip', false],
 ]);
 
-test('a row from another table stops pricing, or leaves the fee off', function (string $missing) {
+test('a row from another table stops rating, or leaves the fee off', function (string $missing) {
     $profile = Profiles::append($this->profile, 'rate_structures', [
         'key'     => 'other',
         'columns' => [['key' => 'code', 'type' => 'text', 'required' => true]],
@@ -96,7 +96,7 @@ test('a row from another table stops pricing, or leaves the fee off', function (
     ]);
 
     if ($missing === 'stop') {
-        expect($price)->toThrow(PricingFailed::class, 'extended-service-rates.pricing.row-from-other-table');
+        expect($price)->toThrow(RatingFailed::class, 'extended-service-rates.rating.row-from-other-table');
     } else {
         expect(array_column(Orders::lines($price()), 0))->not->toContain('PEAK');
     }
@@ -123,7 +123,7 @@ test('a column needs the order to have a rate list row', function () {
     $profile = Profiles::set($profile, 'fees.2.amount', $this->column);
 
     expect(fn () => ($this->price)($profile, ['service_rate' => 'distance', 'distance_meters' => 1000]))
-        ->toThrow(PricingFailed::class, 'extended-service-rates.pricing.row-from-other-table');
+        ->toThrow(RatingFailed::class, 'extended-service-rates.rating.row-from-other-table');
 });
 
 test('the checks name what a fee amount refers to', function (mixed $amount, array $expected) {

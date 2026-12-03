@@ -3,7 +3,7 @@ import { render, click, fillIn, triggerKeyEvent } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import { setupEngineRenderingTest, fixture } from 'dummy/tests/helpers/engine';
 
-module('Integration | Component | pricing/customers-list', (hooks) => {
+module('Integration | Component | rating/customers-list', (hooks) => {
     setupEngineRenderingTest(hooks);
 
     test('each customer shows its overrides, rate lists and whether it is stale', async function (assert) {
@@ -12,7 +12,7 @@ module('Integration | Component | pricing/customers-list', (hooks) => {
         this.opened = [];
         this.open = (uuid) => this.opened.push(uuid);
 
-        await render(hbs`<Pricing::CustomersList @page={{this.page}} @onOpen={{this.open}} />`);
+        await render(hbs`<Rating::CustomersList @page={{this.page}} @onOpen={{this.open}} />`);
 
         const [first, second] = this.page.customers;
         assert.dom(`[data-test-customer="${first.uuid}"]`).includesText('Customer a 1');
@@ -30,7 +30,7 @@ module('Integration | Component | pricing/customers-list', (hooks) => {
         this.page = fixture('customers');
         this.page.customers[0].uses_default = true;
 
-        await render(hbs`<Pricing::CustomersList @page={{this.page}} />`);
+        await render(hbs`<Rating::CustomersList @page={{this.page}} />`);
 
         const [first, second] = this.page.customers;
         assert.dom(`[data-test-customer="${first.uuid}"] [data-test-default-profile]`).hasText('Default profile');
@@ -42,7 +42,7 @@ module('Integration | Component | pricing/customers-list', (hooks) => {
         this.pages = [];
         this.go = (page) => this.pages.push(page);
 
-        await render(hbs`<Pricing::CustomersList @page={{this.page}} @onPage={{this.go}} />`);
+        await render(hbs`<Rating::CustomersList @page={{this.page}} @onPage={{this.go}} />`);
 
         assert.dom('[data-test-paging]').includesText('51–100 of 120');
         await click('[data-test-next]');
@@ -56,7 +56,7 @@ module('Integration | Component | pricing/customers-list', (hooks) => {
         this.changes = [];
         this.filter = (changes) => this.changes.push(changes);
 
-        await render(hbs`<Pricing::CustomersList @page={{this.page}} @onFilter={{this.filter}} @sort="name" />`);
+        await render(hbs`<Rating::CustomersList @page={{this.page}} @onFilter={{this.filter}} @sort="name" />`);
         await fillIn('[data-test-search]', ' ann ');
         // Typed, and Enter before the delay ends: it applies once, at once.
         this.element.querySelector('[data-test-search]').value = 'bob';
@@ -73,7 +73,7 @@ module('Integration | Component | pricing/customers-list', (hooks) => {
         this.pages = [];
         this.go = (page) => this.pages.push(page);
 
-        await render(hbs`<Pricing::CustomersList @page={{this.page}} @onPage={{this.go}} />`);
+        await render(hbs`<Rating::CustomersList @page={{this.page}} @onPage={{this.go}} />`);
 
         assert.dom('[data-test-past-end]').exists();
         assert.dom('[data-test-previous]').hasAttribute('aria-label', 'Previous page');
@@ -85,7 +85,7 @@ module('Integration | Component | pricing/customers-list', (hooks) => {
     test('no match for a filter says so, with no paging', async function (assert) {
         this.page = { customers: [], total: 0, page: 1, per_page: 50 };
 
-        await render(hbs`<Pricing::CustomersList @page={{this.page}} @query="zed" />`);
+        await render(hbs`<Rating::CustomersList @page={{this.page}} @query="zed" />`);
 
         assert.dom('[data-test-empty]').hasText('No customers match.');
         assert.dom('[data-test-paging]').doesNotExist();

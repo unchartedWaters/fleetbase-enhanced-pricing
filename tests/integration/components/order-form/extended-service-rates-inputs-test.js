@@ -23,7 +23,7 @@ module('Integration | Component | order-form/extended-service-rates-inputs', (ho
         this.calls = [];
         const test = this;
         this.owner.register(
-            'service:pricing-api',
+            'service:rating-api',
             class extends Service {
                 async orderFormOptions(customer) {
                     test.calls.push(customer);

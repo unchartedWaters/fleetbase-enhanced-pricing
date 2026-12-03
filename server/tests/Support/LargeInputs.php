@@ -2,10 +2,10 @@
 
 namespace Fleetbase\ExtendedServiceRates\Tests\Support;
 
-use Fleetbase\ExtendedServiceRates\Pricing\EntityInput;
+use Fleetbase\ExtendedServiceRates\Rating\EntityInput;
 
 /**
- * Inputs at the documented limits, for the tests that pricing stays correct and fast there.
+ * Inputs at the documented limits, for the tests that rating stays correct and fast there.
  */
 final class LargeInputs
 {

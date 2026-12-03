@@ -3,7 +3,7 @@
 use Fleetbase\ExtendedServiceRates\Admin\AdminRefused;
 use Fleetbase\ExtendedServiceRates\Admin\Charges;
 use Fleetbase\ExtendedServiceRates\Models\ManualCharge;
-use Fleetbase\ExtendedServiceRates\Pricing\ManualChargeInput;
+use Fleetbase\ExtendedServiceRates\Rating\ManualChargeInput;
 use Fleetbase\ExtendedServiceRates\Store\ChargeStore;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Database;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
@@ -116,7 +116,7 @@ test('the engine\'s rules refuse a charge at the field they are about', function
     $body = chargeRefusal(fn () => adminCharges()->add(Database::order('a'), zoned($input), null));
 
     expect($body['status'])->toBe(422)
-        ->and($body['problems'][0])->toMatchArray(['key' => "extended-service-rates.pricing.$key", 'path' => $path])
+        ->and($body['problems'][0])->toMatchArray(['key' => "extended-service-rates.rating.$key", 'path' => $path])
         ->and(ManualCharge::query()->count())->toBe(0);
 })->with([
     'an unknown charge'         => [['charge_key' => 'nope'], 'unknown-manual-charge', 'charge_key'],
@@ -139,12 +139,12 @@ test('a charge that is not offered to the customer is refused', function () {
     $body = chargeRefusal(fn () => adminCharges()->add(Database::order('a'), hourlyInput(), null));
 
     expect($body['problems'][0])->toMatchArray([
-        'key'  => 'extended-service-rates.pricing.manual-charge-not-offered',
+        'key'  => 'extended-service-rates.rating.manual-charge-not-offered',
         'path' => 'charge_key',
     ]);
 });
 
-test('a charge above the largest line amount is refused, as it would stop the order pricing', function () {
+test('a charge above the largest line amount is refused, as it would stop the order rating', function () {
     Stores::for()->saveCustomer(
         Database::customer('a'),
         Stores::profile(),
@@ -154,7 +154,7 @@ test('a charge above the largest line amount is refused, as it would stop the or
 
     $body = chargeRefusal(fn () => adminCharges()->add(Database::order('a'), hourlyInput('2'), null));
 
-    expect($body['problems'][0])->toMatchArray(['key' => 'extended-service-rates.pricing.amount-too-large', 'path' => 'amount']);
+    expect($body['problems'][0])->toMatchArray(['key' => 'extended-service-rates.rating.amount-too-large', 'path' => 'amount']);
 });
 
 test('a request with the wrong kind of value or too much text is refused', function (
@@ -210,7 +210,7 @@ test('an unknown order, another company\'s order and a deleted one are not found
     }],
 ]);
 
-test('the pricing date is the pickup\'s date in the timezone sent', function (string $zone, int $amount) {
+test('the rating date is the pickup\'s date in the timezone sent', function (string $zone, int $amount) {
     $profile = Stores::profile('a');
     Stores::customer('a', $profile);
     Stores::for('a')->addDatedChange($profile, 'manual_charges.hourly.amount', 9000, '2026-11-04');
@@ -248,7 +248,7 @@ test('without a timezone the profile\'s scheduling timezone is used, and a made-
         ->and(adminCharges()->add(Database::order('a'), $input + ['timezone' => 'America/Edmonton'], null)['amount'])->toBe(4200);
 
     $body = chargeRefusal(fn () => adminCharges()->add(Database::order('a'), $input + ['timezone' => 'EST'], null));
-    expect($body['problems'][0])->toMatchArray(['key' => 'extended-service-rates.pricing.timezone-invalid', 'path' => 'timezone']);
+    expect($body['problems'][0])->toMatchArray(['key' => 'extended-service-rates.rating.timezone-invalid', 'path' => 'timezone']);
 
     $body = chargeRefusal(fn () => adminCharges()->add(Database::order('a'), $input + ['timezone' => ['x']], null));
     expect($body['problems'][0])->toMatchArray(['key' => 'extended-service-rates.admin.field-invalid', 'path' => 'timezone'])
@@ -264,7 +264,7 @@ test('an order placed by a vendor takes no charge, even when its uuid is a price
     expect($body['problems'][0]['key'])->toBe('extended-service-rates.admin.order-not-priced');
 });
 
-test('an order whose customer is not set up for pricing takes no charge', function () {
+test('an order whose customer is not set up for rating takes no charge', function () {
     Stores::profile('a');
 
     $body = chargeRefusal(fn () => adminCharges()->add(Database::order('a'), hourlyInput(), null));

@@ -3,7 +3,7 @@
 use Fleetbase\ExtendedServiceRates\Models\Customer;
 use Fleetbase\ExtendedServiceRates\Models\RateList;
 use Fleetbase\ExtendedServiceRates\Models\RateListRow;
-use Fleetbase\ExtendedServiceRates\Pricing\ServiceFee;
+use Fleetbase\ExtendedServiceRates\Rating\ServiceFee;
 use Fleetbase\ExtendedServiceRates\Store\RowCheck;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Database;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
@@ -242,7 +242,7 @@ test('another company\'s rate list or customer is refused', function () {
 
     expect(fn () => Stores::for('a')->saveRows($rateList, 'rows', [['values' => Stores::row()]]))
         ->toThrow(Fleetbase\ExtendedServiceRates\Models\CrossCompanyReference::class)
-        ->and(fn () => Stores::for('a')->saveRateList(Customer::query()->findOrFail($rateList->pricing_customer_uuid), 'Other'))
+        ->and(fn () => Stores::for('a')->saveRateList(Customer::query()->findOrFail($rateList->rating_customer_uuid), 'Other'))
         ->toThrow(Fleetbase\ExtendedServiceRates\Models\CrossCompanyReference::class)
         ->and(fn () => Stores::for('a')->saveCustomer(Database::customer('a'), Stores::profile('b', null, 'b2')))
         ->toThrow(Fleetbase\ExtendedServiceRates\Models\CrossCompanyReference::class);
@@ -252,7 +252,7 @@ test('rows go only on a rate list the company has stored, whatever the rate list
     $rateList    = Stores::rateList('b');
     $forged      = new RateList([
         'company_uuid'          => Database::company('a'),
-        'pricing_customer_uuid' => Stores::customer('a')->uuid,
+        'rating_customer_uuid' => Stores::customer('a')->uuid,
     ]);
     $forged->uuid = $rateList->uuid;
 

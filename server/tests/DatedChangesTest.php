@@ -1,6 +1,6 @@
 <?php
 
-use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
+use Fleetbase\ExtendedServiceRates\Rating\RatingFailed;
 use Fleetbase\ExtendedServiceRates\Profile\ChangeValidator;
 use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
@@ -71,7 +71,7 @@ test('other values cannot change by date', function (array $change, string $key)
     'a missing field' => [['path' => 'fees.peak.amount', 'value' => 1], 'extended-service-rates.profile.missing-field'],
 ]);
 
-test('the latest change on or before the pricing date wins', function (string $pickup, int $total) {
+test('the latest change on or before the rating date wins', function (string $pickup, int $total) {
     $profile = Profiles::set(Profiles::example(), 'fees.2.weekdays', [3]);
     foreach ([0, 1, 2] as $index) {
         $profile = Profiles::set($profile, "subtotal_fees.$index.enabled", false);
@@ -106,16 +106,16 @@ test('a change takes effect at 00:00 in the pickup timezone', function (string $
     '00:30 on April 1 in Edmonton'                  => ['2027-04-01 06:30', 3051],
 ]);
 
-test('a change and an override that together break a check stop pricing', function () {
+test('a change and an override that together break a check stop rating', function () {
     Orders::price([
         'overrides' => ['subtotal_fees.percent.minimum' => 800],
         'changes'   => [['path' => 'subtotal_fees.percent.maximum', 'value' => 500, 'effective_from' => '2027-01-01']],
     ]);
-})->throws(PricingFailed::class, 'extended-service-rates.pricing.profile-invalid-for-order');
+})->throws(RatingFailed::class, 'extended-service-rates.rating.profile-invalid-for-order');
 
-test('pricing refuses changes that do not fit the profile', function () {
+test('rating refuses changes that do not fit the profile', function () {
     Orders::price(['changes' => [['path' => 'fees.peak.enabled', 'value' => false, 'effective_from' => '2027-01-01']]]);
-})->throws(PricingFailed::class, 'extended-service-rates.pricing.changes-invalid');
+})->throws(RatingFailed::class, 'extended-service-rates.rating.changes-invalid');
 
 test('the quote records the values that came from overrides and changes', function () {
     $quote = Orders::price([
@@ -129,7 +129,7 @@ test('the quote records the values that came from overrides and changes', functi
 
     expect($quote->meta)->toMatchArray([
         'timezone'     => 'UTC',
-        'pricing_date' => '2027-04-02',
+        'rating_date' => '2027-04-02',
         'service_rate' => 'tiered',
         'overrides'    => ['fees.extra_handling.amount' => 1000],
         'changes'      => ['subtotal_fees.percent.percentage' => '2027-04-01'],

@@ -5,7 +5,7 @@ import { setupEngineRenderingTest, fixture } from 'dummy/tests/helpers/engine';
 
 // The profile editor: every element of a profile in forms drawn from the server's field spec,
 // money in dollars and percents in percent, each save a new version built on the one opened.
-module('Integration | Component | pricing/profile-editor', (hooks) => {
+module('Integration | Component | rating/profile-editor', (hooks) => {
     setupEngineRenderingTest(hooks);
 
     hooks.beforeEach(function () {
@@ -32,7 +32,7 @@ module('Integration | Component | pricing/profile-editor', (hooks) => {
         return refusal;
     };
 
-    const editor = hbs`<Pricing::ProfileEditor @form={{this.form}} @profile={{this.profile}} @definition={{this.definition}} @builtOn={{2}} @onSave={{this.save}} @onOpenNewer={{this.openNewer}} />`;
+    const editor = hbs`<Rating::ProfileEditor @form={{this.form}} @profile={{this.profile}} @definition={{this.definition}} @builtOn={{2}} @onSave={{this.save}} @onOpenNewer={{this.openNewer}} />`;
 
     test('every section is listed and each shows its elements', async function (assert) {
         await render(editor);
@@ -315,7 +315,7 @@ module('Integration | Component | pricing/profile-editor', (hooks) => {
 
     test('a new profile takes its key and name, and its currency and unit', async function (assert) {
         this.blank = { currency: 'CAD', distance_unit: 'km', products: [], entity_types: [], service_rates: [] };
-        await render(hbs`<Pricing::ProfileEditor @form={{this.form}} @definition={{this.blank}} @isNew={{true}} @onSave={{this.save}} />`);
+        await render(hbs`<Rating::ProfileEditor @form={{this.form}} @definition={{this.blank}} @isNew={{true}} @onSave={{this.save}} />`);
 
         await fillIn('[data-test-new-key]', 'courier');
         await fillIn('[data-test-new-name]', 'Courier');
@@ -330,7 +330,7 @@ module('Integration | Component | pricing/profile-editor', (hooks) => {
 
     test('the new profile inputs sit under the section title, with a code that follows the name', async function (assert) {
         this.blank = { currency: 'CAD', distance_unit: 'km', products: [], entity_types: [], service_rates: [] };
-        await render(hbs`<Pricing::ProfileEditor @form={{this.form}} @definition={{this.blank}} @isNew={{true}} @onSave={{this.save}} />`);
+        await render(hbs`<Rating::ProfileEditor @form={{this.form}} @definition={{this.blank}} @isNew={{true}} @onSave={{this.save}} />`);
 
         const title = this.element.querySelector('h2');
         const key = this.element.querySelector('[data-test-new-key]');
@@ -369,7 +369,7 @@ module('Integration | Component | pricing/profile-editor', (hooks) => {
 
     test('currency and timezone are picked from a searchable list and an unlisted value is flagged', async function (assert) {
         this.blank = { currency: null, scheduling_timezone: null, distance_unit: 'km', products: [], entity_types: [], service_rates: [] };
-        await render(hbs`<Pricing::ProfileEditor @form={{this.form}} @definition={{this.blank}} @isNew={{true}} @onSave={{this.save}} />`);
+        await render(hbs`<Rating::ProfileEditor @form={{this.form}} @definition={{this.blank}} @isNew={{true}} @onSave={{this.save}} />`);
         await fillIn('[data-test-new-key]', 'courier');
         await fillIn('[data-test-new-name]', 'Courier');
 
@@ -414,7 +414,7 @@ module('Integration | Component | pricing/profile-editor', (hooks) => {
     });
 
     test('a version can be read without editing it', async function (assert) {
-        await render(hbs`<Pricing::ProfileEditor @form={{this.form}} @profile={{this.profile}} @definition={{this.definition}} @readOnly={{true}} />`);
+        await render(hbs`<Rating::ProfileEditor @form={{this.form}} @profile={{this.profile}} @definition={{this.definition}} @readOnly={{true}} />`);
         await click('[data-test-section="fees"]');
 
         assert.dom('[data-test-save]').doesNotExist();
@@ -453,7 +453,7 @@ module('Integration | Component | pricing/profile-editor', (hooks) => {
             },
         };
     }
-    const filling = hbs`<Pricing::ProfileEditor @form={{this.form}} @profile={{this.profile}} @definition={{this.definition}} @builtOn={{2}} @calendars={{this.calendars}} @onSave={{this.save}} @onOpenNewer={{this.openNewer}} />`;
+    const filling = hbs`<Rating::ProfileEditor @form={{this.form}} @profile={{this.profile}} @definition={{this.definition}} @builtOn={{2}} @calendars={{this.calendars}} @onSave={{this.save}} @onOpenNewer={{this.openNewer}} />`;
     const quebec = () =>
         Promise.resolve({
             country: 'CA',
@@ -587,7 +587,7 @@ module('Integration | Component | pricing/profile-editor', (hooks) => {
         assert.dom('[data-test-fill-open]').doesNotExist();
         calendars(this, quebec);
         await render(
-            hbs`<Pricing::ProfileEditor @form={{this.form}} @profile={{this.profile}} @definition={{this.definition}} @builtOn={{2}} @readOnly={{true}} @calendars={{this.calendars}} />`
+            hbs`<Rating::ProfileEditor @form={{this.form}} @profile={{this.profile}} @definition={{this.definition}} @builtOn={{2}} @readOnly={{true}} @calendars={{this.calendars}} />`
         );
         await click('[data-test-section="holiday_lists"]');
 
@@ -598,7 +598,7 @@ module('Integration | Component | pricing/profile-editor', (hooks) => {
         this.dirty = [];
         this.onDirty = (dirty) => this.dirty.push(dirty);
         await render(
-            hbs`<Pricing::ProfileEditor @form={{this.form}} @profile={{this.profile}} @definition={{this.definition}} @builtOn={{2}} @onSave={{this.save}} @onDirty={{this.onDirty}} />`
+            hbs`<Rating::ProfileEditor @form={{this.form}} @profile={{this.profile}} @definition={{this.definition}} @builtOn={{2}} @onSave={{this.save}} @onDirty={{this.onDirty}} />`
         );
 
         await fillIn('[data-test-field="scheduling_timezone"] input', 'America/Edmonton');
@@ -673,7 +673,7 @@ module('Integration | Component | pricing/profile-editor', (hooks) => {
         this.dirty = [];
         this.onDirty = (dirty) => this.dirty.push(dirty);
         this.blank = { currency: 'CAD', distance_unit: 'km' };
-        await render(hbs`<Pricing::ProfileEditor @form={{this.form}} @definition={{this.blank}} @isNew={{true}} @onSave={{this.save}} @onDirty={{this.onDirty}} />`);
+        await render(hbs`<Rating::ProfileEditor @form={{this.form}} @definition={{this.blank}} @isNew={{true}} @onSave={{this.save}} @onDirty={{this.onDirty}} />`);
 
         await fillIn('[data-test-new-key]', 'courier');
 

@@ -5,7 +5,7 @@ import { setupEngineRenderingTest, fixture } from 'dummy/tests/helpers/engine';
 
 // The quote preview: a sample order priced by the real engine for a customer, or for the
 // profile's own values, saving nothing.
-module('Integration | Component | pricing/quote-preview', (hooks) => {
+module('Integration | Component | rating/quote-preview', (hooks) => {
     setupEngineRenderingTest(hooks);
 
     hooks.beforeEach(function () {
@@ -38,7 +38,7 @@ module('Integration | Component | pricing/quote-preview', (hooks) => {
 
     test('the order is sent as the server takes it', async function (assert) {
         await render(
-            hbs`<Pricing::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onLoadCustomer={{this.loadCustomer}} @onPrice={{this.price}} />`
+            hbs`<Rating::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onLoadCustomer={{this.loadCustomer}} @onPrice={{this.price}} />`
         );
         await fillOrder(this);
         await click('[data-test-price]');
@@ -68,7 +68,7 @@ module('Integration | Component | pricing/quote-preview', (hooks) => {
         };
         try {
             await render(
-                hbs`<Pricing::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onLoadCustomer={{this.loadCustomer}} @onPrice={{this.price}} />`
+                hbs`<Rating::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onLoadCustomer={{this.loadCustomer}} @onPrice={{this.price}} />`
             );
             await fillOrder(this);
             await fillIn('[data-test-pickup-time]', '22:30');
@@ -85,7 +85,7 @@ module('Integration | Component | pricing/quote-preview', (hooks) => {
 
     test('the quote shows each line and the total in the profile currency', async function (assert) {
         await render(
-            hbs`<Pricing::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onLoadCustomer={{this.loadCustomer}} @onPrice={{this.price}} />`
+            hbs`<Rating::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onLoadCustomer={{this.loadCustomer}} @onPrice={{this.price}} />`
         );
         await fillOrder(this);
         await click('[data-test-price]');
@@ -103,7 +103,7 @@ module('Integration | Component | pricing/quote-preview', (hooks) => {
         answer.quote.lines[0].billing_code = 'R-NORTH';
         this.answer = () => Promise.resolve(answer);
         await render(
-            hbs`<Pricing::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onLoadCustomer={{this.loadCustomer}} @onPrice={{this.price}} />`
+            hbs`<Rating::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onLoadCustomer={{this.loadCustomer}} @onPrice={{this.price}} />`
         );
         await fillOrder(this);
         await click('[data-test-price]');
@@ -114,7 +114,7 @@ module('Integration | Component | pricing/quote-preview', (hooks) => {
 
     test("without a customer the profile's own values are priced", async function (assert) {
         await render(
-            hbs`<Pricing::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onLoadCustomer={{this.loadCustomer}} @onPrice={{this.price}} />`
+            hbs`<Rating::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onLoadCustomer={{this.loadCustomer}} @onPrice={{this.price}} />`
         );
         await select('[data-test-service-rate]', 'distance');
         await fillIn('[data-test-distance]', '12.5');
@@ -128,10 +128,10 @@ module('Integration | Component | pricing/quote-preview', (hooks) => {
         assert.dom('[data-test-row-select]').doesNotExist('no rate list without a customer');
     });
 
-    test('a pricing failure is shown in words', async function (assert) {
+    test('a rating failure is shown in words', async function (assert) {
         this.answer = () => Promise.resolve(fixture('failed'));
         await render(
-            hbs`<Pricing::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onLoadCustomer={{this.loadCustomer}} @onPrice={{this.price}} />`
+            hbs`<Rating::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onLoadCustomer={{this.loadCustomer}} @onPrice={{this.price}} />`
         );
         await fillOrder(this);
         await click('[data-test-price]');
@@ -149,7 +149,7 @@ module('Integration | Component | pricing/quote-preview', (hooks) => {
                 skipped_changes: [{ path: 'fees.heavy.minimum', effective_from: '2026-12-01' }],
             });
         await render(
-            hbs`<Pricing::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onLoadCustomer={{this.loadCustomer}} @onPrice={{this.price}} />`
+            hbs`<Rating::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onLoadCustomer={{this.loadCustomer}} @onPrice={{this.price}} />`
         );
         await fillOrder(this);
         await click('[data-test-price]');
@@ -161,7 +161,7 @@ module('Integration | Component | pricing/quote-preview', (hooks) => {
     test('a refused request shows each problem with its field', async function (assert) {
         this.answer = () => Promise.reject({ refused: 'invalid', problems: [{ path: 'pickup_at', key: 'extended-service-rates.admin.field-invalid', params: {} }] });
         await render(
-            hbs`<Pricing::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onLoadCustomer={{this.loadCustomer}} @onPrice={{this.price}} />`
+            hbs`<Rating::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onLoadCustomer={{this.loadCustomer}} @onPrice={{this.price}} />`
         );
         await fillOrder(this);
         await click('[data-test-price]');
@@ -172,7 +172,7 @@ module('Integration | Component | pricing/quote-preview', (hooks) => {
     test('a customer opened from its page is chosen, with its rows', async function (assert) {
         this.initial = this.customers[0].uuid;
         await render(
-            hbs`<Pricing::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @initialCustomer={{this.initial}} @onLoadCustomer={{this.loadCustomer}} @onPrice={{this.price}} />`
+            hbs`<Rating::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @initialCustomer={{this.initial}} @onLoadCustomer={{this.loadCustomer}} @onPrice={{this.price}} />`
         );
         await select('[data-test-service-rate]', 'tiered');
 
@@ -180,7 +180,7 @@ module('Integration | Component | pricing/quote-preview', (hooks) => {
         assert.dom('[data-test-row-select] option').exists({ count: 3 }, 'none and the two rows');
     });
 
-    const preview = hbs`<Pricing::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onLoadCustomer={{this.loadCustomer}} @onPrice={{this.price}} />`;
+    const preview = hbs`<Rating::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onLoadCustomer={{this.loadCustomer}} @onPrice={{this.price}} />`;
 
     test('a weight is typed into the same field, one key at a time', async function (assert) {
         await render(preview);
@@ -211,7 +211,7 @@ module('Integration | Component | pricing/quote-preview', (hooks) => {
     test("a new entity's weight unit is the unit of the profile's first parcel fee", async function (assert) {
         this.definition = { ...this.definition, fees: this.definition.fees.map((fee) => (fee.kind === 'parcel' ? { ...fee, unit: 'lb' } : fee)) };
 
-        await render(hbs`<Pricing::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onPrice={{this.price}} />`);
+        await render(hbs`<Rating::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onPrice={{this.price}} />`);
         await click('[data-test-add-entity]');
 
         assert.dom('[data-test-entity="0"] select[aria-label="Weight unit"]').hasValue('lb');
@@ -227,7 +227,7 @@ module('Integration | Component | pricing/quote-preview', (hooks) => {
         };
 
         await render(
-            hbs`<Pricing::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onSearchCustomers={{this.search}} @onLoadCustomer={{this.loadCustomer}} @onPrice={{this.price}} />`
+            hbs`<Rating::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onSearchCustomers={{this.search}} @onLoadCustomer={{this.loadCustomer}} @onPrice={{this.price}} />`
         );
         await fillIn('[data-test-customer-search]', 'far');
         await select('[data-test-customer-select]', 'far');

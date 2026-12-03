@@ -1,6 +1,6 @@
 <?php
 
-use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
+use Fleetbase\ExtendedServiceRates\Rating\RatingFailed;
 use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
@@ -68,7 +68,7 @@ test('the fee takes its minimum and maximum like every fee', function () {
 
 test('an order without a distance stops with a message naming the fee', function () {
     Orders::price(['profile' => ($this->premium)([])]);
-})->throws(PricingFailed::class, 'extended-service-rates.pricing.distance-required');
+})->throws(RatingFailed::class, 'extended-service-rates.rating.distance-required');
 
 test('a distance of zero is a distance: the fee makes no line', function () {
     $quote = Orders::price(['profile' => ($this->premium)([]), 'distance_meters' => 0]);
@@ -85,7 +85,7 @@ test('if_missing skip leaves the fee off when the order has no distance', functi
 test('if_missing stop, the default, stops an order without a distance', function (array $fields) {
     Orders::price(['profile' => ($this->premium)($fields)]);
 })->with(['default' => [[]], 'stop' => [['if_missing' => 'stop']]])
-    ->throws(PricingFailed::class, 'extended-service-rates.pricing.distance-required');
+    ->throws(RatingFailed::class, 'extended-service-rates.rating.distance-required');
 
 test('the profile checks the distance fee\'s if_missing', function () {
     $profile = ($this->premium)(['if_missing' => 'later']);

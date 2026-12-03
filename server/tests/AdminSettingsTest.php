@@ -23,19 +23,19 @@ test('a company with no settings has no default, orders off, and its profiles to
 
     expect(adminSettings()->show())->toBe([
         'default_profile'       => null,
-        'order_pricing_enabled' => false,
+        'order_rating_enabled' => false,
         'profiles'              => [['key' => 'main', 'name' => 'Main']],
     ]);
 });
 
-test('saving sets the default, then enables pricing, and keeps what is not sent', function () {
+test('saving sets the default, then enables rating, and keeps what is not sent', function () {
     Stores::profile('a');
 
     $first  = adminSettings()->save(['default_profile' => 'main']);
-    $second = adminSettings()->save(['order_pricing_enabled' => true]);
+    $second = adminSettings()->save(['order_rating_enabled' => true]);
 
-    expect($first['default_profile'])->toBe('main')->and($first['order_pricing_enabled'])->toBeFalse()
-        ->and($second)->toMatchArray(['default_profile' => 'main', 'order_pricing_enabled' => true])
+    expect($first['default_profile'])->toBe('main')->and($first['order_rating_enabled'])->toBeFalse()
+        ->and($second)->toMatchArray(['default_profile' => 'main', 'order_rating_enabled' => true])
         ->and(Stored::ofCompany(Database::company('a'))->count())->toBe(1);
 });
 
@@ -48,21 +48,21 @@ test('the default must be one of the company\'s profiles', function () {
     }
 });
 
-test('pricing orders needs a default profile, now and later', function () {
+test('rating orders needs a default profile, now and later', function () {
     Stores::profile('a');
 
-    $now = adminRefusal(fn () => adminSettings()->save(['order_pricing_enabled' => true]));
-    adminSettings()->save(['default_profile' => 'main', 'order_pricing_enabled' => true]);
+    $now = adminRefusal(fn () => adminSettings()->save(['order_rating_enabled' => true]));
+    adminSettings()->save(['default_profile' => 'main', 'order_rating_enabled' => true]);
     $later = adminRefusal(fn () => adminSettings()->save(['default_profile' => null]));
-    $bad   = adminRefusal(fn () => adminSettings()->save(['order_pricing_enabled' => 'yes']));
+    $bad   = adminRefusal(fn () => adminSettings()->save(['order_rating_enabled' => 'yes']));
 
-    expect($now['problems'][0]['key'])->toBe('extended-service-rates.admin.order-pricing-needs-default')
-        ->and($later['problems'][0]['key'])->toBe('extended-service-rates.admin.order-pricing-needs-default')
-        ->and($bad['problems'][0]['path'])->toBe('order_pricing_enabled')
+    expect($now['problems'][0]['key'])->toBe('extended-service-rates.admin.order-rating-needs-default')
+        ->and($later['problems'][0]['key'])->toBe('extended-service-rates.admin.order-rating-needs-default')
+        ->and($bad['problems'][0]['path'])->toBe('order_rating_enabled')
         ->and(adminSettings()->show()['default_profile'])->toBe('main');
 });
 
-test('the default can be cleared while pricing is off', function () {
+test('the default can be cleared while rating is off', function () {
     Stores::profile('a');
     adminSettings()->save(['default_profile' => 'main']);
 

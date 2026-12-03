@@ -9,7 +9,7 @@ use Fleetbase\ExtendedServiceRates\Models\Profile;
 use Fleetbase\ExtendedServiceRates\Models\ProfileVersion;
 use Fleetbase\ExtendedServiceRates\Models\RateList;
 use Fleetbase\ExtendedServiceRates\Models\RateListRow;
-use Fleetbase\ExtendedServiceRates\Store\PricingStore;
+use Fleetbase\ExtendedServiceRates\Store\RatingStore;
 use Fleetbase\ExtendedServiceRates\Store\StoreRefused;
 
 /**
@@ -20,9 +20,9 @@ final class Stores
 {
     public const NOW = '2026-11-02T12:00:00Z';
 
-    public static function for(string $company = 'a', string $now = self::NOW): PricingStore
+    public static function for(string $company = 'a', string $now = self::NOW): RatingStore
     {
-        return new PricingStore(
+        return new RatingStore(
             Database::company($company),
             static fn (): \DateTimeImmutable => new \DateTimeImmutable($now),
         );

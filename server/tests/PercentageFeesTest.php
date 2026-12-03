@@ -1,6 +1,6 @@
 <?php
 
-use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
+use Fleetbase\ExtendedServiceRates\Rating\RatingFailed;
 use Fleetbase\ExtendedServiceRates\Profile\OverrideValidator;
 use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
@@ -71,11 +71,11 @@ test('an additional fee as a percentage when its attribute is on', function () {
         ->and($off->lines)->toHaveCount(1);
 });
 
-test('a percentage fee with no percentage stops pricing, or is left off when it says skip', function (string $missing) {
+test('a percentage fee with no percentage stops rating, or is left off when it says skip', function (string $missing) {
     $price = fn () => ($this->peak)(['percentage' => null, 'if_missing' => $missing]);
 
     if ($missing === 'stop') {
-        expect($price)->toThrow(PricingFailed::class, 'extended-service-rates.pricing.missing-amount');
+        expect($price)->toThrow(RatingFailed::class, 'extended-service-rates.rating.missing-amount');
     } else {
         expect($price()->lines)->toHaveCount(1);
     }

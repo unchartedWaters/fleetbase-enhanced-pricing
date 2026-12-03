@@ -3,7 +3,7 @@ import { render, click } from '@ember/test-helpers';
 import { hbs } from 'ember-cli-htmlbars';
 import { setupEngineRenderingTest, fixture } from 'dummy/tests/helpers/engine';
 
-module('Integration | Component | pricing/profile-versions', (hooks) => {
+module('Integration | Component | rating/profile-versions', (hooks) => {
     setupEngineRenderingTest(hooks);
 
     test('every version is listed newest first, the current one marked', async function (assert) {
@@ -11,7 +11,7 @@ module('Integration | Component | pricing/profile-versions', (hooks) => {
         this.viewed = [];
         this.view = (number) => this.viewed.push(number);
 
-        await render(hbs`<Pricing::ProfileVersions @profile={{this.profile}} @onView={{this.view}} />`);
+        await render(hbs`<Rating::ProfileVersions @profile={{this.profile}} @onView={{this.view}} />`);
 
         assert.dom('[data-test-version-row]').exists({ count: 2 });
         assert.dom('[data-test-version-row="2"]').includesText('Current');

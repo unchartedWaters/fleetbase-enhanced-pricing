@@ -1,14 +1,14 @@
 <?php
 
-use Fleetbase\ExtendedServiceRates\Pricing\EntityInput;
-use Fleetbase\ExtendedServiceRates\Pricing\PricingEngine;
-use Fleetbase\ExtendedServiceRates\Pricing\PricingRequest;
+use Fleetbase\ExtendedServiceRates\Rating\EntityInput;
+use Fleetbase\ExtendedServiceRates\Rating\RatingEngine;
+use Fleetbase\ExtendedServiceRates\Rating\RatingRequest;
 use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Docs;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 
-test('the pricing engine example prices as the guide shows', function () {
-    $request = new PricingRequest(
+test('the rating engine example prices as the guide shows', function () {
+    $request = new RatingRequest(
         profile: Profiles::example(),
         serviceRate: 'distance',
         pickupAt: new DateTimeImmutable('2027-03-03T15:00:00Z'),
@@ -17,8 +17,8 @@ test('the pricing engine example prices as the guide shows', function () {
         distanceMeters: 7000,
     );
 
-    expect((new PricingEngine())->price($request)->toArray())
-        ->toBe(Docs::jsonAfter('docs/pricing-engine.md', 'example-quote'));
+    expect((new RatingEngine())->price($request)->toArray())
+        ->toBe(Docs::jsonAfter('docs/rating-engine.md', 'example-quote'));
 });
 
 test('the example profile the docs link to has no problems', function () {
@@ -49,7 +49,7 @@ test('no user-facing text uses the old product names', function () {
     );
 
     foreach ($texts as $text) {
-        expect($text)->not->toMatch('/Enhanced (Pricing|Rates)/i');
+        expect($text)->not->toMatch('/Enhanced (Rating|Rates)/i');
     }
 });
 
@@ -57,15 +57,15 @@ test('the console menu is titled Extended Service Rates', function () {
     $menu = Docs::text('addon/extension.js');
 
     expect($menu)->toMatch("/\\n\\s+title: 'Extended Service Rates',/")
-        ->and($menu)->not->toMatch("/title: 'Pricing/");
+        ->and($menu)->not->toMatch("/title: 'Rating/");
 });
 
-test('the translations call the profile method a rate method, and keep Pricing out of the product name', function () {
+test('the translations call the profile method a rate method, and keep Rating out of the product name', function () {
     $yaml = Docs::text('translations/en-us.yaml');
 
     expect($yaml)->toMatch('/service_rate: "Rate method"/')
         ->and($yaml)->not->toMatch('/: "[^"]*[Pp]ricing profile/')
-        ->and($yaml)->not->toMatch('/title: "Pricing"/');
+        ->and($yaml)->not->toMatch('/title: "Rating"/');
 });
 
 test('the overview explains how it fits with Service Rates', function () {

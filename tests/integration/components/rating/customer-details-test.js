@@ -4,13 +4,13 @@ import Service from '@ember/service';
 import { hbs } from 'ember-cli-htmlbars';
 import { setupEngineRenderingTest, fixture } from 'dummy/tests/helpers/engine';
 
-module('Integration | Component | pricing/customer-details', (hooks) => {
+module('Integration | Component | rating/customer-details', (hooks) => {
     setupEngineRenderingTest(hooks);
 
     test("each override is shown in its unit next to the profile's value", async function (assert) {
         this.customer = fixture('customer');
 
-        await render(hbs`<Pricing::CustomerDetails @customer={{this.customer}} />`);
+        await render(hbs`<Rating::CustomerDetails @customer={{this.customer}} />`);
 
         assert.dom('[data-test-override="subtotal_fees.percent.percentage"] [data-test-value]').hasText('9%');
         assert.dom('[data-test-override="subtotal_fees.percent.percentage"] [data-test-default]').hasText('11%');
@@ -21,7 +21,7 @@ module('Integration | Component | pricing/customer-details', (hooks) => {
     test('a customer on the default profile says so and has no profile', async function (assert) {
         this.customer = { ...fixture('customer'), uses_default: true, profile: null, overrides: [], rate_lists: [] };
 
-        await render(hbs`<Pricing::CustomerDetails @customer={{this.customer}} />`);
+        await render(hbs`<Rating::CustomerDetails @customer={{this.customer}} />`);
 
         assert.dom('[data-test-uses-default]').includesText('Default profile');
     });
@@ -30,7 +30,7 @@ module('Integration | Component | pricing/customer-details', (hooks) => {
         this.customer = fixture('customer');
         this.customer.overrides[1].change = { value: 1300, effective_from: '2026-12-01' };
 
-        await render(hbs`<Pricing::CustomerDetails @customer={{this.customer}} />`);
+        await render(hbs`<Rating::CustomerDetails @customer={{this.customer}} />`);
 
         assert.dom('[data-test-override="subtotal_fees.percent.percentage"] [data-test-change]').hasText('13% from 2026-12-01');
     });
@@ -38,7 +38,7 @@ module('Integration | Component | pricing/customer-details', (hooks) => {
     test('rate lists show their rows, with money in the profile currency', async function (assert) {
         this.customer = fixture('customer');
 
-        await render(hbs`<Pricing::CustomerDetails @customer={{this.customer}} />`);
+        await render(hbs`<Rating::CustomerDetails @customer={{this.customer}} />`);
 
         assert.dom('[data-test-rate-list]').exists({ count: 1 });
         assert.dom('[data-test-rate-list] [data-test-rate-list-label]').hasText('Main');
@@ -53,7 +53,7 @@ module('Integration | Component | pricing/customer-details', (hooks) => {
         this.customer.problems = [{ path: 'fees.heavy.minimum', key: 'extended-service-rates.profile.unknown-override', params: { path: 'fees.heavy.minimum' } }];
         this.customer.rate_lists[0].rows[1].problems = [{ path: 'values.first', key: 'extended-service-rates.store.row-missing-value', params: { column: 'first' } }];
 
-        await render(hbs`<Pricing::CustomerDetails @customer={{this.customer}} />`);
+        await render(hbs`<Rating::CustomerDetails @customer={{this.customer}} />`);
 
         assert.dom('[data-test-customer-problems]').includesText('fees.heavy.minimum');
         assert.dom('[data-test-row="R2"] [data-test-problems]').includesText('The row needs a value for first.');
@@ -62,7 +62,7 @@ module('Integration | Component | pricing/customer-details', (hooks) => {
     test('each rate list has a grid for each rate structure, and a rate list is added by name', async function (assert) {
         const calls = [];
         this.owner.register(
-            'service:pricing-api',
+            'service:rating-api',
             class extends Service {
                 segment(value) {
                     return value;
@@ -79,7 +79,7 @@ module('Integration | Component | pricing/customer-details', (hooks) => {
         this.changed = 0;
         this.onChanged = () => this.changed++;
 
-        await render(hbs`<Pricing::CustomerDetails @customer={{this.customer}} @onChanged={{this.onChanged}} />`);
+        await render(hbs`<Rating::CustomerDetails @customer={{this.customer}} @onChanged={{this.onChanged}} />`);
 
         assert.dom('[data-test-rate-list] [data-test-grid="rows"]').exists();
 
@@ -92,7 +92,7 @@ module('Integration | Component | pricing/customer-details', (hooks) => {
 
     test("a row's cells are headed by the profile's column names, and a refused new rate list says why", async function (assert) {
         this.owner.register(
-            'service:pricing-api',
+            'service:rating-api',
             class extends Service {
                 segment(value) {
                     return value;
@@ -105,7 +105,7 @@ module('Integration | Component | pricing/customer-details', (hooks) => {
         this.customer = fixture('customer');
         this.customer.profile.tables[0].columns[0].name = 'Route code';
 
-        await render(hbs`<Pricing::CustomerDetails @customer={{this.customer}} />`);
+        await render(hbs`<Rating::CustomerDetails @customer={{this.customer}} />`);
 
         assert.dom('[data-test-row="R1"] [data-test-column="code"]').hasText('R1');
         assert.dom('[data-test-row="R1"]').includesText('Route code');

@@ -5,7 +5,7 @@ import { hbs } from 'ember-cli-htmlbars';
 import { setupEngineRenderingTest, fixture } from 'dummy/tests/helpers/engine';
 
 // The rate structure grid: edit like a spreadsheet, save the table's rows, upload and download.
-module('Integration | Component | pricing/rate-list-grid', (hooks) => {
+module('Integration | Component | rating/rate-list-grid', (hooks) => {
     setupEngineRenderingTest(hooks);
 
     const table = {
@@ -23,7 +23,7 @@ module('Integration | Component | pricing/rate-list-grid', (hooks) => {
         this.reply = (call) => ({ rows: call.data?.rows?.length ?? 0, token: 'next' });
         const test = this;
         this.owner.register(
-            'service:pricing-api',
+            'service:rating-api',
             class extends Service {
                 segment(value) {
                     return value;
@@ -68,12 +68,12 @@ module('Integration | Component | pricing/rate-list-grid', (hooks) => {
     }
 
     async function open() {
-        await render(hbs`<Pricing::RateListGrid @customer="cust" @rateList={{this.rateList}} @table={{this.table}} @currency="USD" @onChanged={{this.onChanged}} />`);
+        await render(hbs`<Rating::RateListGrid @customer="cust" @rateList={{this.rateList}} @table={{this.table}} @currency="USD" @onChanged={{this.onChanged}} />`);
         await click('[data-test-grid-toggle]');
     }
 
     test('the grid is closed until opened, and shows the saved rows with money as decimals', async function (assert) {
-        await render(hbs`<Pricing::RateListGrid @customer="cust" @rateList={{this.rateList}} @table={{this.table}} @currency="USD" />`);
+        await render(hbs`<Rating::RateListGrid @customer="cust" @rateList={{this.rateList}} @table={{this.table}} @currency="USD" />`);
 
         assert.dom('[data-test-grid-table]').doesNotExist();
         assert.dom('[data-test-grid-toggle]').includesText('2 rows');
