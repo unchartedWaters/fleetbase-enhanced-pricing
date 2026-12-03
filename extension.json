@@ -2,7 +2,7 @@
     "name": "Extended Service Rates",
     "version": "0.0.1",
     "description": "Price Fleet-Ops orders from profiles: per-customer rate lists and overrides, fees, subtotal fees and manual charges.",
-    "repository": "https://github.com/unchartedWaters/fleetbase-enhanced-pricing",
+    "repository": "https://github.com/unchartedWaters/fleetbase-extended-service-rates",
     "license": "AGPL-3.0-or-later",
     "author": "unchartedWaters",
     "engine": "package.json",
