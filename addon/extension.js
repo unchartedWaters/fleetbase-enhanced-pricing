@@ -2,8 +2,8 @@ import { MenuItem, ExtensionComponent } from '@fleetbase/ember-core/contracts';
 
 // The console's header item for the admin page. Its id is the extension's name, because the
 // header shows an item only to users who can "{id} see extension" (ember-ui smart-nav-menu), and
-// the extension's permissions are named extended-service-rates (server/src/Auth/Schemas). The order
-// form inputs and the order details card are registered below.
+// the extension's permissions are named extended-service-rates (server/src/Auth/Schemas). The Fleet-Ops
+// sidebar item, the order form inputs and the order details card are registered below.
 export default {
     setupExtension(app, universe) {
         const menuService = universe.getService('universe/menu-service');
@@ -21,6 +21,24 @@ export default {
                     { id: 'extended-service-rates-profiles', title: 'Profiles', icon: 'tags', route: 'console.extended-service-rates.profiles' },
                     { id: 'extended-service-rates-preview', title: 'Quote preview', icon: 'calculator', route: 'console.extended-service-rates.preview' },
                 ],
+            })
+        );
+
+        // Next to Fleet-Ops' own Service Rates in its Operations sidebar. Its priority is 4 and the
+        // sidebar sorts ascending. Fleet-Ops opens a registered item as a component, so this one
+        // forwards to the page above.
+        menuService.registerMenuItem(
+            'engine:fleet-ops',
+            new MenuItem({
+                id: 'extended-service-rates',
+                slug: 'extended-service-rates',
+                title: 'Extended Service Rates',
+                section: 'operations',
+                icon: 'tags',
+                priority: 5,
+                // Who may change Service Rates may open this page (server/src/Support/Authorizer).
+                permission: 'fleet-ops update service-rate',
+                component: new ExtensionComponent('@unchartedwaters/extended-service-rates-engine', 'navigation/redirect-to-admin'),
             })
         );
 

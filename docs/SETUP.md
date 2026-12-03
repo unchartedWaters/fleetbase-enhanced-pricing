@@ -75,6 +75,12 @@ in the console's IAM settings:
 | `extended-service-rates manage rate-list` | reading profiles, customers' overrides and rate lists; putting a customer on a profile with its overrides; saving, importing and exporting rate list rows; previewing quotes |
 | `extended-service-rates manage manual-charge` | adding and removing an order's manual charges, and listing them; it also counts as `see extension` |
 
+Fleet-Ops' own `fleet-ops create service-rate`, `update service-rate` and
+`delete service-rate` (all three in its `ServiceRateManager` policy) count as
+every permission above except `manage manual-charge`, so whoever may change
+Service Rates may change Extended Service Rates, and sees the page in the
+Fleet-Ops Operations sidebar. Viewing Service Rates alone does not.
+
 Any of the three `manage` permissions also counts as `see extension`, but
 `manage manual-charge` alone opens nothing that reads customers: the quote
 preview needs `manage pricing-profile` or `manage rate-list`. Those two can

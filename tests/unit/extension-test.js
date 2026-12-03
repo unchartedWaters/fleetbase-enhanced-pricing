@@ -10,6 +10,7 @@ module('Unit | extension', (hooks) => {
         const calls = [];
         const menu = {
             registerHeaderMenuItem: (item) => calls.push(['header', item]),
+            registerMenuItem: (registry, item) => calls.push(['fleet-ops-menu', registry, item]),
             registerAdminMenuPanel: () => calls.push(['admin-panel']),
             registerSettingsMenuItem: () => calls.push(['settings-item']),
         };
@@ -18,7 +19,7 @@ module('Unit | extension', (hooks) => {
 
         extension.setupExtension({ lookup: () => null }, universe);
 
-        assert.strictEqual(calls.length, 3, 'the header item, the order form inputs and the order details card');
+        assert.strictEqual(calls.length, 4, 'the header item, the Fleet-Ops sidebar item, the order form inputs and the order details card');
         const [kind, item] = calls[0];
         assert.strictEqual(kind, 'header');
         assert.true(item instanceof MenuItem);
@@ -31,9 +32,30 @@ module('Unit | extension', (hooks) => {
         );
     });
 
+    test('the Fleet-Ops sidebar lists the page in Operations, after Service Rates', (assert) => {
+        const calls = [];
+        const menu = { registerHeaderMenuItem: () => {}, registerMenuItem: (registry, item) => calls.push([registry, item]) };
+        const registry = { registerRenderableComponent: () => {} };
+        const universe = { getService: (name) => ({ 'universe/menu-service': menu, registry })[name] ?? null };
+
+        extension.setupExtension({ lookup: () => null }, universe);
+
+        const [registryName, item] = calls[0];
+        assert.strictEqual(registryName, 'engine:fleet-ops');
+        assert.true(item instanceof MenuItem);
+        assert.strictEqual(item.section, 'operations');
+        assert.strictEqual(item.title, 'Extended Service Rates');
+        // Fleet-Ops ranks Service Rates 4 and sorts ascending.
+        assert.true(item.priority > 4);
+        // Shown to whoever may change Service Rates, who the server lets in.
+        assert.strictEqual(item.permission, 'fleet-ops update service-rate');
+        // Fleet-Ops opens registered items as components, so this one forwards to the page.
+        assert.strictEqual(item.component.path, 'navigation/redirect-to-admin');
+    });
+
     test('the order form inputs are registered on the order form details registry', (assert) => {
         const calls = [];
-        const menu = { registerHeaderMenuItem: () => {} };
+        const menu = { registerHeaderMenuItem: () => {}, registerMenuItem: () => {} };
         const registry = { registerRenderableComponent: (name, component) => calls.push([name, component]) };
         const universe = { getService: (name) => (name === 'registry' ? registry : menu) };
 
@@ -45,7 +67,7 @@ module('Unit | extension', (hooks) => {
 
     test('the pricing card is registered on the order details after-details registry', (assert) => {
         const calls = [];
-        const menu = { registerHeaderMenuItem: () => {} };
+        const menu = { registerHeaderMenuItem: () => {}, registerMenuItem: () => {} };
         const registry = { registerRenderableComponent: (name, component) => calls.push([name, component]) };
         const universe = { getService: (name) => (name === 'registry' ? registry : menu) };
 
