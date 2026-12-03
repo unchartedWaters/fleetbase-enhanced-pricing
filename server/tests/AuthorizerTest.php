@@ -77,3 +77,33 @@ test('the authorizer decides by user type and held permissions', function (
     'a contact'                          => ['contact', ['extended-service-rates *'], [Authorizer::SEE], false],
     'nothing needed is still refused'    => ['user', ['extended-service-rates *'], [], false],
 ]);
+
+// Whoever may change Fleet-Ops Service Rates may change Extended Service Rates, except manual charges.
+test('Fleet-Ops service rate permissions open the extension', function (
+    string $type,
+    array $held,
+    array $needed,
+    bool $allowed,
+) {
+    expect(Authorizer::allows($type, $held, $needed))->toBe($allowed);
+})->with([
+    'update opens profiles'       => ['user', ['fleet-ops update service-rate'], [Authorizer::PROFILES], true],
+    'create opens rate lists'     => ['user', ['fleet-ops create service-rate'], [Authorizer::RATE_LISTS], true],
+    'delete opens see'            => ['user', ['fleet-ops delete service-rate'], [Authorizer::SEE], true],
+    'the wildcard opens profiles' => ['user', ['fleet-ops * service-rate'], [Authorizer::PROFILES], true],
+    'viewing is not managing'     => [
+        'user',
+        ['fleet-ops list service-rate', 'fleet-ops see service-rate'],
+        [Authorizer::PROFILES],
+        false,
+    ],
+    'charges stay separate'       => ['user', ['fleet-ops update service-rate'], [Authorizer::CHARGES], false],
+    'reading charges is allowed'  => [
+        'user',
+        ['fleet-ops update service-rate'],
+        [Authorizer::CHARGES, Authorizer::PROFILES],
+        true,
+    ],
+    'another fleet-ops resource'  => ['user', ['fleet-ops update order'], [Authorizer::PROFILES], false],
+    'a customer is refused'       => ['customer', ['fleet-ops update service-rate'], [Authorizer::PROFILES], false],
+]);

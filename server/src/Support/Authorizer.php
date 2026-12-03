@@ -14,7 +14,8 @@ use Illuminate\Http\Request;
  * Fleet-Ops' managed users (drivers, customers and contacts) are refused on every console route:
  * a customer signed in to the portal has a console session too. An administrator passes, as
  * Fleetbase's own guard lets one pass. Anyone else needs one of the permissions asked for, the
- * extension's wildcard, or, for "see extension", any of the extension's manage permissions.
+ * extension's wildcard, or, for "see extension", any of the extension's manage permissions. A
+ * permission to change Fleet-Ops Service Rates counts for everything but manual charges.
  */
 final class Authorizer
 {
@@ -27,6 +28,18 @@ final class Authorizer
     public const RATE_LISTS = 'manage rate-list';
 
     public const CHARGES = 'manage manual-charge';
+
+    /**
+     * Fleet-Ops' own Service Rate permissions that also open this extension, so whoever may change
+     * Service Rates (its ServiceRateManager policy) may change Extended Service Rates. They count
+     * as every permission here except "manage manual-charge", which belongs to orders.
+     */
+    public const SERVICE_RATE_WRITES = [
+        'fleet-ops create service-rate',
+        'fleet-ops update service-rate',
+        'fleet-ops delete service-rate',
+        'fleet-ops * service-rate',
+    ];
 
     /** Fleetbase's User::MANAGED_TYPES. */
     public const MANAGED_TYPES = ['driver', 'customer', 'contact'];
@@ -49,6 +62,10 @@ final class Authorizer
         }
         $wanted   = array_map(static fn (string $name): string => self::SERVICE . ' ' . $name, $anyOf);
         $wanted[] = self::SERVICE . ' *';
+
+        if (array_diff($anyOf, [self::CHARGES]) !== [] && array_intersect(self::SERVICE_RATE_WRITES, $held) !== []) {
+            return true;
+        }
 
         return array_intersect($wanted, $held) !== [];
     }
