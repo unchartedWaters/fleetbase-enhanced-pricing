@@ -39,3 +39,18 @@ for name in 'extended-service-rates see extension' 'extended-service-rates manag
     grep -qxF "$name" <<<"$names" || { echo "$names"; fail "missing permission or policy: $name"; }
 done
 echo "ok   the extension's permissions and policies exist"
+
+# every column the raw queries read (server/src/Orders/RequiredColumns.php) exists in the database
+listed="$(artisan tinker --execute='foreach (\Fleetbase\ExtendedServiceRates\Orders\RequiredColumns::TABLES as $t => $cols) { foreach ($cols as $c) { echo "COLUMN $t.$c\n"; } }' | tr -d '\r' | sed -n 's/^COLUMN //p')"
+[ -n "$listed" ] || fail "could not read RequiredColumns::TABLES from the API"
+present="$("${compose[@]}" exec -T database mysql -N -uroot fleetbase -e \
+    "SELECT CONCAT(table_name, '.', column_name) FROM information_schema.columns WHERE table_schema = DATABASE()" | tr -d '\r')"
+ledger=1
+grep -qxF 'ledger_invoices.uuid' <<<"$present" || { ledger=0; echo "skip the ledger_* columns (Ledger is not installed)"; }
+count=0
+while IFS= read -r column; do
+    if [ "$ledger" = 0 ] && [[ "$column" == ledger_* ]]; then continue; fi
+    grep -qxF "$column" <<<"$present" || fail "Fleetbase's database has no column $column (read by the raw queries)"
+    count=$((count + 1))
+done <<<"$listed"
+echo "ok   all $count columns the raw queries read exist"
