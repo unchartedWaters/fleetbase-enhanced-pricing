@@ -1,8 +1,8 @@
 <?php
 
+use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
 use Fleetbase\ExtendedServiceRates\Rating\ManualChargeInput;
 use Fleetbase\ExtendedServiceRates\Rating\RatingFailed;
-use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
 use Fleetbase\ExtendedServiceRates\Tests\Support\BillingProfiles;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;

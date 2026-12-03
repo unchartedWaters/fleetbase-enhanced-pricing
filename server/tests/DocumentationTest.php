@@ -1,9 +1,9 @@
 <?php
 
+use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
 use Fleetbase\ExtendedServiceRates\Rating\EntityInput;
 use Fleetbase\ExtendedServiceRates\Rating\RatingEngine;
 use Fleetbase\ExtendedServiceRates\Rating\RatingRequest;
-use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Docs;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 

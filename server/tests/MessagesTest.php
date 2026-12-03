@@ -1,10 +1,10 @@
 <?php
 
 use Fleetbase\ExtendedServiceRates\Admin\ProfileForm;
-use Fleetbase\ExtendedServiceRates\Rating\ManualChargeInput;
 use Fleetbase\ExtendedServiceRates\Profile\InvalidProfile;
 use Fleetbase\ExtendedServiceRates\Profile\Problem;
 use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
+use Fleetbase\ExtendedServiceRates\Rating\ManualChargeInput;
 use Fleetbase\ExtendedServiceRates\Tests\Support\BillingProfiles;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Messages;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
@@ -16,7 +16,7 @@ use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 test('every problem and rating key has English text, however its call is written', function () {
     $all      = Messages::translations();
     $problems = Messages::keysPassedTo(['atPath']);
-    $rating  = Messages::keysPassedTo(['fail', 'because', 'note']);
+    $rating   = Messages::keysPassedTo(['fail', 'because', 'note']);
 
     expect($problems)->toContain('unknown-field')
         ->and(count($problems))->toBeGreaterThan(30)

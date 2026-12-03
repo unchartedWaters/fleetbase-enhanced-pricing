@@ -4,9 +4,9 @@ namespace Fleetbase\ExtendedServiceRates\Tests\Support;
 
 use Fleetbase\ExtendedServiceRates\Rating\EntityInput;
 use Fleetbase\ExtendedServiceRates\Rating\ManualChargeInput;
+use Fleetbase\ExtendedServiceRates\Rating\Quote;
 use Fleetbase\ExtendedServiceRates\Rating\RatingEngine;
 use Fleetbase\ExtendedServiceRates\Rating\RatingRequest;
-use Fleetbase\ExtendedServiceRates\Rating\Quote;
 
 /**
  * Builds rating requests against the example profile, with the worked examples' rows.

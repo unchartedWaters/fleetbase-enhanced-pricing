@@ -1,11 +1,11 @@
 <?php
 
-use Fleetbase\ExtendedServiceRates\Rating\EntityInput;
-use Fleetbase\ExtendedServiceRates\Rating\LineBook;
-use Fleetbase\ExtendedServiceRates\Rating\ManualChargeInput;
 use Fleetbase\ExtendedServiceRates\Profile\ChangeValidator;
 use Fleetbase\ExtendedServiceRates\Profile\OverrideValidator;
 use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
+use Fleetbase\ExtendedServiceRates\Rating\EntityInput;
+use Fleetbase\ExtendedServiceRates\Rating\LineBook;
+use Fleetbase\ExtendedServiceRates\Rating\ManualChargeInput;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Messages;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;

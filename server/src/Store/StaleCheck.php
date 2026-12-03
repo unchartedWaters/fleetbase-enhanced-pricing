@@ -4,10 +4,10 @@ namespace Fleetbase\ExtendedServiceRates\Store;
 
 use Fleetbase\ExtendedServiceRates\Models\Customer;
 use Fleetbase\ExtendedServiceRates\Models\DatedChange;
-use Fleetbase\ExtendedServiceRates\Models\RatingModel;
 use Fleetbase\ExtendedServiceRates\Models\Profile;
 use Fleetbase\ExtendedServiceRates\Models\RateList;
 use Fleetbase\ExtendedServiceRates\Models\RateListRow;
+use Fleetbase\ExtendedServiceRates\Models\RatingModel;
 use Fleetbase\ExtendedServiceRates\Profile\ChangeValidator;
 use Fleetbase\ExtendedServiceRates\Profile\OverrideValidator;
 use Fleetbase\ExtendedServiceRates\Profile\Problem;
@@ -104,7 +104,7 @@ final class StaleCheck
     }
 
     /**
-     * @param array<string, Entry>                  $earlier
+     * @param array<string, Entry>                 $earlier
      * @param \Closure(RatingModel): list<Problem> $check
      *
      * @return Entry

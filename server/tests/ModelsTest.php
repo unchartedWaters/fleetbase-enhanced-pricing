@@ -166,7 +166,7 @@ test('unique keys hold in the database', function (string $table, array $duplica
     'rate list label per customer' => ['extended_service_rates_rate_lists', [
         'uuid'                  => 'k2',
         'company_uuid'          => ['rateList', 'company_uuid'],
-        'rating_customer_uuid' => ['customer', 'uuid'],
+        'rating_customer_uuid'  => ['customer', 'uuid'],
         'label'                 => 'Main branch',
     ]],
     'row key per rate list and table' => ['extended_service_rates_rate_list_rows', [

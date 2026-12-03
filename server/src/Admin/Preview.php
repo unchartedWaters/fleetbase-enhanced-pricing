@@ -6,10 +6,10 @@ use Fleetbase\ExtendedServiceRates\Models\Customer;
 use Fleetbase\ExtendedServiceRates\Models\Profile;
 use Fleetbase\ExtendedServiceRates\Models\RateList;
 use Fleetbase\ExtendedServiceRates\Models\RateListRow;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileReferences as R;
 use Fleetbase\ExtendedServiceRates\Rating\RatingEngine;
 use Fleetbase\ExtendedServiceRates\Rating\RatingFailed;
 use Fleetbase\ExtendedServiceRates\Rating\RatingRequest;
-use Fleetbase\ExtendedServiceRates\Profile\ProfileReferences as R;
 use Fleetbase\ExtendedServiceRates\Store\StoreContext;
 
 /**

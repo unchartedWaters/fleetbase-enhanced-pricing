@@ -1,8 +1,8 @@
 <?php
 
 use Fleetbase\ExtendedServiceRates\Models\RateListRow;
-use Fleetbase\ExtendedServiceRates\Rating\RatingFailed;
 use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
+use Fleetbase\ExtendedServiceRates\Rating\RatingFailed;
 use Fleetbase\ExtendedServiceRates\Tests\Support\BillingProfiles;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Database;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;

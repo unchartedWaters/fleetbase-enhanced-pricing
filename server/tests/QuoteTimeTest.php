@@ -1,8 +1,8 @@
 <?php
 
-use Fleetbase\ExtendedServiceRates\Orders\RatingSubject;
 use Fleetbase\ExtendedServiceRates\Orders\QuotePricer;
 use Fleetbase\ExtendedServiceRates\Orders\QuoteSink;
+use Fleetbase\ExtendedServiceRates\Orders\RatingSubject;
 use Fleetbase\ExtendedServiceRates\Quotes\AppendExtendedQuote;
 use Fleetbase\ExtendedServiceRates\Quotes\Registration;
 use Fleetbase\ExtendedServiceRates\Quotes\RequestReader;
@@ -23,7 +23,7 @@ use Psr\Log\AbstractLogger;
 function quoteFakes(array $result): object
 {
     return new class($result) {
-        public ?RatingSubject $priced = null;
+        public ?RatingSubject $priced  = null;
         public array $created          = [];
         public array $logs             = [];
         public QuotePricer $pricer;

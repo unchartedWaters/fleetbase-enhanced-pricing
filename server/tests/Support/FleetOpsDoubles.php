@@ -2,8 +2,8 @@
 
 namespace Fleetbase\ExtendedServiceRates\Tests\Support;
 
-use Fleetbase\ExtendedServiceRates\Orders\RatingSubject;
 use Fleetbase\ExtendedServiceRates\Orders\QuotePricer;
+use Fleetbase\ExtendedServiceRates\Orders\RatingSubject;
 use Illuminate\Database\Capsule\Manager as Capsule;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;

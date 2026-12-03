@@ -15,7 +15,7 @@ final class Subjects
         return Settings::createWith([
             'company_uuid'          => Database::company($company),
             'default_profile_uuid'  => $profileUuid,
-            'order_rating_enabled' => $enabled,
+            'order_rating_enabled'  => $enabled,
         ]);
     }
 

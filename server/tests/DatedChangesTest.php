@@ -1,8 +1,8 @@
 <?php
 
-use Fleetbase\ExtendedServiceRates\Rating\RatingFailed;
 use Fleetbase\ExtendedServiceRates\Profile\ChangeValidator;
 use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
+use Fleetbase\ExtendedServiceRates\Rating\RatingFailed;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 
@@ -129,7 +129,7 @@ test('the quote records the values that came from overrides and changes', functi
 
     expect($quote->meta)->toMatchArray([
         'timezone'     => 'UTC',
-        'rating_date' => '2027-04-02',
+        'rating_date'  => '2027-04-02',
         'service_rate' => 'tiered',
         'overrides'    => ['fees.extra_handling.amount' => 1000],
         'changes'      => ['subtotal_fees.percent.percentage' => '2027-04-01'],

@@ -1,7 +1,7 @@
 <?php
 
-use Fleetbase\ExtendedServiceRates\Rating\ManualChargeInput;
 use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
+use Fleetbase\ExtendedServiceRates\Rating\ManualChargeInput;
 use Fleetbase\ExtendedServiceRates\Support\MinorUnits;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Docs;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Messages;

@@ -119,7 +119,7 @@ final class RateListStore
                 ->where('rating_customer_uuid', $customer->uuid)->where('label', $label),
         ) ?? new RateList([
             'company_uuid'          => $this->context->company,
-            'rating_customer_uuid' => $customer->uuid,
+            'rating_customer_uuid'  => $customer->uuid,
             'label'                 => $label,
         ]);
         if ($meta !== null) {

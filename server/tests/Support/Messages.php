@@ -2,8 +2,8 @@
 
 namespace Fleetbase\ExtendedServiceRates\Tests\Support;
 
-use Fleetbase\ExtendedServiceRates\Rating\RatingFailed;
 use Fleetbase\ExtendedServiceRates\Profile\Problem;
+use Fleetbase\ExtendedServiceRates\Rating\RatingFailed;
 use Symfony\Component\Yaml\Yaml;
 
 /**

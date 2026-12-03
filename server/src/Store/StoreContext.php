@@ -3,9 +3,9 @@
 namespace Fleetbase\ExtendedServiceRates\Store;
 
 use Fleetbase\ExtendedServiceRates\Models\CrossCompanyReference;
-use Fleetbase\ExtendedServiceRates\Models\RatingModel;
 use Fleetbase\ExtendedServiceRates\Models\Profile;
 use Fleetbase\ExtendedServiceRates\Models\ProfileVersion;
+use Fleetbase\ExtendedServiceRates\Models\RatingModel;
 use Fleetbase\ExtendedServiceRates\Profile\InvalidProfile;
 use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
 use Illuminate\Database\ConnectionInterface;

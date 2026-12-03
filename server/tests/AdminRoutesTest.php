@@ -102,8 +102,8 @@ test('only reading rights open the preview, only seeing opens the bundled data, 
         'GET /extended-service-rates/int/v1/admin/orders/{order}/manual-charges'   => 'CHARGES, Authorizer::PROFILES, Authorizer::RATE_LISTS',
         'POST /extended-service-rates/int/v1/admin/orders/{order}/manual-charges'  => 'CHARGES',
         'DELETE /extended-service-rates/int/v1/admin/manual-charges/{uuid}'        => 'CHARGES',
-        'GET /extended-service-rates/int/v1/admin/orders/{order}/rating'          => 'CHARGES, Authorizer::PROFILES, Authorizer::RATE_LISTS',
-        'POST /extended-service-rates/int/v1/admin/orders/{order}/rating'         => 'PROFILES',
+        'GET /extended-service-rates/int/v1/admin/orders/{order}/rating'           => 'CHARGES, Authorizer::PROFILES, Authorizer::RATE_LISTS',
+        'POST /extended-service-rates/int/v1/admin/orders/{order}/rating'          => 'PROFILES',
     ];
     foreach (adminRoutes() as $name => $route) {
         [$class, $method] = explode('@', $route['action']);

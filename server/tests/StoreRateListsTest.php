@@ -252,7 +252,7 @@ test('rows go only on a rate list the company has stored, whatever the rate list
     $rateList    = Stores::rateList('b');
     $forged      = new RateList([
         'company_uuid'          => Database::company('a'),
-        'rating_customer_uuid' => Stores::customer('a')->uuid,
+        'rating_customer_uuid'  => Stores::customer('a')->uuid,
     ]);
     $forged->uuid = $rateList->uuid;
 

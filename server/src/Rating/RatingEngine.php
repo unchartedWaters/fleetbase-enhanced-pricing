@@ -33,7 +33,7 @@ final class RatingEngine
             $order->notes,
             [
                 'timezone'     => $request->timezone,
-                'rating_date' => $order->date(),
+                'rating_date'  => $order->date(),
                 'service_rate' => $request->serviceRate,
                 'overrides'    => $request->overrides,
                 'changes'      => $resolved['changes'],

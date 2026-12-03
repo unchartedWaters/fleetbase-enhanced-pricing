@@ -5,8 +5,8 @@ namespace Fleetbase\ExtendedServiceRates\Admin;
 use Fleetbase\ExtendedServiceRates\Models\RateList;
 use Fleetbase\ExtendedServiceRates\Models\RateListRow;
 use Fleetbase\ExtendedServiceRates\Models\Settings;
-use Fleetbase\ExtendedServiceRates\Orders\RatingSubject;
 use Fleetbase\ExtendedServiceRates\Orders\ProfileChoice;
+use Fleetbase\ExtendedServiceRates\Orders\RatingSubject;
 use Fleetbase\ExtendedServiceRates\Profile\ProfileReferences as R;
 use Fleetbase\ExtendedServiceRates\Store\StoreContext;
 

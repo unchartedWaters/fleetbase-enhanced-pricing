@@ -23,7 +23,7 @@ test('a company with no settings has no default, orders off, and its profiles to
 
     expect(adminSettings()->show())->toBe([
         'default_profile'       => null,
-        'order_rating_enabled' => false,
+        'order_rating_enabled'  => false,
         'profiles'              => [['key' => 'main', 'name' => 'Main']],
     ]);
 });

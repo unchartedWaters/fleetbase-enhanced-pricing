@@ -27,7 +27,7 @@ final class Settings
 
         return [
             'default_profile'       => $default?->key,
-            'order_rating_enabled' => StoredSettings::of($this->company)->order_rating_enabled ?? false,
+            'order_rating_enabled'  => StoredSettings::of($this->company)->order_rating_enabled ?? false,
             'profiles'              => array_map(
                 static fn (Profile $profile): array => ['key' => $profile->key, 'name' => $profile->name],
                 $profiles,
