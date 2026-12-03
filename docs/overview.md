@@ -4,7 +4,7 @@
 
 - The profile format and its checks: every problem is found before a profile
   is saved, with the path of the value and a translated message.
-- The pricing engine: a plain PHP class that prices one order from a profile,
+- The rating engine: a plain PHP class that prices one order from a profile,
   a customer's overrides, the dated changes in effect and the chosen rate list
   row, in exact arithmetic, into invoice lines with quantities and unit
   amounts.
@@ -17,7 +17,7 @@
   by the engine's rules and stored with the charge.
 - Tests for every rule, and the worked examples priced end to end.
 
-Pricing orders as they are made, and the order form and order details
+Rating orders as they are made, and the order form and order details
 screens, arrive in later releases.
 
 ## How it fits with Service Rates

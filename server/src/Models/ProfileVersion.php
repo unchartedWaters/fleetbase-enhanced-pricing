@@ -12,7 +12,7 @@ namespace Fleetbase\ExtendedServiceRates\Models;
  * @property array<mixed>|null    $meta
  * @property string|null          $created_by_uuid
  */
-final class ProfileVersion extends PricingModel
+final class ProfileVersion extends RatingModel
 {
     protected const PARENTS = ['profile_uuid' => Profile::class];
 

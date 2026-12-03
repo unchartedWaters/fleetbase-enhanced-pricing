@@ -4,7 +4,7 @@ namespace Fleetbase\ExtendedServiceRates\Store;
 
 use Fleetbase\ExtendedServiceRates\Models\Customer;
 use Fleetbase\ExtendedServiceRates\Models\DatedChange;
-use Fleetbase\ExtendedServiceRates\Models\PricingModel;
+use Fleetbase\ExtendedServiceRates\Models\RatingModel;
 use Fleetbase\ExtendedServiceRates\Models\Profile;
 use Fleetbase\ExtendedServiceRates\Models\RateList;
 use Fleetbase\ExtendedServiceRates\Models\RateListRow;
@@ -21,7 +21,7 @@ use Fleetbase\ExtendedServiceRates\Profile\Problem;
  *
  * @phpstan-type Entry array{
  *     kind: string,
- *     class: class-string<PricingModel>,
+ *     class: class-string<RatingModel>,
  *     uuid: string,
  *     fingerprint: string,
  *     problems: list<Problem>,
@@ -67,7 +67,7 @@ final class StaleCheck
         // The uuid lists go to the database in chunks: one query cannot bind more than 65,535 values.
         foreach (array_chunk(array_map(self::uuid(...), $customers), self::CHUNK) as $customerChunk) {
             $rateLists = RateList::ofCompany($this->company);
-            $rateLists->getQuery()->whereIn('pricing_customer_uuid', $customerChunk);
+            $rateLists->getQuery()->whereIn('rating_customer_uuid', $customerChunk);
             $rateListUuids = array_map(self::uuid(...), RateList::listOf($rateLists));
             foreach (array_chunk($rateListUuids, self::CHUNK) as $rateListChunk) {
                 $rows = RateListRow::ofCompany($this->company);
@@ -105,11 +105,11 @@ final class StaleCheck
 
     /**
      * @param array<string, Entry>                  $earlier
-     * @param \Closure(PricingModel): list<Problem> $check
+     * @param \Closure(RatingModel): list<Problem> $check
      *
      * @return Entry
      */
-    private function reuse(array $earlier, PricingModel $model, string $kind, \Closure $check): array
+    private function reuse(array $earlier, RatingModel $model, string $kind, \Closure $check): array
     {
         $fingerprint = self::fingerprint($model);
         if ($kind === 'customer') {
@@ -134,7 +134,7 @@ final class StaleCheck
     /**
      * @return list<Problem>
      */
-    private function customer(PricingModel $customer): array
+    private function customer(RatingModel $customer): array
     {
         $overrides = $customer instanceof Customer ? ($customer->overrides ?? []) : [];
 
@@ -153,7 +153,7 @@ final class StaleCheck
     /**
      * @return list<Problem>
      */
-    private function row(PricingModel $row): array
+    private function row(RatingModel $row): array
     {
         if ($row instanceof RateListRow === false) {
             return [];
@@ -171,7 +171,7 @@ final class StaleCheck
     }
 
     /**
-     * Live changes are checked together, as pricing applies them. A problem at "N...." belongs to
+     * Live changes are checked together, as rating applies them. A problem at "N...." belongs to
      * change N, and one at "" (too many changes) to every change.
      *
      * @param list<DatedChange>    $changes
@@ -216,12 +216,12 @@ final class StaleCheck
         return $entries;
     }
 
-    private static function uuid(PricingModel $model): string
+    private static function uuid(RatingModel $model): string
     {
         return $model->uuid;
     }
 
-    private static function fingerprint(PricingModel $model): string
+    private static function fingerprint(RatingModel $model): string
     {
         $fields = match (true) {
             $model instanceof Customer     => [$model->profile_uuid, $model->overrides],

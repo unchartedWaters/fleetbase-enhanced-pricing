@@ -2,7 +2,7 @@
 
 namespace Fleetbase\ExtendedServiceRates\Orders;
 
-use Fleetbase\ExtendedServiceRates\Models\OrderPricing;
+use Fleetbase\ExtendedServiceRates\Models\OrderRating;
 use Illuminate\Support\Facades\Config;
 
 /**
@@ -16,9 +16,9 @@ final class FleetOpsOrderSource implements OrderSource
     /** What Fleet-Ops stores in orders.customer_type for a contact (Order::customerIsContact compares it). */
     public const CONTACT = 'Fleetbase\\FleetOps\\Models\\Contact';
 
-    public function subject(string $company, string $orderUuid): ?PricingSubject
+    public function subject(string $company, string $orderUuid): ?RatingSubject
     {
-        $db    = (new OrderPricing())->getConnection();
+        $db    = (new OrderRating())->getConnection();
         $table = Config::get('extended-service-rates.orders_table', 'orders');
         $order = $db->table(is_string($table) ? $table : 'orders')
             ->where('uuid', $orderUuid)
@@ -53,7 +53,7 @@ final class FleetOpsOrderSource implements OrderSource
 
         $inputs = self::decode($order->meta)['extended_service_rates'] ?? [];
 
-        return new PricingSubject(
+        return new RatingSubject(
             company: $company,
             orderUuid: $orderUuid,
             customerUuid: is_string($order->customer_uuid) ? $order->customer_uuid : null,

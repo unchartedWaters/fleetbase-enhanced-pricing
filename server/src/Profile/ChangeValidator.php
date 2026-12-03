@@ -29,7 +29,7 @@ final class ChangeValidator
 
     /**
      * Each change on its own: a known path that can change by date, a value of the right type, and
-     * one change per path and date. Pricing uses this, since it checks the profile with the
+     * one change per path and date. Rating uses this, since it checks the profile with the
      * changes in effect on its date anyway.
      *
      * @param array<string, mixed> $profile the profile as saved
@@ -78,7 +78,7 @@ final class ChangeValidator
     /**
      * The profile as each date's changes leave it, for when changes are saved together. Changes
      * and overrides must already have passed their own checks. A customer's overrides beat any
-     * dated value, as in pricing. Dates are the distinct effective_from values, so a change that
+     * dated value, as in rating. Dates are the distinct effective_from values, so a change that
      * is only valid once an earlier one is in effect passes, and a pair that breaks a check
      * from the later date on does not.
      *

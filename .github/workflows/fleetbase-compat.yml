@@ -10,7 +10,7 @@ name: Fleetbase compatibility
 #   signs up an administrator, saves the example profile and prices a quote through the
 #   extension's endpoints.
 # - Console: the release's console source with the engine added from the same tarball, built for
-#   production. console_smoke.mjs signs in, opens the Pricing page and prices the same quote
+#   production. console_smoke.mjs signs in, opens the Rating page and prices the same quote
 #   through the preview form in Chromium.
 #
 # When it runs:
@@ -205,7 +205,7 @@ jobs:
       - name: Check the extension's endpoints
         timeout-minutes: 8
         env:
-          # Order-time pricing is queued; drain the queue in case the worker is slow or absent.
+          # Order-time rating is queued; drain the queue in case the worker is slow or absent.
           SMOKE_QUEUE_DRAIN: docker compose --project-directory ${{ github.workspace }}/fleetbase -f ${{ github.workspace }}/fleetbase/docker-compose.yml -f ${{ github.workspace }}/extension/.github/fleetbase-compat/compose.yml exec -T application php artisan queue:work --stop-when-empty
         run: python3 "${COMPAT}/api_smoke.py" http://localhost:8000 "${GITHUB_WORKSPACE}/extension" "${RUNNER_TEMP}/credentials.json"
 
@@ -244,7 +244,7 @@ jobs:
           echo "::error::The console did not answer"
           exit 1
 
-      - name: Check the Pricing page in the console
+      - name: Check the Rating page in the console
         timeout-minutes: 10
         run: |
           set -euo pipefail

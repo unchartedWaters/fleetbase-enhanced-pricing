@@ -5,11 +5,11 @@ import { confirmLeaving } from '../utils/unsaved';
 import { newItem } from '../utils/profile-form';
 
 export default class NewProfileRoute extends Route {
-    @service pricingApi;
+    @service ratingApi;
     @service intl;
 
     async model() {
-        const form = await this.pricingApi.form();
+        const form = await this.ratingApi.form();
         // km is the default for a new profile only; a saved profile keeps the unit it was made with.
         const definition = { ...newItem(form, 'profile'), distance_unit: 'km' };
         for (const section of form.sections) {

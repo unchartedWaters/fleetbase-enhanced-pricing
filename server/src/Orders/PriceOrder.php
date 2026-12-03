@@ -2,16 +2,16 @@
 
 namespace Fleetbase\ExtendedServiceRates\Orders;
 
-use Fleetbase\ExtendedServiceRates\Models\OrderPricing;
+use Fleetbase\ExtendedServiceRates\Models\OrderRating;
 
 /**
- * Prices a ready order once and attaches the price as a purchased ServiceQuote. The OrderPricing
+ * Prices a ready order once and attaches the price as a purchased ServiceQuote. The OrderRating
  * row is written last, inside the same transaction as the quote and its purchase, so a row with
- * status priced always has a bought quote. Never throws for a pricing or Fleet-Ops problem.
+ * status priced always has a bought quote. Never throws for a rating or Fleet-Ops problem.
  */
 final class PriceOrder
 {
-    public const ERROR_KEY = 'extended-service-rates.order.pricing-error';
+    public const ERROR_KEY = 'extended-service-rates.order.rating-error';
 
     /** The quote is bought at once, which clears this; it only bounds a quote that is never bought. */
     private const HOLD = 'PT1H';
@@ -33,7 +33,7 @@ final class PriceOrder
             : \Closure::fromCallable($clock);
     }
 
-    public function handle(string $company, string $orderUuid): ?OrderPricing
+    public function handle(string $company, string $orderUuid): ?OrderRating
     {
         $subject = $this->orders->subject($company, $orderUuid);
         if ($subject === null) {
@@ -46,7 +46,7 @@ final class PriceOrder
 
         try {
             if ($subject->alreadyPurchased) {
-                return $this->record($company, $orderUuid, OrderPricing::SKIPPED, ['problem_key' => 'already-purchased']);
+                return $this->record($company, $orderUuid, OrderRating::SKIPPED, ['problem_key' => 'already-purchased']);
             }
             $result = $this->pricer->price($subject);
             $status = $result['status'] ?? null;
@@ -54,13 +54,13 @@ final class PriceOrder
                 return $this->priced($company, $orderUuid, $result);
             }
             if ($status === 'failed') {
-                return $this->record($company, $orderUuid, OrderPricing::FAILED, [
+                return $this->record($company, $orderUuid, OrderRating::FAILED, [
                     'problem_key'    => is_string($result['key'] ?? null) ? $result['key'] : self::ERROR_KEY,
                     'problem_params' => is_array($result['params'] ?? null) ? $result['params'] : null,
                 ]);
             }
             if ($status === 'skipped') {
-                return $this->record($company, $orderUuid, OrderPricing::SKIPPED, [
+                return $this->record($company, $orderUuid, OrderRating::SKIPPED, [
                     'problem_key' => is_string($result['reason'] ?? null) ? $result['reason'] : 'unknown',
                 ]);
             }
@@ -75,7 +75,7 @@ final class PriceOrder
     /**
      * @param array<string, mixed> $result
      */
-    private function priced(string $company, string $orderUuid, array $result): OrderPricing
+    private function priced(string $company, string $orderUuid, array $result): OrderRating
     {
         $quote     = is_array($result['quote'] ?? null) ? array_filter($result['quote'], 'is_string', ARRAY_FILTER_USE_KEY) : throw new \UnexpectedValueException('No quote.');
         $quoteMeta = is_array($quote['meta'] ?? null) ? $quote['meta'] : [];
@@ -91,13 +91,13 @@ final class PriceOrder
         $version = is_int($result['version'] ?? null) ? $result['version'] : null;
         $source  = is_array($result['source'] ?? null) ? $result['source'] : null;
 
-        /** @var OrderPricing $row */
-        $row = (new OrderPricing())->getConnection()->transaction(function () use ($company, $orderUuid, $quote, $meta, $profile, $version, $source): OrderPricing {
+        /** @var OrderRating $row */
+        $row = (new OrderRating())->getConnection()->transaction(function () use ($company, $orderUuid, $quote, $meta, $profile, $version, $source): OrderRating {
             $expires = ($this->clock)()->add(new \DateInterval(self::HOLD));
             $uuid    = $this->sink->create($company, $quote, $meta, $expires);
             $this->sink->purchase($company, $orderUuid, $uuid, ['extended_service_rates' => $meta]);
 
-            return $this->record($company, $orderUuid, OrderPricing::PRICED, [
+            return $this->record($company, $orderUuid, OrderRating::PRICED, [
                 'quote_uuid'      => $uuid,
                 'profile_key'     => $profile,
                 'profile_version' => $version,
@@ -111,7 +111,7 @@ final class PriceOrder
     /**
      * After a rollback: a run that lost a race may find the winner's row, which must stand.
      */
-    private function failed(string $company, string $orderUuid, bool $purchased = false): ?OrderPricing
+    private function failed(string $company, string $orderUuid, bool $purchased = false): ?OrderRating
     {
         try {
             $winner = $this->row($company, $orderUuid);
@@ -120,10 +120,10 @@ final class PriceOrder
             }
 
             if ($purchased) {
-                return $this->record($company, $orderUuid, OrderPricing::SKIPPED, ['problem_key' => 'already-purchased']);
+                return $this->record($company, $orderUuid, OrderRating::SKIPPED, ['problem_key' => 'already-purchased']);
             }
 
-            return $this->record($company, $orderUuid, OrderPricing::FAILED, ['problem_key' => self::ERROR_KEY]);
+            return $this->record($company, $orderUuid, OrderRating::FAILED, ['problem_key' => self::ERROR_KEY]);
         } catch (\Throwable $failure) {
             Failure::log($failure, $orderUuid);
 
@@ -131,29 +131,29 @@ final class PriceOrder
         }
     }
 
-    private function done(string $company, OrderPricing $row): bool
+    private function done(string $company, OrderRating $row): bool
     {
-        return $row->status === OrderPricing::PRICED
+        return $row->status === OrderRating::PRICED
             && $row->quote_uuid !== null
             && $this->sink->exists($company, $row->quote_uuid);
     }
 
-    private function row(string $company, string $orderUuid): ?OrderPricing
+    private function row(string $company, string $orderUuid): ?OrderRating
     {
-        return OrderPricing::firstOf(OrderPricing::ofCompany($company)->where('order_uuid', $orderUuid));
+        return OrderRating::firstOf(OrderRating::ofCompany($company)->where('order_uuid', $orderUuid));
     }
 
     /**
      * @param array<string, mixed> $fields
      */
-    private function record(string $company, string $orderUuid, string $status, array $fields): OrderPricing
+    private function record(string $company, string $orderUuid, string $status, array $fields): OrderRating
     {
         $values = array_merge(
             ['quote_uuid' => null, 'problem_key' => null, 'problem_params' => null, 'source' => null, 'profile_key' => null, 'profile_version' => null],
             $fields,
             ['status' => $status],
         );
-        $row = $this->row($company, $orderUuid) ?? new OrderPricing(['company_uuid' => $company, 'order_uuid' => $orderUuid]);
+        $row = $this->row($company, $orderUuid) ?? new OrderRating(['company_uuid' => $company, 'order_uuid' => $orderUuid]);
         $row->fill($values)->save();
 
         return $row;

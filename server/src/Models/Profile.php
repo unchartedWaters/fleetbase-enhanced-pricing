@@ -3,7 +3,7 @@
 namespace Fleetbase\ExtendedServiceRates\Models;
 
 /**
- * A company's pricing profile. Its currency and distance unit come from the first version and
+ * A company's rating profile. Its currency and distance unit come from the first version and
  * never change; current_version is the newest saved version.
  *
  * @property string   $key
@@ -12,7 +12,7 @@ namespace Fleetbase\ExtendedServiceRates\Models;
  * @property string   $distance_unit
  * @property int|null $current_version
  */
-final class Profile extends PricingModel
+final class Profile extends RatingModel
 {
     protected const FIXED = ['key', 'currency', 'distance_unit'];
 

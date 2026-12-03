@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Prepended to every Pest process by scripts/pest-runner.php. The pricing engine and the profile
+// Prepended to every Pest process by scripts/pest-runner.php. The rating engine and the profile
 // checks are plain PHP, so the Composer autoloader is all most tests need.
 
 $autoloadCandidates = [

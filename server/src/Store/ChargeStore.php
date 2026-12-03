@@ -6,7 +6,7 @@ use Fleetbase\ExtendedServiceRates\Models\ManualCharge;
 use Fleetbase\ExtendedServiceRates\Models\ProfileVersion;
 
 /**
- * Manual charges, for PricingStore: only on the company's own orders, at most 20 not removed on
+ * Manual charges, for RatingStore: only on the company's own orders, at most 20 not removed on
  * one order, and removed once. The caller works out the charge's amount and holds the profile
  * lock while it adds (Admin\Charges does both), so two charges added at once can't pass the limit.
  */

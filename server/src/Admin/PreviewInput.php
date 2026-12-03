@@ -2,12 +2,12 @@
 
 namespace Fleetbase\ExtendedServiceRates\Admin;
 
-use Fleetbase\ExtendedServiceRates\Pricing\EntityInput;
-use Fleetbase\ExtendedServiceRates\Pricing\ManualChargeInput;
+use Fleetbase\ExtendedServiceRates\Rating\EntityInput;
+use Fleetbase\ExtendedServiceRates\Rating\ManualChargeInput;
 
 /**
  * Reads the preview form's order: service rate, pickup time and timezone, distance, attributes,
- * entities and manual charges. Anything malformed is refused before pricing, with its field.
+ * entities and manual charges. Anything malformed is refused before rating, with its field.
  */
 final class PreviewInput
 {

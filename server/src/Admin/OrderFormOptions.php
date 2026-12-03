@@ -5,7 +5,7 @@ namespace Fleetbase\ExtendedServiceRates\Admin;
 use Fleetbase\ExtendedServiceRates\Models\RateList;
 use Fleetbase\ExtendedServiceRates\Models\RateListRow;
 use Fleetbase\ExtendedServiceRates\Models\Settings;
-use Fleetbase\ExtendedServiceRates\Orders\PricingSubject;
+use Fleetbase\ExtendedServiceRates\Orders\RatingSubject;
 use Fleetbase\ExtendedServiceRates\Orders\ProfileChoice;
 use Fleetbase\ExtendedServiceRates\Profile\ProfileReferences as R;
 use Fleetbase\ExtendedServiceRates\Store\StoreContext;
@@ -13,7 +13,7 @@ use Fleetbase\ExtendedServiceRates\Store\StoreContext;
 /**
  * What the console's order form offers for a customer: the rate methods of the profile that will
  * price the order, the customer's own rate list rows of those methods' rate structures, and the
- * profile's order attributes. Nothing is offered when order pricing is off or no profile applies.
+ * profile's order attributes. Nothing is offered when order rating is off or no profile applies.
  */
 final class OrderFormOptions
 {
@@ -35,7 +35,7 @@ final class OrderFormOptions
     public function for(?string $customerUuid): array
     {
         $none   = ['enabled' => false, 'service_rates' => [], 'rows' => [], 'attributes' => []];
-        $choice = ProfileChoice::for($this->company, new PricingSubject(
+        $choice = ProfileChoice::for($this->company, new RatingSubject(
             $this->company,
             null,
             $customerUuid === '' ? null : $customerUuid,
@@ -46,7 +46,7 @@ final class OrderFormOptions
             [],
             [],
         ));
-        if ($choice->profile === null || (Settings::of($this->company)->order_pricing_enabled ?? false) === false) {
+        if ($choice->profile === null || (Settings::of($this->company)->order_rating_enabled ?? false) === false) {
             return $none;
         }
         $normalized = (new ProfileState($this->context, $choice->profile))->normalized;
@@ -85,7 +85,7 @@ final class OrderFormOptions
     private function rows(string $customer, array $tables): array
     {
         $lists = [];
-        foreach (RateList::listOf(RateList::ofCompany($this->company)->where('pricing_customer_uuid', $customer)) as $list) {
+        foreach (RateList::listOf(RateList::ofCompany($this->company)->where('rating_customer_uuid', $customer)) as $list) {
             $lists[$list->uuid] = $list->label;
         }
         if ($lists === [] || $tables === []) {

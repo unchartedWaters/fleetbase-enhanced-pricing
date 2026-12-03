@@ -5,7 +5,7 @@ namespace Fleetbase\ExtendedServiceRates\Admin;
 use Fleetbase\ExtendedServiceRates\Models\Profile;
 
 /**
- * Names for the uuids the pricing tables store: Fleet-Ops customers (contacts) and the core users
+ * Names for the uuids the rating tables store: Fleet-Ops customers (contacts) and the core users
  * who saved a version or a change. Both are read as plain tables, so the extension doesn't depend
  * on Fleet-Ops. Customers are looked up within the company. Users are looked up by uuid alone:
  * the uuid comes from the company's own rows, and a user's company_uuid is only the company it is

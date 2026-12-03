@@ -15,7 +15,7 @@ return new class extends Migration {
             $table->uuid('uuid')->primary();
             $table->char('company_uuid', 36);
             $table->char('default_profile_uuid', 36)->nullable();
-            $table->boolean('order_pricing_enabled')->default(false);
+            $table->boolean('order_rating_enabled')->default(false);
             $table->timestamps();
 
             $table->foreign('company_uuid', 'ep_settings_company_fk')

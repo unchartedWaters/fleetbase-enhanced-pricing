@@ -45,12 +45,12 @@ final class AppendExtendedQuote
         return $response;
     }
 
-    /** The dropdown entry shows only for a company that has switched order pricing on with a default profile. */
+    /** The dropdown entry shows only for a company that has switched order rating on with a default profile. */
     private function rates(Request $request, string $body): ?string
     {
         $company  = $this->reader->company($request);
         $settings = $company === null ? null : Settings::of($company);
-        if ($settings === null || $settings->order_pricing_enabled !== true || Settings::defaultProfile($company) === null) {
+        if ($settings === null || $settings->order_rating_enabled !== true || Settings::defaultProfile($company) === null) {
             return null;
         }
 

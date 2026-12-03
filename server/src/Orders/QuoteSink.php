@@ -10,7 +10,7 @@ namespace Fleetbase\ExtendedServiceRates\Orders;
 interface QuoteSink
 {
     /**
-     * @param array<string, mixed> $quote PricingEngine quote array (currency, total, lines)
+     * @param array<string, mixed> $quote RatingEngine quote array (currency, total, lines)
      * @param array<string, mixed> $meta  stored as ServiceQuote.meta.extended_service_rates
      *
      * @return string the new quote's uuid

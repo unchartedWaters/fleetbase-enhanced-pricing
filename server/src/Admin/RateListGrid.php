@@ -7,7 +7,7 @@ use Fleetbase\ExtendedServiceRates\Models\Profile;
 use Fleetbase\ExtendedServiceRates\Models\RateList;
 use Fleetbase\ExtendedServiceRates\Models\RateListRow;
 use Fleetbase\ExtendedServiceRates\Profile\Problem;
-use Fleetbase\ExtendedServiceRates\Store\PricingStore;
+use Fleetbase\ExtendedServiceRates\Store\RatingStore;
 use Fleetbase\ExtendedServiceRates\Store\RowCheck;
 use Fleetbase\ExtendedServiceRates\Store\StoreContext;
 use Fleetbase\ExtendedServiceRates\Store\StoreRefused;
@@ -15,7 +15,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 
 /**
  * The console's rate structure grid: one customer's rows of one rate structure, saved from the grid or a
- * file, and written out as a file. Rows are checked by the store, the same rules pricing uses, so
+ * file, and written out as a file. Rows are checked by the store, the same rules rating uses, so
  * a refused save names the grid or file row at fault and writes nothing.
  *
  * A grid save replaces the table's rows, so it must come with the token of the rows it was loaded
@@ -32,7 +32,7 @@ final class RateListGrid
 
     private readonly StoreContext $context;
 
-    private readonly PricingStore $store;
+    private readonly RatingStore $store;
 
     /**
      * @param (callable(): \DateTimeImmutable)|null $clock
@@ -40,7 +40,7 @@ final class RateListGrid
     public function __construct(private readonly string $company, ?callable $clock = null)
     {
         $this->context = new StoreContext($company, $clock);
-        $this->store   = new PricingStore($company, $clock);
+        $this->store   = new RatingStore($company, $clock);
     }
 
     /**
@@ -106,7 +106,7 @@ final class RateListGrid
         $rateList                           = RateList::firstOf(
             RateList::ofCompany($this->company)->whereKey($rateListUuid),
         );
-        if ($rateList === null || $rateList->pricing_customer_uuid !== $customer->uuid) {
+        if ($rateList === null || $rateList->rating_customer_uuid !== $customer->uuid) {
             throw AdminRefused::notFound();
         }
         $rows = $this->tableRows($rateList, $tableKey);
@@ -158,7 +158,7 @@ final class RateListGrid
                 $this->context->lock($profile);
                 $customer      = $this->customer($customerUuid);
                 $rateList      = RateList::firstOf(
-                    RateList::ofCompany($this->company)->where('pricing_customer_uuid', $customer->uuid)->where('label', $label),
+                    RateList::ofCompany($this->company)->where('rating_customer_uuid', $customer->uuid)->where('label', $label),
                 ) ?? $this->store->saveRateList($customer, $label);
                 if ($replace && $checkToken) {
                     $existing = $this->tableRows($rateList, $tableKey);

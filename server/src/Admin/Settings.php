@@ -6,8 +6,8 @@ use Fleetbase\ExtendedServiceRates\Models\Profile;
 use Fleetbase\ExtendedServiceRates\Models\Settings as StoredSettings;
 
 /**
- * The company's pricing settings as the admin page reads and saves them: the default profile, and
- * whether orders are priced. Pricing orders needs a default profile to fall back on.
+ * The company's rating settings as the admin page reads and saves them: the default profile, and
+ * whether orders are priced. Rating orders needs a default profile to fall back on.
  */
 final class Settings
 {
@@ -16,7 +16,7 @@ final class Settings
     }
 
     /**
-     * @return array{default_profile: string|null, order_pricing_enabled: bool, profiles: list<array{key: string, name: string}>}
+     * @return array{default_profile: string|null, order_rating_enabled: bool, profiles: list<array{key: string, name: string}>}
      */
     public function show(): array
     {
@@ -27,7 +27,7 @@ final class Settings
 
         return [
             'default_profile'       => $default?->key,
-            'order_pricing_enabled' => StoredSettings::of($this->company)->order_pricing_enabled ?? false,
+            'order_rating_enabled' => StoredSettings::of($this->company)->order_rating_enabled ?? false,
             'profiles'              => array_map(
                 static fn (Profile $profile): array => ['key' => $profile->key, 'name' => $profile->name],
                 $profiles,
@@ -36,18 +36,18 @@ final class Settings
     }
 
     /**
-     * Saves what $input names (default_profile: a key or null; order_pricing_enabled: a boolean) and
+     * Saves what $input names (default_profile: a key or null; order_rating_enabled: a boolean) and
      * keeps the rest.
      *
      * @param array<string, mixed> $input
      *
-     * @return array{default_profile: string|null, order_pricing_enabled: bool, profiles: list<array{key: string, name: string}>}
+     * @return array{default_profile: string|null, order_rating_enabled: bool, profiles: list<array{key: string, name: string}>}
      */
     public function save(array $input): array
     {
         $row     = StoredSettings::of($this->company);
         $default = $row?->default_profile_uuid;
-        $enabled = $row->order_pricing_enabled ?? false;
+        $enabled = $row->order_rating_enabled ?? false;
         if (array_key_exists('default_profile', $input)) {
             $key = $input['default_profile'];
             if ($key === null) {
@@ -59,15 +59,15 @@ final class Settings
                 throw AdminRefused::invalid('field-invalid', [], 'default_profile');
             }
         }
-        if (array_key_exists('order_pricing_enabled', $input)) {
-            $enabled = is_bool($input['order_pricing_enabled'])
-                ? $input['order_pricing_enabled']
-                : throw AdminRefused::invalid('field-invalid', [], 'order_pricing_enabled');
+        if (array_key_exists('order_rating_enabled', $input)) {
+            $enabled = is_bool($input['order_rating_enabled'])
+                ? $input['order_rating_enabled']
+                : throw AdminRefused::invalid('field-invalid', [], 'order_rating_enabled');
         }
         if ($enabled && $default === null) {
-            throw AdminRefused::invalid('order-pricing-needs-default', [], 'order_pricing_enabled');
+            throw AdminRefused::invalid('order-rating-needs-default', [], 'order_rating_enabled');
         }
-        $values = ['default_profile_uuid' => $default, 'order_pricing_enabled' => $enabled];
+        $values = ['default_profile_uuid' => $default, 'order_rating_enabled' => $enabled];
         $row === null
             ? StoredSettings::createWith(['company_uuid' => $this->company] + $values)
             : $row->fill($values)->save();

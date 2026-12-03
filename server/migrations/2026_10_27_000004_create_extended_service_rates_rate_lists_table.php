@@ -13,16 +13,16 @@ return new class extends Migration {
         Schema::create('extended_service_rates_rate_lists', function (Blueprint $table) {
             $table->uuid('uuid')->primary();
             $table->char('company_uuid', 36);
-            $table->char('pricing_customer_uuid', 36);
+            $table->char('rating_customer_uuid', 36);
             $table->string('label');
             $table->json('meta')->nullable();
             $table->timestamps();
 
             $table->foreign('company_uuid', 'ep_rate_lists_company_fk')
                 ->references('uuid')->on('companies')->cascadeOnDelete();
-            $table->foreign('pricing_customer_uuid', 'ep_rate_lists_customer_fk')
+            $table->foreign('rating_customer_uuid', 'ep_rate_lists_customer_fk')
                 ->references('uuid')->on('extended_service_rates_customers')->cascadeOnDelete();
-            $table->unique(['pricing_customer_uuid', 'label'], 'ep_rate_lists_customer_label_unique');
+            $table->unique(['rating_customer_uuid', 'label'], 'ep_rate_lists_customer_label_unique');
         });
     }
 

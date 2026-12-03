@@ -11,8 +11,8 @@ use Fleetbase\ExtendedServiceRates\Profile\ProfileReferences as R;
 use Fleetbase\ExtendedServiceRates\Store\StoreContext;
 
 /**
- * Prices a PricingSubject with the profile ProfileChoice picks, through the same code the admin
- * preview uses. Pricing problems come back as a 'failed' result, never as an exception.
+ * Prices a RatingSubject with the profile ProfileChoice picks, through the same code the admin
+ * preview uses. Rating problems come back as a 'failed' result, never as an exception.
  */
 final class OrderPricer implements QuotePricer
 {
@@ -25,10 +25,10 @@ final class OrderPricer implements QuotePricer
     {
     }
 
-    public function price(PricingSubject $subject): array
+    public function price(RatingSubject $subject): array
     {
         $company = $subject->company;
-        if (Settings::of($company)?->order_pricing_enabled !== true) {
+        if (Settings::of($company)?->order_rating_enabled !== true) {
             return ['status' => 'skipped', 'reason' => 'disabled'];
         }
         $choice  = ProfileChoice::for($company, $subject);

@@ -1,7 +1,7 @@
 # Setup
 
 Extended Service Rates prices Fleet-Ops orders from profiles. This release
-contains the profile checks, the pricing engine, the tables that store
+contains the profile checks, the rating engine, the tables that store
 profiles, customers, rate lists, dated changes and manual charges, and the
 console's **Extended Service Rates** page: profiles and their versions, the profile editor, subtotal fees
 and their dated changes, each customer's overrides (read-only) and rate lists
@@ -53,7 +53,7 @@ console so it includes the engine.
 When the packages are added another way, such as a Composer path repository
 and a linked npm package, the console loads the engine only if its
 `fleetbase.config.json` lists `@unchartedwaters/extended-service-rates-engine` in
-`EXTENSIONS`, a comma-separated list of package names. Pricing then appears in
+`EXTENSIONS`, a comma-separated list of package names. Rating then appears in
 the console header, or under its "⋯" menu when the header is full.
 
 Then, in the Fleetbase API, run the migrations and create the extension's
@@ -71,7 +71,7 @@ in the console's IAM settings:
 | Permission | Allows |
 | --- | --- |
 | `extended-service-rates see extension` | the Extended Service Rates item in the console header, the profile editor's field list and the holiday calendars (bundled data, no customer's) |
-| `extended-service-rates manage pricing-profile` | reading and saving profiles, their versions and dated changes; reading customers, their overrides and rate lists, and exporting rows; previewing quotes |
+| `extended-service-rates manage rating-profile` | reading and saving profiles, their versions and dated changes; reading customers, their overrides and rate lists, and exporting rows; previewing quotes |
 | `extended-service-rates manage rate-list` | reading profiles, customers' overrides and rate lists; putting a customer on a profile with its overrides; saving, importing and exporting rate list rows; previewing quotes |
 | `extended-service-rates manage manual-charge` | adding and removing an order's manual charges, and listing them; it also counts as `see extension` |
 
@@ -83,7 +83,7 @@ Fleet-Ops Operations sidebar. Viewing Service Rates alone does not.
 
 Any of the three `manage` permissions also counts as `see extension`, but
 `manage manual-charge` alone opens nothing that reads customers: the quote
-preview needs `manage pricing-profile` or `manage rate-list`. Those two can
+preview needs `manage rating-profile` or `manage rate-list`. Those two can
 list an order's manual charges, as they already read every customer's prices,
 but only `manage manual-charge` adds or removes one. `see extension` alone
 opens none.
@@ -93,7 +93,7 @@ It also makes two policies: `ExtendedServiceRatesManager`, with all of them, and
 Administrators have every permission. Drivers, customers and contacts are
 refused on every Extended Service Rates endpoint, whatever they hold.
 
-## Pricing orders automatically
+## Rating orders automatically
 
 Open the **Extended Service Rates** page, pick the default profile and tick
 **Price orders automatically**. There is one company-wide default profile; a
@@ -105,12 +105,12 @@ one. Then:
 - The order form shows the Extended price in its quote list.
 - A quote picked explicitly from a built-in Service Rate always wins: the
   order is not priced again.
-- A pricing failure never blocks an order. The order's pricing status, and
+- A rating failure never blocks an order. The order's rating status, and
   the reason when it failed, are recorded on the order.
 
 ## Requirements and known limits
 
-- A queue worker must run for order-time pricing: the listener is queued, so
+- A queue worker must run for order-time rating: the listener is queued, so
   with no worker orders are created but stay unpriced.
 - When Ledger is installed, its invoices are enriched with billing codes (each
   invoice item carries `meta.billing_code`).
@@ -125,7 +125,7 @@ The Extended Service Rates page shows customers and their overrides, and edits, 
 exports the rows of their rate lists, but it does not create customers or
 overrides. A loader does, through the console endpoints, signed in
 as a user with `extended-service-rates manage rate-list` (and, for the profile,
-`manage pricing-profile`). Sign in at `POST /int/v1/auth/login` for a bearer
+`manage rating-profile`). Sign in at `POST /int/v1/auth/login` for a bearer
 token, then:
 
 | Request | Body | Does |
@@ -157,14 +157,14 @@ optional query parameters:
 All console routes are under `/extended-service-rates/int/v1`, behind the console
 session. Installation administrators and users with `extended-service-rates *` pass
 every row below; drivers, customers and contacts are refused everywhere. Either
-means `manage pricing-profile` or `manage rate-list`.
+means `manage rating-profile` or `manage rate-list`.
 
 | Route | Permission |
 | --- | --- |
 | `GET admin/form`, `GET admin/holiday-calendars[/{country}]` | `see extension` |
 | `GET admin/profiles[/{key}]`, `GET admin/rate-lists[/{uuid}]`, `GET admin/rate-lists/{uuid}/export`, `POST admin/preview` | either |
 | `GET admin/orders/{order}/manual-charges` | either, or `manage manual-charge` |
-| `POST admin/profiles`, `PUT admin/profiles/{key}`, `GET` and `POST admin/dated-changes`, `DELETE admin/dated-changes/{uuid}` | `manage pricing-profile` |
+| `POST admin/profiles`, `PUT admin/profiles/{key}`, `GET` and `POST admin/dated-changes`, `DELETE admin/dated-changes/{uuid}` | `manage rating-profile` |
 | `PUT admin/customers/{customer}`, `PUT admin/rate-lists/{uuid}/rows`, `POST admin/rate-lists/{uuid}/import` | `manage rate-list` |
 | `POST admin/orders/{order}/manual-charges`, `DELETE admin/manual-charges/{uuid}` | `manage manual-charge` |
 
@@ -178,12 +178,12 @@ and optionally `timezone` (an IANA name, such as the pickup place's, which the
 caller looks up), `line_name` (up to 191 characters, instead of the profile's
 name) and `note` (up to 255). The amount is worked out as the engine prices a
 manual charge, from the current version of the order's customer's profile, the
-customer's overrides and the dated changes in effect on the pricing date, and
-is stored with the charge. The pricing date is the order's pickup time
+customer's overrides and the dated changes in effect on the rating date, and
+is stored with the charge. The rating date is the order's pickup time
 (`scheduled_at`, else `created_at`) on the clock of the `timezone` sent, or of the
 profile's `scheduling_timezone` when none is sent. The
 customer is the order's `customer_uuid` when its `customer_type` is a Fleet-Ops
-contact. An order placed by a vendor, or by a customer not set up for pricing,
+contact. An order placed by a vendor, or by a customer not set up for rating,
 takes no charge (422 `order-not-priced`), and an order takes at most 20 charges that are not removed. A `DELETE` removes a charge,
 once; it stays in the list. A charge is never edited.
 

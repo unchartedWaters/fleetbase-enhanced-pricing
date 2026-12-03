@@ -4,7 +4,7 @@ import { action } from '@ember/object';
 import { route } from '../utils/route-names';
 
 export default class NewProfileController extends Controller {
-    @service pricingApi;
+    @service ratingApi;
     @service hostRouter;
     @service notifications;
     @service intl;
@@ -16,7 +16,7 @@ export default class NewProfileController extends Controller {
     }
 
     @action async save(payload) {
-        const created = await this.pricingApi.post('admin/profiles', payload);
+        const created = await this.ratingApi.post('admin/profiles', payload);
         this.dirty = false;
         this.notifications.success(this.intl.t('extended-service-rates.console.editor.created', { name: created.name }));
 

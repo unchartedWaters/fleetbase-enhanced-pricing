@@ -5,12 +5,12 @@ import { route } from '../../utils/route-names';
 
 export default class ProfilesIndexController extends Controller {
     @service hostRouter;
-    @service pricingApi;
+    @service ratingApi;
     @service notifications;
     @service intl;
 
     @action async saveSettings(body) {
-        await this.pricingApi.saveSettings(body);
+        await this.ratingApi.saveSettings(body);
         this.notifications.success(this.intl.t('extended-service-rates.settings.saved'));
 
         return this.hostRouter.refresh();
