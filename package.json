@@ -15,7 +15,7 @@
   "fleetbase": {
     "route": "extended-service-rates"
   },
-  "repository": "https://github.com/unchartedWaters/fleetbase-enhanced-pricing",
+  "repository": "https://github.com/unchartedWaters/fleetbase-extended-service-rates",
   "license": "AGPL-3.0-or-later",
   "author": "unchartedWaters",
   "directories": {

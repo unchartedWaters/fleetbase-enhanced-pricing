@@ -10,7 +10,7 @@ console endpoints for an order's manual charges. The order form fields and the
 order details panel come in a later release.
 
 The package lives in
-[unchartedWaters/fleetbase-enhanced-pricing](https://github.com/unchartedWaters/fleetbase-enhanced-pricing),
+[unchartedWaters/fleetbase-extended-service-rates](https://github.com/unchartedWaters/fleetbase-extended-service-rates),
 checked out on its own, not inside the Fleetbase repository.
 
 | | Name |
