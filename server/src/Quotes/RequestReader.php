@@ -44,7 +44,8 @@ final class RequestReader
             customerUuid: $customerUuid,
             customerIsContact: $isContact,
             scheduledAt: is_string($scheduledAt) && $scheduledAt !== '' ? $scheduledAt : null,
-            createdAt: null,
+            // An unscheduled order is picked up when it is placed, which is now.
+            createdAt: gmdate('Y-m-d H:i:s'),
             distanceMeters: is_numeric($distance) ? (int) round((float) $distance) : null,
             entities: is_array($entities) ? array_map(self::attributesFromMeta(...), self::entityArrays($entities)) : [],
             inputs: is_array($inputs) ? array_filter($inputs, 'is_string', ARRAY_FILTER_USE_KEY) : [],

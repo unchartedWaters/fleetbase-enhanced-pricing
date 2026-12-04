@@ -2,6 +2,9 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { inject as service } from '@ember/service';
+import { ratingApiFor } from '../../services/rating-api';
+import { ratingMessage, refusalText } from '../../utils/rating-text';
+import { formatMoney } from '../../utils/money';
 
 // The card on the order details page (registry fleet-ops:component:order:details:after-details,
 // which passes @resource, the order) showing how the extension priced the order. The server's
@@ -9,15 +12,33 @@ import { inject as service } from '@ember/service';
 // profile }; "none" renders nothing. A failed read shows its reason with a button to read again,
 // except for a user without the extension's permissions, who just has no card.
 export default class OrderDetailsExtendedServiceRatesRatingComponent extends Component {
-    @service ratingApi;
+    @service intl;
 
     @tracked rating = null;
     @tracked refusal = null;
     @tracked failure = null;
     @tracked retrying = false;
 
+    get failureText() {
+        return refusalText(this.intl, this.failure);
+    }
+
+    get refusalText() {
+        return refusalText(this.intl, this.refusal);
+    }
+
+    get total() {
+        return formatMoney(this.rating?.quote?.amount, this.rating?.quote?.currency);
+    }
+
+    get message() {
+        return this.rating?.problem ? ratingMessage(this.intl, this.rating.problem) : this.intl.t(`extended-service-rates.order-rating.${this.status}`);
+    }
+
     constructor(owner, args) {
         super(owner, args);
+        // This component renders in Fleet-Ops' page, so it has the host's services and nothing of the engine's.
+        this.ratingApi = ratingApiFor(owner);
         this.load();
     }
 

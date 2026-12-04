@@ -86,8 +86,8 @@ def check_automatic_rating(base, token):
     }, token=token)
     expect(status == 200, "the default profile is set and automatic rating is on", [status, body])
 
-    status, body = call(base, "POST", "/fleet-ops/int/v1/contacts", {
-        "name": "CI customer", "email": "rating-ci-customer@unchartedwaters.dev", "phone": "+14155552672",
+    status, body = call(base, "POST", "/int/v1/contacts", {
+        "name": "CI customer", "type": "customer", "email": "rating-ci-customer@unchartedwaters.dev", "phone": "+14155552672",
     }, token=token)
     contacts = find_all(body, "public_id")
     contact_uuid = (find_all(body, "uuid") or [None])[0]
@@ -100,7 +100,7 @@ def check_automatic_rating(base, token):
     # service rates, so the order names one in meta.extended_service_rates.service_rate.
     place = lambda lat, lng: {"name": "CI place", "latitude": lat, "longitude": lng, "country": "US"}
     status, body = call(base, "POST", "/v1/orders", {
-        "type": "default",
+        "type": "transport",
         "customer": contacts[0],
         "payload": {"pickup": place(40.7128, -74.0060), "dropoff": place(40.7306, -73.9352),
                     "entities": [{"name": "Parcel", "weight": 5, "weight_unit": "kg"}]},
@@ -109,14 +109,14 @@ def check_automatic_rating(base, token):
     public_id = body.get("id") if isinstance(body, dict) else None
     expect(status in (200, 201) and public_id, "an order is created without a quote", [status, body])
     # The public resource hides uuid; the internal one finds an order by uuid or public_id.
-    status, body = call(base, "GET", "/fleet-ops/int/v1/orders/" + public_id, token=token)
+    status, body = call(base, "GET", "/int/v1/orders/" + public_id, token=token)
     order_uuid = (find_all(body, "uuid") or [None])[0]
     expect(status == 200 and order_uuid, "the order is found for its uuid", [status, body])
 
     purchase, deadline = None, time.time() + 120
     while time.time() < deadline:
         drain_queue()
-        status, body = call(base, "GET", "/fleet-ops/int/v1/orders/" + order_uuid, token=token)
+        status, body = call(base, "GET", "/int/v1/orders/" + order_uuid, token=token)
         rate = next((r for r in find_all(body, "purchase_rate") if isinstance(r, dict) and r.get("uuid")), None)
         if rate:
             purchase = rate
@@ -126,7 +126,8 @@ def check_automatic_rating(base, token):
 
     quote = purchase.get("service_quote") or {}
     meta = quote.get("meta") or {}
-    amounts = [item.get("amount") for item in quote.get("items") or []]
+    # Fleet-Ops 0.9 serialises item amounts as strings; compare them as integers.
+    amounts = [int(item.get("amount")) for item in quote.get("items") or []]
     expect(isinstance(meta, dict) and "extended_service_rates" in meta,
            "the purchased quote carries meta.extended_service_rates", quote)
     expect(amounts and sum(amounts) == quote.get("amount") == purchase.get("amount"),

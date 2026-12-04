@@ -18,6 +18,12 @@ function refusal(error) {
     return { refused: 'error', message: typeof message === 'string' ? message : null };
 }
 
+// The API for a component the console renders outside the engine (the slots on Fleet-Ops pages):
+// the host has no `rating-api` service, so one is made from the host's own `fetch`.
+export function ratingApiFor(owner) {
+    return owner.lookup('service:rating-api') ?? new RatingApiService(owner);
+}
+
 export default class RatingApiService extends Service {
     @service fetch;
 

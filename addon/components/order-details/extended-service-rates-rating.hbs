@@ -2,10 +2,10 @@
     <div class="mt-4 rounded border border-gray-200 p-3 text-sm dark:border-gray-700" data-test-esr-rating>
         <h3 class="mb-2 text-base font-semibold text-gray-900 dark:text-white">{{t "extended-service-rates.order-rating.title"}}</h3>
         {{#if this.failure}}
-            <p class="text-red-700 dark:text-red-300" role="alert" data-test-esr-rating-failure><Rating::Refusal @refusal={{this.failure}} /></p>
+            <p class="text-red-700 dark:text-red-300" role="alert" data-test-esr-rating-failure>{{this.failureText}}</p>
             <Button class="mt-2" @size="xs" @text={{t "extended-service-rates.order-rating.reload"}} @onClick={{this.load}} data-test-esr-rating-reload />
         {{else if (eq this.status "priced")}}
-            <div data-test-esr-rating-total>{{t "extended-service-rates.order-rating.total"}}: {{rating-money this.rating.quote.amount this.rating.quote.currency}}</div>
+            <div data-test-esr-rating-total>{{t "extended-service-rates.order-rating.total"}}: {{this.total}}</div>
             {{#if this.rating.profile}}
                 <div class="text-xs text-gray-500 dark:text-gray-400" data-test-esr-rating-profile>{{t
                         "extended-service-rates.order-rating.profile"
@@ -15,18 +15,14 @@
             {{/if}}
         {{else}}
             <p data-test-esr-rating-message>
-                {{#if this.rating.problem}}
-                    {{rating-message this.rating.problem}}
-                {{else}}
-                    {{t (concat "extended-service-rates.order-rating." this.status)}}
-                {{/if}}
+                {{this.message}}
             </p>
             {{#if this.canRetry}}
                 <Button class="mt-2" @size="xs" @text={{t "extended-service-rates.order-rating.retry"}} @disabled={{this.retrying}} @onClick={{this.retry}} data-test-esr-rating-retry />
             {{/if}}
         {{/if}}
         {{#if this.refusal}}
-            <p class="mt-2 text-red-700 dark:text-red-300" role="alert" data-test-esr-rating-refusal><Rating::Refusal @refusal={{this.refusal}} /></p>
+            <p class="mt-2 text-red-700 dark:text-red-300" role="alert" data-test-esr-rating-refusal>{{this.refusalText}}</p>
         {{/if}}
     </div>
 {{/if}}
