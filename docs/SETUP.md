@@ -70,16 +70,23 @@ in the console's IAM settings:
 
 | Permission | Allows |
 | --- | --- |
-| `extended-service-rates see extension` | the Extended Service Rates item in the console header, the profile editor's field list and the holiday calendars (bundled data, no customer's) |
-| `extended-service-rates manage rating-profile` | reading and saving profiles, their versions and dated changes; reading customers, their overrides and rate lists, and exporting rows; previewing quotes |
+| `extended-service-rates see extension` | the Extended Service Rates item in the console header, the profile editor's field list, the holiday calendars (bundled data, no customer's) and the order form's options |
+| `extended-service-rates manage rating-profile` | reading and saving profiles, their versions and dated changes; reading customers, their overrides and rate lists, and exporting rows; previewing quotes; reading and saving the rating settings (default profile, **Price orders automatically**); retrying an order's rating |
 | `extended-service-rates manage rate-list` | reading profiles, customers' overrides and rate lists; putting a customer on a profile with its overrides; saving, importing and exporting rate list rows; previewing quotes |
 | `extended-service-rates manage manual-charge` | adding and removing an order's manual charges, and listing them; it also counts as `see extension` |
 
-Fleet-Ops' own `fleet-ops create service-rate`, `update service-rate` and
-`delete service-rate` (all three in its `ServiceRateManager` policy) count as
-every permission above except `manage manual-charge`, so whoever may change
-Service Rates may change Extended Service Rates, and sees the page in the
-Fleet-Ops Operations sidebar. Viewing Service Rates alone does not.
+Fleet-Ops' own `fleet-ops create service-rate`, `fleet-ops update service-rate`,
+`fleet-ops delete service-rate` and `fleet-ops * service-rate` (the last is what its
+`ServiceRateManager` policy grants) count as every permission above except
+`manage manual-charge`, so whoever may change Service Rates may call every
+Extended Service Rates endpoint but that one. Viewing Service Rates alone does not.
+
+The two menu entries check permissions in the console, not on the server. The
+console header item shows only to users who hold `extended-service-rates see extension`
+(or `extended-service-rates *`), so a user who holds only a `manage` permission, or only
+a Service Rates permission, does not see it. The Fleet-Ops Operations sidebar item shows
+to users who hold `fleet-ops update service-rate` or `fleet-ops * service-rate`; a user
+with only `create` or `delete` can call the endpoints but sees no sidebar item.
 
 Any of the three `manage` permissions also counts as `see extension`, but
 `manage manual-charge` alone opens nothing that reads customers: the quote
@@ -172,9 +179,10 @@ means `manage rating-profile` or `manage rate-list`.
 | Route | Permission |
 | --- | --- |
 | `GET admin/form`, `GET admin/holiday-calendars[/{country}]` | `see extension` |
+| `GET admin/order-form-options` | `see extension` |
 | `GET admin/profiles[/{key}]`, `GET admin/rate-lists[/{uuid}]`, `GET admin/rate-lists/{uuid}/export`, `POST admin/preview` | either |
-| `GET admin/orders/{order}/manual-charges` | either, or `manage manual-charge` |
-| `POST admin/profiles`, `PUT admin/profiles/{key}`, `GET` and `POST admin/dated-changes`, `DELETE admin/dated-changes/{uuid}` | `manage rating-profile` |
+| `GET admin/orders/{order}/manual-charges`, `GET admin/orders/{order}/rating` | either, or `manage manual-charge` |
+| `POST admin/profiles`, `PUT admin/profiles/{key}`, `GET` and `POST admin/dated-changes`, `DELETE admin/dated-changes/{uuid}`, `GET` and `PUT admin/settings`, `POST admin/orders/{order}/rating` (retry) | `manage rating-profile` |
 | `PUT admin/customers/{customer}`, `PUT admin/rate-lists/{uuid}/rows`, `POST admin/rate-lists/{uuid}/import` | `manage rate-list` |
 | `POST admin/orders/{order}/manual-charges`, `DELETE admin/manual-charges/{uuid}` | `manage manual-charge` |
 
