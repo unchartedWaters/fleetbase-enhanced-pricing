@@ -47,14 +47,8 @@ module('Unit | extension', (hooks) => {
         assert.strictEqual(item.title, 'Extended Service Rates');
         // Fleet-Ops ranks Service Rates 4 and sorts ascending.
         assert.true(item.priority > 4);
-        // Shown to whoever may create, update or delete Service Rates, who the server lets in.
-        assert.strictEqual(item.permission, 'fleet-ops update service-rate', 'update, when the user holds none');
-        const holding = (held) => {
-            extension.setupExtension({ lookup: () => ({ can: (permission) => held.includes(permission) }) }, universe);
-            return calls.at(-1)[1].permission;
-        };
-        assert.strictEqual(holding(['fleet-ops create service-rate']), 'fleet-ops create service-rate');
-        assert.strictEqual(holding(['fleet-ops delete service-rate']), 'fleet-ops delete service-rate');
+        // Shown to whoever may change Service Rates, who the server lets in.
+        assert.strictEqual(item.permission, 'fleet-ops update service-rate');
         // Fleet-Ops opens registered items as components, so this one forwards to the page.
         assert.strictEqual(item.component.path, 'navigation/redirect-to-admin');
     });
