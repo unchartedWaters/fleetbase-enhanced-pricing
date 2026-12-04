@@ -171,6 +171,7 @@ extended-service-rates:
     reload: Try again
     route-row: Route row
     service-rate: Rate method
+    service-rate-required: Choose a rate method. The order cannot be priced without one.
   order-rating:
     already-purchased: The order's service was already purchased, so it was not priced.
     disabled: Automatic rating is turned off, so the order was not priced.

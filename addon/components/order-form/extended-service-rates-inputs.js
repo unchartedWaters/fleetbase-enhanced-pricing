@@ -2,6 +2,9 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { action, get, set } from '@ember/object';
 import { inject as service } from '@ember/service';
+import { getOwner } from '@ember/application';
+
+const RULE = 'extended-service-rates';
 
 // The extension's inputs on the order form's details panel (registry
 // fleet-ops:component:order:form:details, which passes @order). They are stored in
@@ -24,6 +27,21 @@ export default class OrderFormExtendedServiceRatesInputsComponent extends Compon
     constructor(owner, args) {
         super(owner, args);
         this.load();
+        // Fleet-Ops' order-creation service (addon/services/order-creation.js:73-89) runs these rules
+        // in order-validation.validate, which new.js:61 checks before saving. It is optional: where
+        // the engine cannot reach it, the inline warning is the only guard.
+        this.rules = getOwner(this).lookup('service:order-creation');
+        this.rules?.setOrderValidationRule?.(RULE, () => !this.serviceRateMissing);
+    }
+
+    willDestroy() {
+        super.willDestroy(...arguments);
+        this.rules?.clearOrderValidationRule?.(RULE);
+    }
+
+    // Several service rates and none chosen: the server could not price the order.
+    get serviceRateMissing() {
+        return this.enabled && this.serviceRates.length > 1 && this.serviceRate === '';
     }
 
     get customerUuid() {
