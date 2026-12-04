@@ -34,7 +34,7 @@ extended-service-rates:
     product-in-two-lists: "{code} is in two product lists."
     row-key-not-required: "The row key column {column} must be required."
     table-not-used: "No rate method uses the rate structure {key}, so a fee can't read a column of it."
-    tiers-need-rate-structure: Tiers need a rate structure when an entity type has its own price.
+    tiers-need-rate-structure: Tiers need a rate structure when a package type has its own price.
     too-few: "The number of entries must be at least {min}."
     too-large: "The profile is larger than {max} bytes."
     too-long: "The text is longer than {max} characters."
@@ -319,7 +319,7 @@ extended-service-rates:
     item:
       product: "Product"
       attribute: "Attribute"
-      entity_type: "Entity type"
+      entity_type: "Package type"
       rate_structure: "Rate structure"
       service_rate: "Rate method"
       fee: "Fee"
@@ -363,7 +363,7 @@ extended-service-rates:
         currency: "The ISO 4217 currency every amount in this profile is in. Choose it once: it can't change after the profile is made."
         scheduling_timezone: "The timezone used to decide which day is 'tomorrow' when a dated change is scheduled. Orders themselves are timed in their pickup location's timezone."
         distance_unit: "Whether per-distance prices and distance limits use kilometres or miles. Fixed once the profile is made."
-        default_entity_type: "The entity type used for packages in an order that have no type."
+        default_entity_type: "The package type used for packages in an order that have no type."
       product:
         code: "The billing code: letters, digits, _, - and ., up to 64 characters, unique. Ledger and your accounting map invoice lines by it."
         name: "The label shown for this product in forms and quotes."
@@ -473,7 +473,7 @@ extended-service-rates:
       general: "General"
       products: "Products"
       attributes: "Attributes"
-      entity_types: "Entity types"
+      entity_types: "Package types"
       rate_structures: "Rate structures"
       service_rates: "Rate methods"
       fees: "Fees"
@@ -609,15 +609,11 @@ extended-service-rates:
       service-rate: "Rate method"
       row: "Rate list row"
       row-stale: "(needs attention)"
-      pickup-date: "Pickup date"
-      pickup-time: "Pickup time"
-      timezone: "Pickup timezone"
-      timezone-help: "The profile's scheduling timezone, {timezone}, unless changed."
       distance: "Distance ({unit})"
       meters: "{value} meters"
       attributes: "Order attributes"
-      entities: "Entities"
-      entity-type: "Type"
+      entities: "Packages"
+      entity-type: "Package type"
       default-type: "Default ({type})"
       weight: "Weight"
       weight-unit: "Weight unit"
@@ -625,7 +621,7 @@ extended-service-rates:
       width: "Width"
       height: "Height"
       dimensions-unit: "Dimensions unit"
-      add-entity: "Add entity"
+      add-entity: "Add package"
       manual-charges: "Manual charges"
       add-charge: "Add a manual charge…"
       price: "Price this order"
@@ -666,7 +662,7 @@ extended-service-rates:
     attribute: attribute
     choice: choice
     column: column
-    entity_type: entity type
+    entity_type: package type
     fee: fee
     holiday_list: holiday list
     manual_charge: manual charge

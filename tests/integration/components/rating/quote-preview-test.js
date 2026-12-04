@@ -27,8 +27,6 @@ module('Integration | Component | rating/quote-preview', (hooks) => {
         await select('[data-test-customer-select]', context.customers[0].uuid);
         await select('[data-test-service-rate]', 'tiered');
         await select('[data-test-row-select]', fixture('customer').rate_lists[0].rows[0].uuid);
-        await fillIn('[data-test-pickup-date]', '2027-03-06');
-        await fillIn('[data-test-pickup-time]', '11:00');
         await click('[data-test-attribute="extra"] input');
         await fillIn('[data-test-entity="0"] [data-test-weight]', '36');
         await click('[data-test-add-entity]');
@@ -48,39 +46,16 @@ module('Integration | Component | rating/quote-preview', (hooks) => {
         assert.strictEqual(sent.profile, undefined, "a customer's profile is its own");
         assert.strictEqual(sent.service_rate, 'tiered');
         assert.strictEqual(sent.row, fixture('customer').rate_lists[0].rows[0].uuid);
-        assert.strictEqual(sent.pickup_at, '2027-03-06T11:00', 'as typed, read by the server in the timezone');
-        assert.strictEqual(sent.timezone, 'UTC');
+        assert.strictEqual(sent.pickup_at, undefined, 'the pickup is not asked; the server prices as of now');
+        assert.strictEqual(sent.timezone, undefined);
+        assert.dom('[data-test-pickup-date]').doesNotExist();
+        assert.dom('[data-test-pickup-time]').doesNotExist();
+        assert.dom('[data-test-timezone]').doesNotExist();
         assert.deepEqual(sent.attributes, { extra: true });
         assert.deepEqual(sent.entities, [
             { type: null, weight: '36', weight_unit: 'kg', length: null, width: null, height: null, dimensions_unit: 'cm', attributes: {} },
             { type: 'separate', weight: '5', weight_unit: 'kg', length: null, width: null, height: null, dimensions_unit: 'cm', attributes: {} },
         ]);
-    });
-
-    // The host console's FormatJS polyfill formats every timezone as UTC. The pickup must still
-    // reach the server on the order's own clock, with its timezone.
-    test("a pickup is sent on the order's clock, whatever the browser's Intl does with timezones", async function (assert) {
-        const native = Intl.DateTimeFormat;
-        Intl.DateTimeFormat = class extends native {
-            constructor(locale, options = {}) {
-                super(locale, { ...options, timeZone: 'UTC' });
-            }
-        };
-        try {
-            await render(
-                hbs`<Rating::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onLoadCustomer={{this.loadCustomer}} @onPrice={{this.price}} />`
-            );
-            await fillOrder(this);
-            await fillIn('[data-test-pickup-time]', '22:30');
-            await fillIn('[data-test-timezone] input', 'America/Edmonton');
-            await click('[data-test-price]');
-        } finally {
-            Intl.DateTimeFormat = native;
-        }
-
-        const [sent] = this.sent;
-        assert.strictEqual(sent.pickup_at, '2027-03-06T22:30');
-        assert.strictEqual(sent.timezone, 'America/Edmonton');
     });
 
     test('the quote shows each line and the total in the profile currency', async function (assert) {
@@ -118,8 +93,6 @@ module('Integration | Component | rating/quote-preview', (hooks) => {
         );
         await select('[data-test-service-rate]', 'distance');
         await fillIn('[data-test-distance]', '12.5');
-        await fillIn('[data-test-pickup-date]', '2027-03-06');
-        await fillIn('[data-test-pickup-time]', '11:00');
         await click('[data-test-price]');
 
         assert.strictEqual(this.sent[0].profile, 'main');
@@ -159,14 +132,14 @@ module('Integration | Component | rating/quote-preview', (hooks) => {
     });
 
     test('a refused request shows each problem with its field', async function (assert) {
-        this.answer = () => Promise.reject({ refused: 'invalid', problems: [{ path: 'pickup_at', key: 'extended-service-rates.admin.field-invalid', params: {} }] });
+        this.answer = () => Promise.reject({ refused: 'invalid', problems: [{ path: 'distance_meters', key: 'extended-service-rates.admin.field-invalid', params: {} }] });
         await render(
             hbs`<Rating::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onLoadCustomer={{this.loadCustomer}} @onPrice={{this.price}} />`
         );
         await fillOrder(this);
         await click('[data-test-price]');
 
-        assert.dom('[data-test-problems]').includesText("pickup_at: This value isn't valid.");
+        assert.dom('[data-test-problems]').includesText("distance_meters: This value isn't valid.");
     });
 
     test('a customer opened from its page is chosen, with its rows', async function (assert) {

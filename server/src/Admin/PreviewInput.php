@@ -40,7 +40,10 @@ final class PreviewInput
      */
     public function pickupAt(string $zone): \DateTimeImmutable
     {
-        $text   = $this->input['pickup_at'] ?? null;
+        $text = $this->input['pickup_at'] ?? null;
+        if ($text === null) {
+            return new \DateTimeImmutable('now'); // the preview prices as of now unless a pickup is sent
+        }
         $format = '/^(\d{4})-(\d{2})-(\d{2})T([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?(\.\d+)?(Z|[+-]\d{2}:\d{2})?$/';
         $valid  = is_string($text) && preg_match($format, $text, $parts) === 1
             && checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1]);

@@ -230,3 +230,9 @@ test('a preview reads the pickup on the order\'s clock, as the engine does', fun
     expect($local)->toBe($offset)
         ->and(array_column($local['quote']['lines'], 'product'))->toContain('PEAK');
 });
+
+test('a preview without a pickup is priced as of now', function () {
+    $pickup = (new PreviewInput([]))->pickupAt('America/Edmonton');
+
+    expect(abs($pickup->getTimestamp() - time()))->toBeLessThan(5);
+});

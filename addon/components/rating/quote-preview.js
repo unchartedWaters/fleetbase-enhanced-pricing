@@ -1,13 +1,12 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
-import { localPickup, distanceToMeters, defaultWeightUnit, WEIGHT_UNITS } from '../../utils/preview';
+import { distanceToMeters, defaultWeightUnit, WEIGHT_UNITS } from '../../utils/preview';
 import { cancelDebounce, debounceTask } from 'ember-lifeline';
 
 // The quote preview: a sample order priced by the real engine (POST admin/preview), for a
 // customer with its overrides, rate list row and dated changes, or for the profile's own values.
-// Nothing is saved. The pickup is typed in the order's timezone, the profile's scheduling
-// timezone unless changed, and the distance in the profile's unit.
+// Nothing is saved. The order is priced as of now, and the distance is typed in the profile's unit.
 // How many customers the picker lists, and how long typing must stop before a search is asked.
 const CUSTOMER_CHOICES = 20;
 const SEARCH_DELAY = 300;
@@ -42,9 +41,6 @@ export default class RatingQuotePreviewComponent extends Component {
     @tracked customerDetails = null;
     @tracked row = '';
     @tracked serviceRate = '';
-    @tracked date = '';
-    @tracked time = '';
-    @tracked timezone;
     @tracked distance = '';
     @tracked attributes = {};
     @tracked entities = [blankEntity(defaultWeightUnit(this.args.definition))];
@@ -56,7 +52,6 @@ export default class RatingQuotePreviewComponent extends Component {
 
     constructor() {
         super(...arguments);
-        this.timezone = this.args.definition?.scheduling_timezone ?? 'UTC';
         if (this.args.initialCustomer) {
             this.chooseCustomer({ target: { value: this.args.initialCustomer } });
         }
@@ -204,10 +199,6 @@ export default class RatingQuotePreviewComponent extends Component {
         this.row = '';
     }
 
-    @action setTimezone(value) {
-        this.timezone = value;
-    }
-
     @action setText(name, event) {
         this[name] = event.target.value;
     }
@@ -284,8 +275,6 @@ export default class RatingQuotePreviewComponent extends Component {
             input.row = this.row;
         }
         input.service_rate = this.serviceRate;
-        input.pickup_at = localPickup(this.date, this.time);
-        input.timezone = this.timezone;
         if (this.needsDistance && this.distanceResult.value !== null) {
             input.distance_meters = this.distanceResult.value;
         }
