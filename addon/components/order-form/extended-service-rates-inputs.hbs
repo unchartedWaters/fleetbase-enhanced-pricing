@@ -10,6 +10,9 @@
                         <option value={{rate.key}} selected={{eq rate.key this.serviceRate}}>{{rate.name}}</option>
                     {{/each}}
                 </select>
+                {{#if this.serviceRateMissing}}
+                    <div class="mt-1 text-sm text-red-700 dark:text-red-300" role="alert" data-test-esr-service-rate-required>{{t "extended-service-rates.order-form.service-rate-required"}}</div>
+                {{/if}}
             </div>
         {{/if}}
         {{#if this.rows.length}}

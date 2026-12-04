@@ -73,33 +73,52 @@ def drain_queue():
         subprocess.run(shlex.split(command), check=False, timeout=120)
 
 
-def check_automatic_rating(base, token, profile_uuid):
-    """Turns on automatic rating, creates an order with no quote and checks what the queue made.
+def check_automatic_rating(base, token):
+    """Puts a customer on the default profile, creates an order with no quote and checks what the queue made.
 
     The order must get a purchase rate whose quote carries meta.extended_service_rates and items
     adding up to its amount. When Ledger is installed (its invoice route answers) the order's
     invoice items must carry meta.billing_code.
     """
+    # Settings and the customer take the profile's key, not its uuid (Admin/Settings.php, CustomerController@save).
     status, body = call(base, "PUT", PREFIX + "/settings", {
         "default_profile": "ci-example", "order_rating_enabled": True,
     }, token=token)
     expect(status == 200, "the default profile is set and automatic rating is on", [status, body])
 
+    status, body = call(base, "POST", "/fleet-ops/int/v1/contacts", {
+        "name": "CI customer", "email": "rating-ci-customer@unchartedwaters.dev", "phone": "+14155552672",
+    }, token=token)
+    contacts = find_all(body, "public_id")
+    contact_uuid = (find_all(body, "uuid") or [None])[0]
+    expect(status in (200, 201) and contacts and contact_uuid, "a customer contact is created", [status, body])
+
+    status, body = call(base, "PUT", PREFIX + "/customers/" + contact_uuid, {"profile": "ci-example"}, token=token)
+    expect(status == 200, "the customer is put on the profile", [status, body])
+
+    # Public API (Fleet-Ops v1 POST /orders): customer is the contact's public_id. The profile has two
+    # service rates, so the order names one in meta.extended_service_rates.service_rate.
     place = lambda lat, lng: {"name": "CI place", "latitude": lat, "longitude": lng, "country": "US"}
-    status, body = call(base, "POST", "/fleet-ops/int/v1/orders", {
+    status, body = call(base, "POST", "/v1/orders", {
         "type": "default",
+        "customer": contacts[0],
         "payload": {"pickup": place(40.7128, -74.0060), "dropoff": place(40.7306, -73.9352),
                     "entities": [{"name": "Parcel", "weight": 5, "weight_unit": "kg"}]},
+        "meta": {"extended_service_rates": {"service_rate": "distance"}},
     }, token=token)
-    order_uuid = body.get("uuid") if isinstance(body, dict) else None
-    expect(status in (200, 201) and order_uuid, "an order is created without a quote", [status, body])
+    public_id = body.get("id") if isinstance(body, dict) else None
+    expect(status in (200, 201) and public_id, "an order is created without a quote", [status, body])
+    # The public resource hides uuid; the internal one finds an order by uuid or public_id.
+    status, body = call(base, "GET", "/fleet-ops/int/v1/orders/" + public_id, token=token)
+    order_uuid = (find_all(body, "uuid") or [None])[0]
+    expect(status == 200 and order_uuid, "the order is found for its uuid", [status, body])
 
     purchase, deadline = None, time.time() + 120
     while time.time() < deadline:
         drain_queue()
         status, body = call(base, "GET", "/fleet-ops/int/v1/orders/" + order_uuid, token=token)
-        rate = body.get("purchase_rate") if isinstance(body, dict) else None
-        if isinstance(rate, dict) and rate.get("uuid"):
+        rate = next((r for r in find_all(body, "purchase_rate") if isinstance(r, dict) and r.get("uuid")), None)
+        if rate:
             purchase = rate
             break
         time.sleep(5)
@@ -195,10 +214,7 @@ def main():
     matches = lines == worked_example and quote["total"] == 4033 and quote["currency"] == "USD"
     expect(matches, "the quote matches the worked example (USD 40.33)", quote)
 
-    status, body = call(base, "GET", PREFIX + "/profiles/ci-example", token=token)
-    profile_uuid = body.get("uuid") if isinstance(body, dict) else None
-    expect(profile_uuid, "the profile has a uuid for the settings", [status, body])
-    check_automatic_rating(base, token, profile_uuid)
+    check_automatic_rating(base, token)
 
     print("API checks passed.")
 

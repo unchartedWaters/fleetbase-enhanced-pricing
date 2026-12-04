@@ -60,7 +60,8 @@ final class FleetOpsOrderSource implements OrderSource
             customerIsContact: $order->customer_type === self::CONTACT,
             scheduledAt: is_string($order->scheduled_at) ? $order->scheduled_at : null,
             createdAt: is_string($order->created_at) ? $order->created_at : null,
-            distanceMeters: is_numeric($order->distance) ? (int) $order->distance : null,
+            // 0 is Fleet-Ops' "not computed" (places without coordinates), so it is unknown, not a trip of 0 m.
+            distanceMeters: is_numeric($order->distance) && (int) $order->distance > 0 ? (int) $order->distance : null,
             entities: $entities,
             inputs: is_array($inputs) ? array_filter($inputs, 'is_string', ARRAY_FILTER_USE_KEY) : [],
             alreadyPurchased: $order->purchase_rate_uuid !== null && $order->purchase_rate_uuid !== '',

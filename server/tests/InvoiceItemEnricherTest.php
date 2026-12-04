@@ -241,3 +241,85 @@ test('even a failing log does not throw', function () {
 
     expect(invoiceMeta($first))->toBe(['keep' => 1]);
 });
+
+function invoiceRow(string $uuid): array
+{
+    return (array) Capsule::table('ledger_invoice_items')->where('uuid', $uuid)->first();
+}
+
+/** @return array{0: array<string, mixed>, 1: array<string, mixed>} a quote line of the engine, and its quote item */
+function invoicePair(string $code, int $amount, int $quantity = 1, int $unit = 0): array
+{
+    return [
+        ['product' => "P$code", 'name' => 'Delivery', 'billing_code' => $code, 'quantity' => $quantity, 'unit_amount' => $unit ?: $amount, 'amount' => $amount],
+        ['uuid' => "q$code", 'service_quote_uuid' => 'quote-1', 'amount' => (string) $amount, 'details' => 'Delivery', 'code' => $code],
+    ];
+}
+
+test('duplicate lines take the quote items with the same description and amount in order, skipping others between', function () {
+    [$a, $x]      = invoicePair('C1', 500);
+    [$b, $y]      = invoicePair('C2', 500);
+    [$c, $z]      = invoicePair('C3', 700);
+    $z['details'] = 'Other';
+    $c['name']    = 'Other';
+    $lines        = [['Delivery', 500, null], ['Other', 700, null], ['Delivery', 500, null]];
+    $uuids        = invoiceWorld(['lines' => $lines, 'meta' => ['extended_service_rates' => ['lines' => [$a, $c, $b]]], 'quoteItems' => [$x, $z, $y]]);
+    foreach ($uuids as $uuid) {
+        invoiceEnrich($uuid);
+    }
+
+    expect(invoiceMeta($uuids[0])['billing_code'])->toBe('C1')
+        ->and(invoiceMeta($uuids[1])['billing_code'])->toBe('C3')
+        ->and(invoiceMeta($uuids[2])['billing_code'])->toBe('C2')
+        ->and(invoiceMeta($uuids[2])['product']['code'])->toBe('PC2');
+});
+
+test('a line is matched to its quote item even when Ledger copied the items in another order', function () {
+    [$a, $x]          = invoicePair('C1', 500);
+    [$b, $y]          = invoicePair('C2', 900);
+    $b['name']        = 'Fee';
+    $y['details']     = 'Fee';
+    [$first, $second] = invoiceWorld(['lines' => [['Fee', 900, null], ['Delivery', 500, null]], 'meta' => ['extended_service_rates' => ['lines' => [$a, $b]]], 'quoteItems' => [$x, $y]]);
+    invoiceEnrich($first);
+    invoiceEnrich($second);
+
+    expect(invoiceMeta($first)['billing_code'])->toBe('C2')->and(invoiceMeta($first)['product']['name'])->toBe('Fee')
+        ->and(invoiceMeta($second)['billing_code'])->toBe('C1')->and(invoiceMeta($second)['product']['name'])->toBe('Delivery');
+});
+
+test('a quantity above one sets quantity and unit price, never amount or tax', function () {
+    [$a, $x] = invoicePair('C1', 1500, 3, 500);
+    [$line]  = invoiceWorld(['lines' => [['Delivery', 1500, null]], 'meta' => ['extended_service_rates' => ['lines' => [$a]]], 'quoteItems' => [$x]]);
+    invoiceEnrich($line);
+    $row = invoiceRow($line);
+
+    expect([$row['quantity'], $row['unit_price'], $row['amount']])->toBe([3, 500, 1500])->and(invoiceMeta($line)['billing_code'])->toBe('C1');
+});
+
+test('a quantity that does not multiply to the amount, or is below one, leaves meta only', function (int $quantity, int $unit) {
+    [$a, $x] = invoicePair('C1', 1500, $quantity, $unit);
+    [$line]  = invoiceWorld(['lines' => [['Delivery', 1500, null]], 'meta' => ['extended_service_rates' => ['lines' => [$a]]], 'quoteItems' => [$x]]);
+    invoiceEnrich($line);
+    $row = invoiceRow($line);
+
+    expect([$row['quantity'], $row['unit_price'], $row['amount']])->toBe([1, 1500, 1500])->and(invoiceMeta($line)['billing_code'])->toBe('C1');
+})->with([[3, 499], [0, 1500], [-3, -500]]);
+
+test('a line someone else changed is not overwritten, only its meta', function (string $column, int $value) {
+    [$a, $x] = invoicePair('C1', 1500, 3, 500);
+    [$line]  = invoiceWorld(['lines' => [['Delivery', 1500, null]], 'meta' => ['extended_service_rates' => ['lines' => [$a]]], 'quoteItems' => [$x]]);
+    Capsule::table('ledger_invoice_items')->where('uuid', $line)->update([$column => $value]);
+    invoiceEnrich($line);
+    $row = invoiceRow($line);
+
+    expect($row[$column])->toBe($value)->and($row['quantity'] === 3)->toBeFalse()->and(invoiceMeta($line)['billing_code'])->toBe('C1');
+})->with([['quantity', 2], ['unit_price', 1400]]);
+
+test('a line with no matching quote item is left untouched', function () {
+    [$a, $x] = invoicePair('C1', 1500, 3, 500);
+    [$line]  = invoiceWorld(['lines' => [['Delivery', 1400, null]], 'meta' => ['extended_service_rates' => ['lines' => [$a]]], 'quoteItems' => [$x]]);
+    $before  = invoiceRow($line);
+    invoiceEnrich($line);
+
+    expect(invoiceRow($line))->toBe($before);
+});

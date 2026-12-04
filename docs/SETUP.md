@@ -108,6 +108,16 @@ one. Then:
 - A rating failure never blocks an order. The order's rating status, and
   the reason when it failed, are recorded on the order.
 
+### An order whose quote was bought first
+
+An order whose quote was purchased before it became ready is left alone: the
+rating status is `skipped` with the reason `already-purchased`, and no
+Extended price is added or bought. This includes a quote picked from a
+built-in Service Rate. The Extended Service Rates entry shows in the order
+form's quote list only when the company has a default profile and **Price
+orders automatically** is ticked; pick that entry to buy the Extended price
+before the order is ready.
+
 ## Requirements and known limits
 
 - A queue worker must run for order-time rating: the listener is queued, so
