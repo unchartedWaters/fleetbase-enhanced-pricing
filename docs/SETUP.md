@@ -85,8 +85,8 @@ The two menu entries check permissions in the console, not on the server. The
 console header item shows only to users who hold `extended-service-rates see extension`
 (or `extended-service-rates *`), so a user who holds only a `manage` permission, or only
 a Service Rates permission, does not see it. The Fleet-Ops Operations sidebar item shows
-to users who hold `fleet-ops update service-rate` or `fleet-ops * service-rate`; a user
-with only `create` or `delete` can call the endpoints but sees no sidebar item.
+to users who hold any of `fleet-ops create service-rate`, `update service-rate` or
+`delete service-rate`, or `fleet-ops * service-rate`.
 
 Any of the three `manage` permissions also counts as `see extension`, but
 `manage manual-charge` alone opens nothing that reads customers: the quote

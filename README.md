@@ -34,7 +34,7 @@ console so it includes the engine.
 An administrator then gives the `extended-service-rates` permissions to roles or
 users in the console's IAM settings. Extended Service Rates appears in the console header,
 or under its "⋯" menu when the header is full, to users with `extended-service-rates see extension`. Users who
-can update Service Rates also find it in the Fleet-Ops Operations sidebar.
+can change Service Rates also find it in the Fleet-Ops Operations sidebar.
 
 The rest of setup, including the permissions, is in
 [docs/SETUP.md](docs/SETUP.md).

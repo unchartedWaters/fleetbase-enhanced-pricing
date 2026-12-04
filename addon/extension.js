@@ -1,5 +1,7 @@
 import { MenuItem, ExtensionComponent } from '@fleetbase/ember-core/contracts';
 
+const SERVICE_RATE_WRITES = ['create', 'update', 'delete'].map((action) => `fleet-ops ${action} service-rate`);
+
 // The console's header item for the admin page. Its id is the extension's name, because the
 // header shows an item only to users who can "{id} see extension" (ember-ui smart-nav-menu), and
 // the extension's permissions are named extended-service-rates (server/src/Auth/Schemas). The Fleet-Ops
@@ -27,20 +29,24 @@ export default {
         // Next to Fleet-Ops' own Service Rates in its Operations sidebar. Its priority is 4 and the
         // sidebar sorts ascending. Fleet-Ops opens a registered item as a component, so this one
         // forwards to the page above.
-        menuService.registerMenuItem(
-            'engine:fleet-ops',
-            new MenuItem({
-                id: 'extended-service-rates',
-                slug: 'extended-service-rates',
-                title: 'Extended Service Rates',
-                section: 'operations',
-                icon: 'tags',
-                priority: 5,
-                // Who may change Service Rates may open this page (server/src/Support/Authorizer).
-                permission: 'fleet-ops update service-rate',
-                component: new ExtensionComponent('@unchartedwaters/extended-service-rates-engine', 'navigation/redirect-to-admin'),
-            })
-        );
+        const sidebarItem = new MenuItem({
+            id: 'extended-service-rates',
+            slug: 'extended-service-rates',
+            title: 'Extended Service Rates',
+            section: 'operations',
+            icon: 'tags',
+            priority: 5,
+            component: new ExtensionComponent('@unchartedwaters/extended-service-rates-engine', 'navigation/redirect-to-admin'),
+        });
+        // Fleet-Ops checks one permission per sidebar item, but the server lets in whoever may create,
+        // update or delete Service Rates (server/src/Support/Authorizer). Fleet-Ops reads this when it
+        // builds the sidebar: name one of the three the user holds (its ability check also accepts the
+        // wildcards).
+        Object.defineProperty(sidebarItem, 'permission', {
+            enumerable: true,
+            get: () => SERVICE_RATE_WRITES.find((permission) => app.lookup?.('service:abilities')?.can(permission)) ?? SERVICE_RATE_WRITES[1],
+        });
+        menuService.registerMenuItem('engine:fleet-ops', sidebarItem);
 
         // The inputs on the order form (the component receives @order).
         universe
