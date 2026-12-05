@@ -1,7 +1,7 @@
 # Contributing
 
-This package prices Fleet-Ops orders from pricing profiles: the profile
-checks, the pricing engine, the tables that store profiles, customers and
+This package prices Fleet-Ops orders from rating profiles: the profile
+checks, the rating engine, the tables that store profiles, customers and
 rate lists, and the console's Extended Service Rates page. The order form fields and the
 order details panel come in later releases.
 
@@ -20,8 +20,8 @@ order details panel come in later releases.
   between parts (products, rule order, columns, dates). `ProfileValidator`
   runs them. `OverridePaths`, `OverrideValidator` and `ChangeValidator` check
   customer overrides and dated changes; `ProfileResolver` applies them for a
-  pricing date.
-- `server/src/Pricing`: the engine. `PricingEngine` checks the request and
+  rating date.
+- `server/src/Rating`: the engine. `RatingEngine` checks the request and
   runs `ServiceFee`, `ManualCharges`, `Fees` and `SubtotalFees` in that order.
   Each adds lines to the order's `LineBook`, which merges and caps them.
 - `server/src/Support/Exact.php`: exact numbers and rounding.
@@ -43,16 +43,16 @@ order details panel come in later releases.
   later rule's product.
 - Lines with the same product, name and unit amount merge into one line.
   A $0 line is dropped. A line or total above 100,000,000 cents, or more than
-  10,000 lines, stops pricing.
+  10,000 lines, stops rating.
 - A value comes from the customer's override, else the latest dated change on
   or before the pickup's local date, else the profile.
 - Every check returns translation keys under `extended-service-rates.profile` or
-  `extended-service-rates.pricing`, never English. A test fails when a key in the
+  `extended-service-rates.rating`, never English. A test fails when a key in the
   code has no English text.
 - A change to the profile format updates
   [docs/profile-format.md](docs/profile-format.md) and the tests together. A
   change to the request or quote updates
-  [docs/pricing-engine.md](docs/pricing-engine.md);
+  [docs/rating-engine.md](docs/rating-engine.md);
   `server/tests/DocumentationTest.php` checks its example against the engine.
 
 ## Tests

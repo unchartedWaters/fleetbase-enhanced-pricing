@@ -31,7 +31,7 @@ API_REQUIRED = (
 )
 
 API_REQUIRED_PREFIXES = (
-    "server/src/Pricing/",
+    "server/src/Rating/",
     "server/src/Profile/",
     "server/migrations/",
     "server/data/holidays/",

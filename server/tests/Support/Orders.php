@@ -2,14 +2,14 @@
 
 namespace Fleetbase\ExtendedServiceRates\Tests\Support;
 
-use Fleetbase\ExtendedServiceRates\Pricing\EntityInput;
-use Fleetbase\ExtendedServiceRates\Pricing\ManualChargeInput;
-use Fleetbase\ExtendedServiceRates\Pricing\PricingEngine;
-use Fleetbase\ExtendedServiceRates\Pricing\PricingRequest;
-use Fleetbase\ExtendedServiceRates\Pricing\Quote;
+use Fleetbase\ExtendedServiceRates\Rating\EntityInput;
+use Fleetbase\ExtendedServiceRates\Rating\ManualChargeInput;
+use Fleetbase\ExtendedServiceRates\Rating\Quote;
+use Fleetbase\ExtendedServiceRates\Rating\RatingEngine;
+use Fleetbase\ExtendedServiceRates\Rating\RatingRequest;
 
 /**
- * Builds pricing requests against the example profile, with the worked examples' rows.
+ * Builds rating requests against the example profile, with the worked examples' rows.
  */
 final class Orders
 {
@@ -31,7 +31,7 @@ final class Orders
      *                                      request_timezone (sent as is, unchecked),
      *                                      distance_meters, manual, labels
      */
-    public static function request(array $options = []): PricingRequest
+    public static function request(array $options = []): RatingRequest
     {
         $timezone = is_string($options['timezone'] ?? null) ? $options['timezone'] : 'UTC';
         $local    = is_string($options['pickup'] ?? null) ? $options['pickup'] : self::WEEKDAY;
@@ -57,7 +57,7 @@ final class Orders
         /** @var array<string, string> $labels */
         $labels = $options['labels'] ?? ['customer' => 'Example customer', 'rate_list' => 'Main', 'row' => 'R1'];
 
-        return new PricingRequest(
+        return new RatingRequest(
             profile: $profile,
             serviceRate: is_string($options['service_rate'] ?? null) ? $options['service_rate'] : 'tiered',
             pickupAt: $pickup->setTimezone(new \DateTimeZone('UTC')),
@@ -91,7 +91,7 @@ final class Orders
      */
     public static function price(array $options = []): Quote
     {
-        return (new PricingEngine())->price(self::request($options));
+        return (new RatingEngine())->price(self::request($options));
     }
 
     /**

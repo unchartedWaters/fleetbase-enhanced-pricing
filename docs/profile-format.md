@@ -12,7 +12,7 @@ fee, additional fee and subtotal fee. A profile names no business's products:
 every product, rate method and fee is configuration.
 
 This document is the reference for the profile's JSON. The engine that prices
-an order from it is described in [Pricing engine](pricing-engine.md), and a
+an order from it is described in [Rating engine](rating-engine.md), and a
 complete profile is in
 [`server/tests/Fixtures/example-profile.json`](../server/tests/Fixtures/example-profile.json).
 
@@ -152,10 +152,10 @@ share a product.
 A required attribute must have a value on every order (or every entity) when
 `required` is `true`, or on every order using one of the rate methods in
 `required_for`. Set one or the other, not both.
-Pricing stops with a message when one is missing. A missing boolean that is not
+Rating stops with a message when one is missing. A missing boolean that is not
 required counts as `false`; a missing choice or number matches nothing. A value
 of the wrong kind, an unknown choice, a negative number or one above `maximum`
-stops pricing.
+stops rating.
 
 ## Entity types
 
@@ -192,7 +192,7 @@ When any entity type has `own_price`, every rate method priced in tiers must
 have a rate structure, and each `own_price.column` must be a money column of that
 table. `default_entity_type`
 is used for entities that have no type. An entity with a type the profile does
-not know stops pricing.
+not know stops rating.
 
 Each entity is billed under one product: its *billing product*. Fees that count
 entities count those whose billing product is in their `applies_to`, and only
@@ -222,7 +222,7 @@ optional, default `false`. A column may also have a `name`, optional, default
 in place of the key. `row_key` lists 1 to 5 columns that are required. A
 row must have every required column, and every value must match its column's
 type. A blank value in a column that is not required is a missing amount:
-pricing stops when a rule needs it, with a message naming the customer, rate list,
+rating stops when a rule needs it, with a message naming the customer, rate list,
 row and rule.
 
 ### Editing rows
@@ -248,7 +248,7 @@ can be downloaded as CSV or XLSX and uploaded again unchanged; text that a sprea
 a formula is quoted in a CSV and written as plain text in an XLSX.
 
 Saving and uploading need the `manage rate-list` permission; downloading needs it or
-`manage pricing-profile`.
+`manage rating-profile`.
 
 ## Rate methods
 
@@ -313,7 +313,7 @@ checked when it is saved, against every enabled rate method that reads a
 billing code from it: without a usable billing code it is refused. A new
 profile version that starts reading billing codes lists the rows without one
 as stale, as for any row that no longer fits. If such a row is still used,
-pricing stops with a message naming the customer, rate list, row and rule, so no
+rating stops with a message naming the customer, rate list, row and rule, so no
 line is billed under the wrong code.
 
 Anyone who may manage rate lists can set a row's billing code.
@@ -329,11 +329,11 @@ per entity:
   1 and more than the one before. Only the last tier may be `null`. Limits from
   columns are checked when the order is priced, and only for the tiers the
   order reaches: once every entity has a tier, a later tier's blank or wrong
-  limit does not stop pricing.
+  limit does not stop rating.
 - `price`: `{ "value": amount }` or a money column.
 
 Entities whose type has no `own_price` are counted. When the last tier has a
-limit and the order has more entities, pricing stops. A tiered rate method
+limit and the order has more entities, rating stops. A tiered rate method
 needs at least one entity. Each tier that covers any entities makes a line:
 that number of entities × the tier's price, named with `line_name`. A tier may
 have a `name`, optional, default `null`, which is added to its line's name:
@@ -374,7 +374,7 @@ is per `distance_unit`, a kilometre or a mile.
 | `rounding` | `up` or `nearest` whole unit (half up), or `none` |
 
 The driving distance is converted to the unit. A distance above
-`maximum_distance`, before rounding, stops pricing, so a bad distance lookup
+`maximum_distance`, before rounding, stops rating, so a bad distance lookup
 can't produce an absurd charge, and so does no distance at all (`null`). A
 distance of 0, such as an order from and to the same address, is a distance:
 it is raised to `minimum_distance` and charged the `base_fee`. The distance is
@@ -465,7 +465,7 @@ manual charge's code is read from the profile when the order is priced, even for
 a charge added earlier.
 
 A fee's amount is looked up only when the fee matches the order. When it is
-`null`, pricing stops with a message, or, with `if_missing: "skip"`, the fee is
+`null`, rating stops with a message, or, with `if_missing: "skip"`, the fee is
 left off.
 
 An `amount` (on a peak hours fee, an additional fee or a flat subtotal fee) is
@@ -473,8 +473,8 @@ a number of minor units, written as the number or as `{ "value": 2200 }`, or a
 money column of a rate structure: `{ "column": "second", "rate_structure": "rows" }`.
 Both tables and columns are chosen from lists in the console. The column is
 read from the order's rate list row, so the order's rate method must use that
-table; otherwise pricing stops, because there is no row of the table to read. A
-blank cell stops pricing too. With `if_missing: "skip"` the fee is left off
+table; otherwise rating stops, because there is no row of the table to read. A
+blank cell stops rating too. With `if_missing: "skip"` the fee is left off
 instead, in both cases. The profile is refused when the table does not exist or
 no rate method uses it, or when the column does not exist or is not money.
 A profile saved with a plain number keeps working, and overrides and dated
@@ -575,7 +575,7 @@ A measurement must be strictly over a threshold's `over` to match it.
 
 Weights and dimensions use Fleet-Ops' units (`g`, `oz`, `lb`, `kg`; `mm`, `cm`,
 `m`, `in`, `ft`, `yd`). An entity with no weight, or no dimensions when they
-are needed, can't be measured. With `if_missing: "stop"` pricing stops with a
+are needed, can't be measured. With `if_missing: "stop"` rating stops with a
 message naming the entities, so an order is not undercharged, most of all with
 `scope: "order"`, where the unmeasured entities would add nothing to the total.
 With `if_missing: "skip"` those entities are left out, and the quote notes
@@ -602,7 +602,7 @@ them.
 | `if_missing` | optional, default `stop`; `skip` leaves the fee off when there is no distance |
 
 It applies when the order already has a line of more than $0 for one of
-`applies_to`, and it needs the order's driving distance: pricing stops with a
+`applies_to`, and it needs the order's driving distance: rating stops with a
 message when there is none (`null`), or, with `if_missing: "skip"`, the fee is
 left off, so a failed routing lookup does not block an order the fee may not
 apply to. A distance of 0 is a distance and makes no line. The distance is not
@@ -787,9 +787,9 @@ than the maximum, and takes no quantity. A quantity is a positive multiple of
 named with it, for example `Waiting time (1.75 h)`.
 
 The amount is worked out when the charge is added, from the values and dates in
-effect on the order's pricing date, and stored with the charge. Once added, a
+effect on the order's rating date, and stored with the charge. Once added, a
 charge bills its stored amount, whatever a later profile version, override or
-dated change says. If a later version removes the charge's key, pricing stops
+dated change says. If a later version removes the charge's key, rating stops
 until someone removes the charge. An order can have up to 20 manual charges.
 
 ## Holiday lists
@@ -810,7 +810,7 @@ such as a second tier's price, stays apart. Because a line's amount is always
 its quantity × its unit amount, combining never changes the total.
 
 A line whose amount is $0 is left off. A line or an order total above
-100,000,000 minor units stops pricing (that is $1,000,000 or ¥100,000,000, but
+100,000,000 minor units stops rating (that is $1,000,000 or ¥100,000,000, but
 only about 100,000 KWD in a three-decimal currency), and so does a quote of
 more than 10,000 lines.
 
@@ -912,18 +912,18 @@ maximums, `thresholds` and `tiers` (each a whole list).
 
 The value used on an order is, in this order: the customer's override, if it
 has one; else the latest dated change whose `effective_from` is on or before
-the order's pricing date; else the profile's value. So a scheduled change only
+the order's rating date; else the profile's value. So a scheduled change only
 reaches customers without an override for that value; the store lists the
 customers with an override at a path, so a screen can show who a change won't
 reach. A value can have only one change on a date.
 
-The pricing date is the pickup's local date in the pickup place's timezone.
+The rating date is the pickup's local date in the pickup place's timezone.
 Rule dates (`effective_from` and `effective_until`) are judged on the same
 date, so a rule until 2027-03-31 still applies at 23:59 that day.
 
 The profile with a customer's overrides and the dated changes in effect must
 still pass every check, for example a minimum not more than a maximum. When it
-doesn't, pricing stops with a message rather than guessing.
+doesn't, rating stops with a message rather than guessing.
 
 Two changes can each be valid alone and still break a check together: a minimum
 raised on one date and a maximum cut on another. So the check runs at every
@@ -956,7 +956,7 @@ above runs in three places, all through `ChangeValidator::timeline`:
   the customers whose overrides fail with the changes.
 
 A date that already failed before a write, because of a stale entry, is not
-held against it, so a stale entry never blocks new ones. Pricing applies the
+held against it, so a stale entry never blocks new ones. Rating applies the
 same changes and still stops, as above, for data stored some other way.
 
 ## Limits
@@ -994,10 +994,10 @@ translation key and its parameters. The English text for each key is in
 under `extended-service-rates.types`, and a `kind` parameter is what was looked up
 (a rate method, a column), with its text under `extended-service-rates.kinds`.
 
-Pricing errors and notes use keys under `extended-service-rates.pricing`. They name
+Rating errors and notes use keys under `extended-service-rates.rating`. They name
 rules, charges and rate methods by their names, columns by their `name` (with
 the key as `column_key`), entities by the label the caller gives or else their
 position, and the customer, rate list and row by the labels the caller gives. Money
 is given as an amount in the currency's own decimals, such as `150.00` in USD
-or `15000` in JPY, with a `currency` parameter, not in minor units. A path in a pricing error uses rule keys, as overrides do (for example
+or `15000` in JPY, with a `currency` parameter, not in minor units. A path in a rating error uses rule keys, as overrides do (for example
 `fees.heavy.minimum`).

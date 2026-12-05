@@ -12,7 +12,7 @@ module.exports = {
     overrides: [
         {
             // Profile editor and preview inputs are labelled by their wrapper components; left for their owners.
-            files: ['addon/components/pricing/{field,fields,holiday-lists,input,item-list,money-input,quote-preview}.hbs'],
+            files: ['addon/components/rating/{field,fields,holiday-lists,input,item-list,money-input,quote-preview}.hbs'],
             rules: { 'require-input-label': 'off' },
         },
     ],

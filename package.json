@@ -1,13 +1,13 @@
 {
   "name": "@unchartedwaters/extended-service-rates-engine",
   "version": "0.0.1",
-  "description": "Price Fleet-Ops orders from pricing profiles: per-customer rate lists and overrides, fees, subtotal fees and manual charges.",
+  "description": "Price Fleet-Ops orders from rating profiles: per-customer rate lists and overrides, fees, subtotal fees and manual charges.",
   "keywords": [
     "fleetbase-extension",
     "fleetbase",
     "ember-addon",
     "ember-engine",
-    "pricing",
+    "rating",
     "rate-lists",
     "invoice",
     "fleet-ops"
@@ -15,7 +15,7 @@
   "fleetbase": {
     "route": "extended-service-rates"
   },
-  "repository": "https://github.com/unchartedWaters/fleetbase-enhanced-pricing",
+  "repository": "https://github.com/unchartedWaters/fleetbase-extended-service-rates",
   "license": "AGPL-3.0-or-later",
   "author": "unchartedWaters",
   "directories": {

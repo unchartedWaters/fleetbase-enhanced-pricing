@@ -1,7 +1,7 @@
 <?php
 
-use Fleetbase\ExtendedServiceRates\Pricing\ManualChargeInput;
 use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
+use Fleetbase\ExtendedServiceRates\Rating\ManualChargeInput;
 use Fleetbase\ExtendedServiceRates\Support\MinorUnits;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Docs;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Messages;
@@ -40,7 +40,7 @@ test('each line rounds half up to one minor unit, whatever the currency', functi
     'USD' => ['USD', '9.00'],
 ]);
 
-test('money in pricing messages has the currency\'s own decimals', function (
+test('money in rating messages has the currency\'s own decimals', function (
     string $currency,
     string $range,
     string $largest,

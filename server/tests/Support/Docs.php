@@ -12,8 +12,9 @@ final class Docs
         'CONTRIBUTING.md',
         'docs/SETUP.md',
         'docs/profile-format.md',
-        'docs/pricing-engine.md',
+        'docs/rating-engine.md',
         'docs/holidays.md',
+        'docs/overview.md',
     ];
 
     public static function path(string $relative): string

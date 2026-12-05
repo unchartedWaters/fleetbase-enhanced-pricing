@@ -2,7 +2,7 @@ import Route from '@ember/routing/route';
 import { inject as service } from '@ember/service';
 
 export default class ProfilesDetailsCustomersRoute extends Route {
-    @service pricingApi;
+    @service ratingApi;
 
     queryParams = { page: { refreshModel: true }, q: { refreshModel: true }, stale: { refreshModel: true }, sort: { refreshModel: true } };
 
@@ -18,7 +18,7 @@ export default class ProfilesDetailsCustomersRoute extends Route {
         if (sort === '-name') {
             query.sort = sort;
         }
-        const customers = await this.pricingApi.get('admin/rate-lists', query);
+        const customers = await this.ratingApi.get('admin/rate-lists', query);
 
         return { ...parent, customers, q, stale, sort };
     }

@@ -50,7 +50,7 @@ extended-service-rates:
     value-required: A value is required here.
     window-empty: The start and end times are the same.
     wrong-type: "The value must be {expected}."
-  pricing:
+  rating:
     amount-too-large: "A line or the total is above the largest amount, {max} {currency}."
     attribute-invalid: "The value of {attribute} isn't valid."
     attribute-required: "{attribute} is required."
@@ -132,16 +132,16 @@ extended-service-rates:
     value-has-change-in-effect: "{path} has a dated change in effect, so its undated value can't change. Add a dated change instead."
     version-outdated: "The profile has a newer version, {current}. Start from the newest version."
   order:
-    pricing-error: The order could not be priced because of an error. It was not changed.
+    rating-error: The order could not be priced because of an error. It was not changed.
     skipped:
       already-purchased: The order already has a purchased quote, so it was not priced.
-      disabled: Order pricing is turned off for this company.
-      no-profile: The customer has no pricing profile and the company has no default one.
+      disabled: Order rating is turned off for this company.
+      no-profile: The customer has no rating profile and the company has no default one.
       unknown: The order was skipped for a reason that is not known.
       unsupported-customer: The order's customer can't be priced.
   admin:
     default-profile-unknown: "Choose one of the company's profiles as the default."
-    order-pricing-needs-default: "Choose a default profile before pricing orders."
+    order-rating-needs-default: "Choose a default profile before rating orders."
     conflict: "Another change was saved at the same moment, so this one wasn't. Reload and try again."
     change-not-allowed: "Only a subtotal fee's percentage or amount can be scheduled here, not {path}."
     field-invalid: This value isn't valid.
@@ -159,7 +159,7 @@ extended-service-rates:
     holiday-unknown-region: "Choose a state or province this country has."
     holiday-years: "Give between 1 and {max} years, each from {first} to {last}."
     order-already-priced: "This order is already priced, so it can't be priced again."
-    order-not-priced: "This order's customer isn't set up for pricing, so the order can't take manual charges."
+    order-not-priced: "This order's customer isn't set up for rating, so the order can't take manual charges."
     profile-unreadable: "The profile's current version can't be read. Save a new version first."
     replace-empty: "The file has no rows, so replacing would remove every row. Add the rows, or merge instead."
     row-not-usable: "The row must be one of the customer's rows, from the rate method's rate structure, with no problems."
@@ -171,21 +171,22 @@ extended-service-rates:
     reload: Try again
     route-row: Route row
     service-rate: Rate method
-  order-pricing:
+    service-rate-required: Choose a rate method. The order cannot be priced without one.
+  order-rating:
     already-purchased: The order's service was already purchased, so it was not priced.
-    disabled: Automatic pricing is turned off, so the order was not priced.
+    disabled: Automatic rating is turned off, so the order was not priced.
     failed: The order could not be priced.
     profile: "Profile {key}, version {version}"
     no-profile: No default profile is chosen, so the order was not priced.
     reload: Try again
-    retry: Retry pricing
-    skipped: Pricing was skipped for this order.
+    retry: Retry rating
+    skipped: Rating was skipped for this order.
     unsupported-customer: The order's customer can't be priced, so it was not priced.
     title: Extended Service Rates
     total: Total
   orders:
     customer-stale: "This customer's overrides don't fit the profile's current version, so the order can't be priced."
-    input-invalid: "The order's pricing details can't be read."
+    input-invalid: "The order's rating details can't be read."
     pickup-unknown: "The order has no pickup time, so it can't be priced."
     service-rate-not-chosen: "Choose a rate method for this order."
   settings:
@@ -194,7 +195,7 @@ extended-service-rates:
     default-profile: "Default profile"
     none: "None"
     price-automatically: "Price orders automatically"
-    choose-first: "Choose a default profile to turn on automatic pricing."
+    choose-first: "Choose a default profile to turn on automatic rating."
     save: "Save settings"
     saved: "Settings saved."
   customers:
@@ -216,13 +217,13 @@ extended-service-rates:
     profiles:
       title: "Profiles"
       new: "New profile"
-      empty: "No profiles yet. Create one to start pricing orders."
+      empty: "No profiles yet. Create one to start rating orders."
       tax-notice: "Prices here are before tax, unless the profile has tax lines of its own, so a Ledger invoice for a priced order starts without any other tax. When invoices sync both ways, QuickBooks is Primary and works out the tax (the QuickBooks plugin's defaults), the next QuickBooks sync copies the tax QuickBooks charges, the new total and the QuickBooks invoice number onto the Ledger invoice. Check that a Ledger invoice shows tax before sending a customer its public link, and don't set up a payment gateway in Ledger."
     profile:
       key: "Code"
       key-help: "A short code for this profile, also used in its web address and API path. Filled in from the name; lowercase letters, digits, _ and -. Each profile needs its own, and it can't change later."
       name: "Name"
-      name-help: "What people see in lists and pages. It isn't used in pricing."
+      name-help: "What people see in lists and pages. It isn't used in rating."
       currency: "Currency"
       distance-unit: "Distance unit"
       version: "Version"
@@ -278,7 +279,7 @@ extended-service-rates:
       problem-count: "{count, plural, one {# problem} other {# problems}}"
       refused: "{count, plural, one {The profile wasn't saved: 1 problem.} other {The profile wasn't saved: # problems.}} Select one to go to its field."
       stale-title: "{count, plural, one {1 stored entry doesn't fit this version.} other {# stored entries don't fit this version.}}"
-      stale-help: "These entries keep pricing as they are only if the version is saved anyway; each is then marked stale until a loader fixes it. Fix them first, or save anyway."
+      stale-help: "These entries keep rating as they are only if the version is saved anyway; each is then marked stale until a loader fixes it. Fix them first, or save anyway."
       save-anyway: "Save anyway"
       outdated: "Version {number} was saved by {name} at {at}, after the version you opened."
       open-newer: "Open the newer version"
@@ -350,7 +351,7 @@ extended-service-rates:
         effective_from: "The first date this applies, inclusive. Leave blank to apply from the start."
         effective_until: "The last date this applies, inclusive. Leave blank to apply indefinitely."
         enabled: "Turn off to stop using this without deleting it."
-        if_missing: "What to do when the amount isn't set for a customer: stop pricing the order with a message, or leave this charge off."
+        if_missing: "What to do when the amount isn't set for a customer: stop rating the order with a message, or leave this charge off."
         charge: "How the amount is counted: once per order, per package (entity), or per unit measured."
         amount: "The amount to charge. Leave blank when it must be set for each customer."
         attribute: "The attribute this charge depends on."
@@ -370,8 +371,8 @@ extended-service-rates:
         key: "A short code for this attribute, used to refer to it from fees."
         name: "The label shown on the order form."
         scope: "Order: one value for the whole order. Entity: one value for each package."
-        required: "When on, every order (or package) must have a value, or pricing stops. Use this or 'required for', not both."
-        required_for: "The rate methods that need a value for this attribute. Pricing stops for orders using one of them without it."
+        required: "When on, every order (or package) must have a value, or rating stops. Use this or 'required for', not both."
+        required_for: "The rate methods that need a value for this attribute. Rating stops for orders using one of them without it."
         type: "Yes or no, a choice from a list, or a number."
         choices: "The choices an order can pick from, each with a key and a label."
         unit: "The unit shown beside a number, such as h for hours."
@@ -413,7 +414,7 @@ extended-service-rates:
       per_meter:
         rate: "The price per distance unit (km or mi, as set in General)."
         base_fee: "An amount added once on top of the distance charge."
-        minimum_distance: "The distance is raised to at least this before pricing."
+        minimum_distance: "The distance is raised to at least this before rating."
         maximum_distance: "Orders farther than this are not priced. This stops a bad distance lookup from producing an absurd charge."
         rounding: "How the distance is rounded to whole units: up, to the nearest, or not at all."
       fixed_rate:
@@ -446,7 +447,7 @@ extended-service-rates:
         percentage: "The percentage of the matching lines' total. Leave blank to set it for each customer."
         amount: "The fixed amount. Leave blank to set it for each customer."
         charge: "Percentage fees are charged once per order. Flat fees can be once per order, for each line, or for each package."
-        if_missing: "What to do when the percentage or amount isn't set for a customer: stop pricing, or leave the fee off."
+        if_missing: "What to do when the percentage or amount isn't set for a customer: stop rating, or leave the fee off."
         applies_to: "The products whose lines the fee is worked out from. At least one line (over $0) must exist."
       manual_charge:
         key: "A short code for this charge, used when staff add it to an order."
@@ -548,7 +549,7 @@ extended-service-rates:
       checked-version: "Checked against version {number}"
       current-version: "the profile is at version {number}"
       stale: "Needs attention"
-      stale-help: "These overrides don't fit the profile's current version. Orders for this customer stop pricing until a loader fixes them."
+      stale-help: "These overrides don't fit the profile's current version. Orders for this customer stop rating until a loader fixes them."
       read-only: "Overrides change only through a loader, so they are shown here read-only."
       path: "Value"
       value: "Customer's value"
@@ -599,7 +600,7 @@ extended-service-rates:
       dated_change: "dated change"
     preview:
       title: "Quote preview"
-      help: "Price a sample order with the real pricing engine. Nothing is saved."
+      help: "Price a sample order with the real rating engine. Nothing is saved."
       profile: "Profile"
       customer: "Customer"
       customer-search: "Search customers by name"
@@ -630,7 +631,7 @@ extended-service-rates:
       price: "Price this order"
       failed: "This order can't be priced:"
       stale: "This customer's overrides don't fit the profile's current version, so its orders don't price:"
-      skipped: "These dated changes no longer fit the profile and are left out, as pricing leaves them out:"
+      skipped: "These dated changes no longer fit the profile and are left out, as rating leaves them out:"
       from-date: "from {date}"
       line: "Line"
       billing-code: "Billing code"

@@ -1,7 +1,7 @@
 <?php
 
-use Fleetbase\ExtendedServiceRates\Pricing\ManualChargeInput;
-use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
+use Fleetbase\ExtendedServiceRates\Rating\ManualChargeInput;
+use Fleetbase\ExtendedServiceRates\Rating\RatingFailed;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
 
 // The worked examples, priced on the example profile in server/tests/Fixtures.
@@ -95,7 +95,7 @@ test('an entered manual charge within its limits', function () {
 
 test('an entered manual charge above its maximum is refused', function () {
     Orders::price(['manual' => [ManualChargeInput::new('entered', amount: 16000)]]);
-})->throws(PricingFailed::class, 'extended-service-rates.pricing.manual-charge-amount-out-of-range');
+})->throws(RatingFailed::class, 'extended-service-rates.rating.manual-charge-amount-out-of-range');
 
 test('a scheduled change takes effect at 00:00 on its date', function (string $pickup, array $overrides, int $total) {
     $quote = Orders::price([

@@ -1,11 +1,11 @@
 <?php
 
-use Fleetbase\ExtendedServiceRates\Pricing\EntityInput;
-use Fleetbase\ExtendedServiceRates\Pricing\LineBook;
-use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
 use Fleetbase\ExtendedServiceRates\Profile\ChangeValidator;
 use Fleetbase\ExtendedServiceRates\Profile\OverrideValidator;
 use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
+use Fleetbase\ExtendedServiceRates\Rating\EntityInput;
+use Fleetbase\ExtendedServiceRates\Rating\LineBook;
+use Fleetbase\ExtendedServiceRates\Rating\RatingFailed;
 use Fleetbase\ExtendedServiceRates\Tests\Support\LargeInputs;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
@@ -39,7 +39,7 @@ test('the 64 KB limit counts text as UTF-8', function () {
         ->and((new ProfileValidator())->check($profile))->toBe([]);
 });
 
-test('an amount too large for an integer stops pricing with a message', function () {
+test('an amount too large for an integer stops rating with a message', function () {
     $profile = Profiles::set(Profiles::example(), 'fees.1.basis', 'volume');
     $profile = Profiles::set($profile, 'fees.1.unit', 'cm3');
     $profile = Profiles::set($profile, 'fees.1.measure', null);
@@ -53,7 +53,7 @@ test('an amount too large for an integer stops pricing with a message', function
     );
 
     Orders::price(['profile' => $profile, 'entities' => [$entity]]);
-})->throws(PricingFailed::class, 'extended-service-rates.pricing.amount-too-large');
+})->throws(RatingFailed::class, 'extended-service-rates.rating.amount-too-large');
 
 test('many fees on many entities price quickly', function () {
     $started = microtime(true);
@@ -67,7 +67,7 @@ test('many fees on many entities price quickly', function () {
         ->and(microtime(true) - $started)->toBeLessThan(5.0);
 });
 
-test('a quote of more than 10,000 lines stops pricing, quickly', function () {
+test('a quote of more than 10,000 lines stops rating, quickly', function () {
     $started = microtime(true);
     try {
         Orders::price([
@@ -76,16 +76,16 @@ test('a quote of more than 10,000 lines stops pricing, quickly', function () {
             'row'      => ['code' => 'R', 'first' => 1, 'second' => 1, 'third' => 1],
         ]);
         $key = null;
-    } catch (PricingFailed $failed) {
+    } catch (RatingFailed $failed) {
         $key = $failed->key;
     }
 
-    expect($key)->toBe('extended-service-rates.pricing.too-many-lines')
+    expect($key)->toBe('extended-service-rates.rating.too-many-lines')
         ->and(LineBook::MAX_LINES)->toBe(10000)
         ->and(microtime(true) - $started)->toBeLessThan(5.0);
 });
 
-test('1,000 dated changes do not slow pricing down', function () {
+test('1,000 dated changes do not slow rating down', function () {
     $profile = LargeInputs::nearSizeLimit();
     $changes = [];
     $date    = new DateTimeImmutable('2020-01-01');
@@ -117,9 +117,9 @@ test('a float measurement is read as its shortest exact form', function (float $
     'a large number' => [1234.25, '1234.25'],
 ]);
 
-test('a float with more than 6 decimals stops pricing rather than being cut', function (float $kilograms) {
+test('a float with more than 6 decimals stops rating rather than being cut', function (float $kilograms) {
     Orders::price(['entities' => [new EntityInput(weight: $kilograms, weightUnit: 'kg')]]);
-})->throws(PricingFailed::class, 'extended-service-rates.pricing.entity-invalid')->with([
+})->throws(RatingFailed::class, 'extended-service-rates.rating.entity-invalid')->with([
     'just over 30' => [30.000000000000004],
     'seven places' => [30.0000001],
 ]);

@@ -1,7 +1,7 @@
 <?php
 
-use Fleetbase\ExtendedServiceRates\Pricing\PricingFailed;
 use Fleetbase\ExtendedServiceRates\Profile\OverrideValidator;
+use Fleetbase\ExtendedServiceRates\Rating\RatingFailed;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 
@@ -131,7 +131,7 @@ test('a dated change cannot change how a manual charge works', function () {
     Orders::price([
         'changes' => [['path' => 'manual_charges.hourly.amount', 'value' => null, 'effective_from' => '2027-01-01']],
     ]);
-})->throws(PricingFailed::class, 'extended-service-rates.pricing.changes-invalid');
+})->throws(RatingFailed::class, 'extended-service-rates.rating.changes-invalid');
 
 test('minimum above maximum is caught across two overrides', function () {
     $problems = (new OverrideValidator())->check(Profiles::example(), [
@@ -154,9 +154,9 @@ test('more than 200 overrides are refused', function () {
     expect($problems[0]->key)->toBe('extended-service-rates.profile.too-many');
 });
 
-test('pricing refuses overrides that do not fit the profile', function () {
+test('rating refuses overrides that do not fit the profile', function () {
     Orders::price(['overrides' => ['fees.nope.amount' => 100]]);
-})->throws(PricingFailed::class, 'extended-service-rates.pricing.overrides-invalid');
+})->throws(RatingFailed::class, 'extended-service-rates.rating.overrides-invalid');
 
 test('a tier list override replaces the whole list', function () {
     $profile = Profiles::set(Profiles::example(), 'subtotal_fees.0.enabled', false);

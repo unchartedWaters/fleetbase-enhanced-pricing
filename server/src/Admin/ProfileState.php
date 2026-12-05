@@ -49,7 +49,7 @@ final class ProfileState
     }
 
     /**
-     * The live changes that still fit the profile, as pricing takes them: stale ones are left out.
+     * The live changes that still fit the profile, as rating takes them: stale ones are left out.
      *
      * @return list<array{path: string, value: mixed, effective_from: string}>
      */
@@ -92,7 +92,7 @@ final class ProfileState
 
     /**
      * The dated change in effect today at a path: the latest live one on or before today that
-     * still fits the profile. Stale changes are ignored, as pricing ignores them.
+     * still fits the profile. Stale changes are ignored, as rating ignores them.
      *
      * @return array{value: mixed, effective_from: string}|null
      */

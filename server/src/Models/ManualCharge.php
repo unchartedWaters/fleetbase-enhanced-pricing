@@ -19,7 +19,7 @@ namespace Fleetbase\ExtendedServiceRates\Models;
  * @property string|null $removed_by_uuid
  * @property string|null $removed_at
  */
-final class ManualCharge extends PricingModel
+final class ManualCharge extends RatingModel
 {
     protected const PARENTS = ['profile_version_uuid' => ProfileVersion::class];
 

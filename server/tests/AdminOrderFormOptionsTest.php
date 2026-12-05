@@ -18,7 +18,7 @@ function formOptions(?string $customer, string $company = 'a'): array
     return (new OrderFormOptions(Database::company($company)))->for($customer);
 }
 
-test('nothing is offered while order pricing is off or there is no default profile', function () {
+test('nothing is offered while order rating is off or there is no default profile', function () {
     $profile = Stores::profile('a');
     $off     = ['enabled' => false, 'service_rates' => [], 'rows' => [], 'attributes' => []];
 

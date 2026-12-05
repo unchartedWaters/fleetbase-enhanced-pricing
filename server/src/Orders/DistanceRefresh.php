@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
  * Makes Fleet-Ops work out the order's driving distance before it is priced. OrderReady is
  * dispatched with only a preliminary distance; Fleet-Ops' own listeners set the accurate one in
  * other queued jobs that may run after this one. Calling the same Order::setDistanceAndTime here
- * makes the priced distance the same whichever job runs first. Never throws: pricing then uses
+ * makes the priced distance the same whichever job runs first. Never throws: rating then uses
  * whatever distance the order has.
  */
 final class DistanceRefresh

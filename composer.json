@@ -1,11 +1,11 @@
 {
     "name": "unchartedwaters/extended-service-rates-api",
     "version": "0.0.1",
-    "description": "Price Fleet-Ops orders from pricing profiles: per-customer rate lists and overrides, fees, subtotal fees and manual charges.",
+    "description": "Price Fleet-Ops orders from rating profiles: per-customer rate lists and overrides, fees, subtotal fees and manual charges.",
     "keywords": [
         "fleetbase",
         "fleetbase-extension",
-        "pricing",
+        "rating",
         "rate-lists",
         "invoice",
         "fleet-ops"

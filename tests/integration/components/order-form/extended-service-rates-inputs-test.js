@@ -23,7 +23,7 @@ module('Integration | Component | order-form/extended-service-rates-inputs', (ho
         this.calls = [];
         const test = this;
         this.owner.register(
-            'service:pricing-api',
+            'service:rating-api',
             class extends Service {
                 async orderFormOptions(customer) {
                     test.calls.push(customer);
@@ -61,6 +61,37 @@ module('Integration | Component | order-form/extended-service-rates-inputs', (ho
         await fillIn('[data-test-esr-attribute="pallets"]', '3');
 
         assert.deepEqual(this.order.meta.extended_service_rates, { service_rate: 'exp', row: 'row-1', attributes: { pallets: 3 } });
+    });
+
+    test('blocks saving until one of several service rates is chosen', async function (assert) {
+        const rules = {};
+        this.owner.register(
+            'service:order-creation',
+            class extends Service {
+                setOrderValidationRule(key, fn) {
+                    rules[key] = fn;
+                }
+                clearOrderValidationRule(key) {
+                    delete rules[key];
+                }
+            }
+        );
+
+        await render(hbs`<OrderForm::ExtendedServiceRatesInputs @order={{this.order}} />`);
+
+        assert.dom('[data-test-esr-service-rate-required]').exists();
+        assert.false(rules['extended-service-rates'](this.order), 'save is blocked');
+
+        await fillIn('[data-test-esr-service-rate]', 'exp');
+
+        assert.dom('[data-test-esr-service-rate-required]').doesNotExist();
+        assert.true(rules['extended-service-rates'](this.order), 'save is allowed');
+    });
+
+    test('does not warn or block with one rate or with pricing off', async function (assert) {
+        this.options = { ...OPTIONS, service_rates: [OPTIONS.service_rates[0]] };
+        await render(hbs`<OrderForm::ExtendedServiceRatesInputs @order={{this.order}} />`);
+        assert.dom('[data-test-esr-service-rate-required]').doesNotExist();
     });
 
     test('a single service rate is chosen and its select is hidden', async function (assert) {

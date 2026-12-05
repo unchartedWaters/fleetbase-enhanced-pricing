@@ -6,7 +6,7 @@ use Fleetbase\ExtendedServiceRates\Models\Customer;
 use Fleetbase\ExtendedServiceRates\Models\DatedChange;
 use Fleetbase\ExtendedServiceRates\Models\Profile;
 use Fleetbase\ExtendedServiceRates\Profile\ProfileReferences as R;
-use Fleetbase\ExtendedServiceRates\Store\PricingStore;
+use Fleetbase\ExtendedServiceRates\Store\RatingStore;
 use Fleetbase\ExtendedServiceRates\Store\StoreContext;
 use Fleetbase\ExtendedServiceRates\Store\StoreRefused;
 
@@ -21,7 +21,7 @@ final class Changes
 
     private readonly StoreContext $context;
 
-    private readonly PricingStore $store;
+    private readonly RatingStore $store;
 
     private readonly Names $names;
 
@@ -31,7 +31,7 @@ final class Changes
     public function __construct(private readonly string $company, ?callable $clock = null)
     {
         $this->context = new StoreContext($company, $clock);
-        $this->store   = new PricingStore($company, $clock);
+        $this->store   = new RatingStore($company, $clock);
         $this->names   = new Names($company);
     }
 

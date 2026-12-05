@@ -3,7 +3,7 @@ import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
 
 export default class PreviewController extends Controller {
-    @service pricingApi;
+    @service ratingApi;
     @service hostRouter;
 
     queryParams = ['profile', 'customer'];
@@ -15,14 +15,14 @@ export default class PreviewController extends Controller {
     }
 
     @action loadCustomer(uuid) {
-        return this.pricingApi.get(`admin/rate-lists/${this.pricingApi.segment(uuid)}`);
+        return this.ratingApi.get(`admin/rate-lists/${this.ratingApi.segment(uuid)}`);
     }
 
     @action searchCustomers(profile, q) {
-        return this.pricingApi.get('admin/rate-lists', { profile, q, page: 1 });
+        return this.ratingApi.get('admin/rate-lists', { profile, q, page: 1 });
     }
 
     @action price(input) {
-        return this.pricingApi.post('admin/preview', input);
+        return this.ratingApi.post('admin/preview', input);
     }
 }

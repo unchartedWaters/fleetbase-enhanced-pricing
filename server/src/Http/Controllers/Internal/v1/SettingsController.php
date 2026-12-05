@@ -9,7 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * The company's pricing settings, and the options the console's order form offers.
+ * The company's rating settings, and the options the console's order form offers.
  */
 class SettingsController extends ConsoleController
 {
@@ -30,7 +30,7 @@ class SettingsController extends ConsoleController
             return $refused;
         }
 
-        return $this->respond(fn () => (new Settings($this->company()))->save(array_intersect_key($request->all(), ['default_profile' => 0, 'order_pricing_enabled' => 0])));
+        return $this->respond(fn () => (new Settings($this->company()))->save(array_intersect_key($request->all(), ['default_profile' => 0, 'order_rating_enabled' => 0])));
     }
 
     public function orderFormOptions(Request $request): JsonResponse

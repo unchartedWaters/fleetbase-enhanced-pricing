@@ -40,7 +40,7 @@ final class StaleLabels
         ));
         $customers = Customer::listOf(Customer::ofCompany($this->company)->whereKey(array_merge(
             $uuids['customer'] ?? [],
-            array_map(static fn (RateList $rateList): string => $rateList->pricing_customer_uuid, $rateLists),
+            array_map(static fn (RateList $rateList): string => $rateList->rating_customer_uuid, $rateLists),
         )));
         $names     = $this->names->customers(
             array_map(static fn (Customer $customer) => $customer->customer_uuid, $customers),
@@ -52,7 +52,7 @@ final class StaleLabels
         }
         $rateListLabels = [];
         foreach ($rateLists as $rateList) {
-            $customerName                      = $byUuid[$rateList->pricing_customer_uuid] ?? '';
+            $customerName                      = $byUuid[$rateList->rating_customer_uuid] ?? '';
             $rateListLabels[$rateList->uuid]   = $customerName . ' · ' . $rateList->label;
         }
         foreach ($rows as $row) {

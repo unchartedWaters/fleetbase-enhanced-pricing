@@ -6,7 +6,7 @@ use Fleetbase\ExtendedServiceRates\Profile\OverrideValidator;
 use Fleetbase\ExtendedServiceRates\Store\StoreRefused;
 
 /**
- * A Fleet-Ops customer set up for pricing: its profile (none: the company default profile) and its
+ * A Fleet-Ops customer set up for rating: its profile (none: the company default profile) and its
  * overrides of the profile's values.
  * customer_uuid is the Fleet-Ops contact, named as on orders. checked_version and problems record
  * the last check of the overrides against a profile version; problems is NULL when they fit.
@@ -18,7 +18,7 @@ use Fleetbase\ExtendedServiceRates\Store\StoreRefused;
  * @property list<array<string, mixed>>|null $problems
  * @property array<mixed>|null               $meta
  */
-final class Customer extends PricingModel
+final class Customer extends RatingModel
 {
     protected const PARENTS = ['profile_uuid' => Profile::class];
 
@@ -59,7 +59,7 @@ final class Customer extends PricingModel
 
     public function hasRateLists(): bool
     {
-        return RateList::ofCompany($this->company_uuid)->where('pricing_customer_uuid', $this->uuid)->exists();
+        return RateList::ofCompany($this->company_uuid)->where('rating_customer_uuid', $this->uuid)->exists();
     }
 
     protected static function booted(): void

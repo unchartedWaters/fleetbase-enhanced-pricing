@@ -8,7 +8,7 @@ use Symfony\Component\Yaml\Yaml;
 test('extension.json declares the Fleetbase 0.9 compat ranges', function () {
     $extension = json_decode(Docs::text('extension.json'), true);
 
-    expect($extension['compat'])->toBe(['console' => '>=0.9.0 <0.10.0', 'api' => '^2.0.5']);
+    expect($extension['compat'])->toBe(['console' => '>=0.9.0 <0.10.0', 'api' => '^2.0.6']);
 });
 
 test('the engine uses the ember-core Fleetbase 0.9 ships and no module the console lacks', function () {

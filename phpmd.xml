@@ -50,7 +50,7 @@
   </rule>
   <!--
     The PHPMD defaults (cyclomatic 10, NPath 200, class complexity 50, 25 methods, 10 public
-    methods) flag ordinary profile checks and pricing rules, so these limits are raised to values
+    methods) flag ordinary profile checks and rating rules, so these limits are raised to values
     that still catch methods and classes that need splitting.
   -->
   <rule ref="rulesets/codesize.xml/CyclomaticComplexity">
@@ -79,7 +79,7 @@
     </properties>
   </rule>
   <!--
-    PricingRequest is built with named arguments, one per input the engine reads (12), and
+    RatingRequest is built with named arguments, one per input the engine reads (12), and
     each has a default, so a longer list costs callers nothing. Other methods stay under 13.
   -->
   <rule ref="rulesets/codesize.xml/ExcessiveParameterList">

@@ -2,7 +2,7 @@
 
 namespace Fleetbase\ExtendedServiceRates\Listeners;
 
-use Fleetbase\ExtendedServiceRates\Models\OrderPricing;
+use Fleetbase\ExtendedServiceRates\Models\OrderRating;
 use Fleetbase\ExtendedServiceRates\Orders\DistanceRefresh;
 use Fleetbase\ExtendedServiceRates\Orders\Failure;
 use Fleetbase\ExtendedServiceRates\Orders\PriceOrder;
@@ -19,7 +19,7 @@ class PriceOrderOnReady implements ShouldQueue
     {
         $uuid = is_string($event->modelUuid ?? null) ? $event->modelUuid : '';
         try {
-            $company = (new OrderPricing())->getConnection()->table('orders')->where('uuid', $uuid)->value('company_uuid');
+            $company = (new OrderRating())->getConnection()->table('orders')->where('uuid', $uuid)->value('company_uuid');
             if (!is_string($company) || $company === '') {
                 return;
             }

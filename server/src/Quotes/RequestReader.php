@@ -2,19 +2,19 @@
 
 namespace Fleetbase\ExtendedServiceRates\Quotes;
 
-use Fleetbase\ExtendedServiceRates\Models\OrderPricing;
-use Fleetbase\ExtendedServiceRates\Orders\PricingSubject;
+use Fleetbase\ExtendedServiceRates\Models\OrderRating;
+use Fleetbase\ExtendedServiceRates\Orders\RatingSubject;
 use Illuminate\Http\Request;
 
 /**
  * Reads the order form's quote request (Fleet-Ops service-quotes/preliminary, or the public API
- * quote query) into a PricingSubject. The company is the authenticated one (the session Fleetbase
+ * quote query) into a RatingSubject. The company is the authenticated one (the session Fleetbase
  * fills from the API credential or the console login), never a request field.
  */
 final class RequestReader
 {
     /** Null when the request cannot be priced here: no company, or a payload only Fleet-Ops can read. */
-    public function read(Request $request): ?PricingSubject
+    public function read(Request $request): ?RatingSubject
     {
         $company = $this->company($request);
         $payload = $request->input('payload');
@@ -30,7 +30,7 @@ final class RequestReader
 
         if ($customerUuid !== null && str_starts_with($customerUuid, 'contact_')) {
             // the order form may send the contact's public id; customers are stored by uuid
-            $uuid         = (new OrderPricing())->getConnection()->table('contacts')->where('public_id', $customerUuid)->where('company_uuid', $company)->whereNull('deleted_at')->value('uuid');
+            $uuid         = (new OrderRating())->getConnection()->table('contacts')->where('public_id', $customerUuid)->where('company_uuid', $company)->whereNull('deleted_at')->value('uuid');
             $customerUuid = is_string($uuid) ? $uuid : $customerUuid;
         }
         $entities    = $request->input('payload.entities', $request->input('entities'));
@@ -38,7 +38,7 @@ final class RequestReader
         $scheduledAt = $request->input('scheduled_at');
         $inputs      = $request->input('meta.extended_service_rates', $request->input('order.meta.extended_service_rates'));
 
-        return new PricingSubject(
+        return new RatingSubject(
             company: $company,
             orderUuid: null,
             customerUuid: $customerUuid,
@@ -69,7 +69,7 @@ final class RequestReader
     }
 
     /**
-     * The console sends an entity's custom attributes as `meta`; pricing reads them as `attributes`.
+     * The console sends an entity's custom attributes as `meta`; rating reads them as `attributes`.
      *
      * @param array<string, mixed> $entity
      *

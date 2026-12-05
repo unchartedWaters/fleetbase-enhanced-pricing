@@ -12,7 +12,7 @@ use Fleetbase\ExtendedServiceRates\Profile\Problem;
 use Illuminate\Support\Str;
 
 /**
- * Customers, their overrides, rate lists and rows, for PricingStore. A customer's overrides are
+ * Customers, their overrides, rate lists and rows, for RatingStore. A customer's overrides are
  * checked by the Customer model when they or its profile change; rows are checked here, every row
  * before any is written.
  */
@@ -116,10 +116,10 @@ final class RateListStore
 
         $rateList = RateList::firstOf(
             RateList::ofCompany($this->context->company)
-                ->where('pricing_customer_uuid', $customer->uuid)->where('label', $label),
+                ->where('rating_customer_uuid', $customer->uuid)->where('label', $label),
         ) ?? new RateList([
             'company_uuid'          => $this->context->company,
-            'pricing_customer_uuid' => $customer->uuid,
+            'rating_customer_uuid'  => $customer->uuid,
             'label'                 => $label,
         ]);
         if ($meta !== null) {
@@ -154,7 +154,7 @@ final class RateListStore
         $customer = $rateList->customer();
         $profile  = $customer?->effectiveProfile();
         if ($customer === null || $profile === null) {
-            throw new CrossCompanyReference(RateList::class, 'pricing_customer_uuid');
+            throw new CrossCompanyReference(RateList::class, 'rating_customer_uuid');
         }
 
         return $this->context->transaction(function () use ($rateList, $tableKey, $rows, $profile, $replace): array {

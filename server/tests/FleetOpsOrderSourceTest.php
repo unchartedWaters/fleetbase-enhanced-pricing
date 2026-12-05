@@ -5,7 +5,7 @@ use Fleetbase\ExtendedServiceRates\Tests\Support\Database;
 use Fleetbase\ExtendedServiceRates\Tests\Support\FleetOpsDoubles;
 use Illuminate\Database\Capsule\Manager as Capsule;
 
-// Reading a Fleet-Ops order, its payload's entities and its customer into a PricingSubject.
+// Reading a Fleet-Ops order, its payload's entities and its customer into a RatingSubject.
 
 beforeEach(function () {
     Database::fresh();
@@ -70,3 +70,18 @@ test('entities whose company_uuid Fleet-Ops left empty are still priced', functi
 
     expect($subject->entities)->toHaveCount(1);
 });
+
+test('a distance of 0 or less is unknown, a positive one is kept', function (mixed $stored, ?int $expected) {
+    FleetOpsDoubles::order('a', ['distance' => $stored]);
+
+    $subject = (new FleetOpsOrderSource())->subject(Database::company('a'), Database::order('a'));
+
+    expect($subject->distanceMeters)->toBe($expected);
+})->with([
+    'zero'           => [0, null],
+    'zero as string' => ['0', null],
+    'negative'       => [-5, null],
+    'null'           => [null, null],
+    'positive'       => [1500, 1500],
+    'string'         => ['1500', 1500],
+]);

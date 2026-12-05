@@ -15,8 +15,8 @@ use Psr\Log\LoggerInterface;
  *
  * Plain queries on the Ledger and Fleet-Ops tables, so no model of either is needed. Ledger's
  * invoice items carry no company: it comes from their invoice, and every other row is read with
- * that company. Ledger copies the quote's items in id order, one line each, so a line is the
- * quote item at its own position, and only when description and amount agree too.
+ * that company. A line is matched to its quote item by description and amount, duplicates by
+ * their rank in id order, and takes the engine's quantity and unit amount when they add up.
  */
 final class ItemEnricher
 {
@@ -69,12 +69,27 @@ final class ItemEnricher
             return;
         }
 
-        $lines = DB::table('ledger_invoice_items')->where('invoice_uuid', $invoice->uuid)->whereNull('deleted_at')->orderBy('id')->pluck('uuid')->all();
-        $at    = array_search($uuid, $lines, true);
-        $items = DB::table('service_quote_items')->where('service_quote_uuid', $quote->uuid)->whereNull('deleted_at')->orderBy('id')->get()->all();
-        $match = $at === false ? null : ($items[$at] ?? null);
-        if ($match === null || $this->text($match->details ?? $match->code ?? 'Service charge') !== $this->text($item['description'] ?? null)
-            || $this->amount($match->amount ?? null) !== $this->amount($item['amount'] ?? null)) {
+        // Ledger's lines come in the quote items' id order, but not necessarily one for one, so a line
+        // is the (k+1)-th quote item with its own description and amount, k being the earlier lines
+        // of the invoice with that same pair. Duplicates that differ only in code stay ambiguous.
+        $key  = $this->text($item['description'] ?? null) . "\0" . $this->amount($item['amount'] ?? null);
+        $seen = 0;
+        foreach (DB::table('ledger_invoice_items')->where('invoice_uuid', $invoice->uuid)->whereNull('deleted_at')->orderBy('id')->get(['uuid', 'description', 'amount']) as $line) {
+            if ($line->uuid === $uuid) {
+                break;
+            }
+            $seen += $this->text($line->description) . "\0" . $this->amount($line->amount) === $key ? 1 : 0;
+        }
+        $match = null;
+        $at    = 0;
+        foreach (DB::table('service_quote_items')->where('service_quote_uuid', $quote->uuid)->whereNull('deleted_at')->orderBy('id')->get() as $i => $candidate) {
+            if ($this->text($candidate->details ?? $candidate->code ?? 'Service charge') . "\0" . $this->amount($candidate->amount ?? null) === $key && $seen-- === 0) {
+                $match = $candidate;
+                $at    = $i;
+                break;
+            }
+        }
+        if ($match === null) {
             $this->warn('Invoice item does not match its quote item; left untouched.', $item, ['quote_uuid' => $quote->uuid]);
 
             return;
@@ -87,7 +102,21 @@ final class ItemEnricher
             $update['product'] = ['name' => $this->text($line['name']), 'code' => $this->text($line['product'])];
         }
         $current = DB::table('ledger_invoice_items')->where('uuid', $uuid)->value('meta');
-        DB::table('ledger_invoice_items')->where('uuid', $uuid)->update(['meta' => json_encode($update + $this->decode($current))]);
+        $values  = ['meta' => json_encode($update + $this->decode($current))];
+
+        // Ledger makes every line quantity 1 at the full amount; the engine's split replaces that
+        // only while nobody has changed the line, and only when it adds up to the amount.
+        $amount   = $this->amount($item['amount'] ?? null);
+        $quantity = is_array($line) ? $this->amount($line['quantity'] ?? null) : 0;
+        $unit     = is_array($line) ? $this->amount($line['unit_amount'] ?? null) : 0;
+        if ($quantity > 1 && $quantity * $unit === $amount) {
+            $split = DB::table('ledger_invoice_items')->where('uuid', $uuid)->where('quantity', 1)->where('unit_price', $amount)
+                ->update($values + ['quantity' => $quantity, 'unit_price' => $unit]);
+            if ($split > 0) {
+                return;
+            }
+        }
+        DB::table('ledger_invoice_items')->where('uuid', $uuid)->update($values);
     }
 
     private function amount(mixed $value): int

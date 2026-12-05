@@ -6,16 +6,16 @@ use Fleetbase\ExtendedServiceRates\Models\Customer;
 use Fleetbase\ExtendedServiceRates\Models\Profile;
 use Fleetbase\ExtendedServiceRates\Models\ProfileVersion;
 use Fleetbase\ExtendedServiceRates\Models\Settings;
-use Fleetbase\ExtendedServiceRates\Store\PricingStore;
+use Fleetbase\ExtendedServiceRates\Store\RatingStore;
 use Fleetbase\ExtendedServiceRates\Store\StoreRefused;
 
 /**
  * The admin page's profiles: the list, any version, and the editor's create and save. Every write
- * goes through PricingStore, so the editor runs the same checks as a load.
+ * goes through RatingStore, so the editor runs the same checks as a load.
  */
 final class Profiles
 {
-    private readonly PricingStore $store;
+    private readonly RatingStore $store;
 
     private readonly Names $names;
 
@@ -24,7 +24,7 @@ final class Profiles
      */
     public function __construct(private readonly string $company, ?callable $clock = null)
     {
-        $this->store = new PricingStore($company, $clock);
+        $this->store = new RatingStore($company, $clock);
         $this->names = new Names($company);
     }
 

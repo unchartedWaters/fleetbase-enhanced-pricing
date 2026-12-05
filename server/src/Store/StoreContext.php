@@ -3,9 +3,9 @@
 namespace Fleetbase\ExtendedServiceRates\Store;
 
 use Fleetbase\ExtendedServiceRates\Models\CrossCompanyReference;
-use Fleetbase\ExtendedServiceRates\Models\PricingModel;
 use Fleetbase\ExtendedServiceRates\Models\Profile;
 use Fleetbase\ExtendedServiceRates\Models\ProfileVersion;
+use Fleetbase\ExtendedServiceRates\Models\RatingModel;
 use Fleetbase\ExtendedServiceRates\Profile\InvalidProfile;
 use Fleetbase\ExtendedServiceRates\Profile\ProfileValidator;
 use Illuminate\Database\ConnectionInterface;
@@ -38,7 +38,7 @@ final class StoreContext
     /**
      * @throws CrossCompanyReference
      */
-    public function own(PricingModel $model): void
+    public function own(RatingModel $model): void
     {
         if ($model->company_uuid !== $this->company) {
             throw new CrossCompanyReference($model::class, 'company_uuid');

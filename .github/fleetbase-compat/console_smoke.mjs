@@ -1,10 +1,10 @@
-// Checks the Pricing page in the Fleetbase console built with the extension's engine.
+// Checks the Rating page in the Fleetbase console built with the extension's engine.
 //
 // Usage: node console_smoke.mjs <console url> <credentials json> <output dir>
 //
 // Run after api_smoke.py, which signs up the user in <credentials json> and saves the profile
 // "ci-example" (server/tests/Fixtures/example-profile.json). This signs in through the console's
-// login form, opens the Pricing page's profile list and the profile, then prices the worked
+// login form, opens the Rating page's profile list and the profile, then prices the worked
 // example on the quote preview page through its form, as a person would, and expects USD 40.33
 // (server/tests/WorkedExamplesTest.php). It fails on an uncaught error from the engine or an
 // extended-service-rates request that fails. Screenshots and the browser console go to <output dir>.
@@ -60,10 +60,10 @@ try {
 
     step = 'profile list';
     await page.goto(`${base}/extended-service-rates/profiles`);
-    await page.getByText('Pricing profiles').first().waitFor();
+    await page.getByText('Rating profiles').first().waitFor();
     await page.getByText('CI example').first().waitFor();
     await shot('01-profiles');
-    ok('the Pricing page lists the saved profile');
+    ok('the Rating page lists the saved profile');
 
     step = 'profile';
     await page.goto(`${base}/extended-service-rates/profiles/ci-example`);

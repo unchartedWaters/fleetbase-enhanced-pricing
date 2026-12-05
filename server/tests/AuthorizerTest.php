@@ -12,7 +12,7 @@ test('the permission schema makes the four permissions', function () {
     $schema = new ExtendedServiceRates();
 
     expect($schema->name)->toBe('extended-service-rates')
-        ->and($schema->permissions)->toBe(['manage pricing-profile', 'manage rate-list', 'manage manual-charge'])
+        ->and($schema->permissions)->toBe(['manage rating-profile', 'manage rate-list', 'manage manual-charge'])
         ->and($schema->resources)->toBe([])
         ->and($schema->guards)->toBe(['sanctum']);
     foreach ($schema->policies as $policy) {
@@ -59,21 +59,51 @@ test('the authorizer decides by user type and held permissions', function (
     ],
     'charges with nothing'               => ['user', [], [Authorizer::CHARGES], false],
     'charges with see extension only'    => ['user', ['extended-service-rates see extension'], [Authorizer::CHARGES], false],
-    'charges with profiles only'         => ['user', ['extended-service-rates manage pricing-profile'], [Authorizer::CHARGES], false],
+    'charges with profiles only'         => ['user', ['extended-service-rates manage rating-profile'], [Authorizer::CHARGES], false],
     'charges with rate lists only'       => ['user', ['extended-service-rates manage rate-list'], [Authorizer::CHARGES], false],
     'charges with manage manual-charge'  => ['user', ['extended-service-rates manage manual-charge'], [Authorizer::CHARGES], true],
     'charges with the wildcard'          => ['user', ['extended-service-rates *'], [Authorizer::CHARGES], true],
     'charges for an administrator'       => ['admin', [], [Authorizer::CHARGES], true],
     'charges for a customer'             => ['customer', ['extended-service-rates manage manual-charge'], [Authorizer::CHARGES], false],
-    'reading charges with profiles'      => ['user', ['extended-service-rates manage pricing-profile'], [Authorizer::CHARGES, Authorizer::PROFILES, Authorizer::RATE_LISTS], true],
+    'reading charges with profiles'      => ['user', ['extended-service-rates manage rating-profile'], [Authorizer::CHARGES, Authorizer::PROFILES, Authorizer::RATE_LISTS], true],
     'reading charges with rate lists'    => ['user', ['extended-service-rates manage rate-list'], [Authorizer::CHARGES, Authorizer::PROFILES, Authorizer::RATE_LISTS], true],
     'reading charges with see only'      => ['user', ['extended-service-rates see extension'], [Authorizer::CHARGES, Authorizer::PROFILES, Authorizer::RATE_LISTS], false],
     'reading charges with nothing'       => ['user', [], [Authorizer::CHARGES, Authorizer::PROFILES, Authorizer::RATE_LISTS], false],
     'reading charges for a customer'     => ['customer', ['extended-service-rates manage rate-list'], [Authorizer::CHARGES, Authorizer::PROFILES, Authorizer::RATE_LISTS], false],
-    'retrying pricing with charges only' => ['user', ['extended-service-rates manage manual-charge'], [Authorizer::PROFILES], false],
-    'retrying pricing with profiles'     => ['user', ['extended-service-rates manage pricing-profile'], [Authorizer::PROFILES], true],
+    'retrying rating with charges only'  => ['user', ['extended-service-rates manage manual-charge'], [Authorizer::PROFILES], false],
+    'retrying rating with profiles'      => ['user', ['extended-service-rates manage rating-profile'], [Authorizer::PROFILES], true],
     'another extension\'s wildcard'      => ['user', ['fleet-ops *'], [Authorizer::SEE], false],
     'a driver'                           => ['driver', ['extended-service-rates *'], [Authorizer::SEE], false],
     'a contact'                          => ['contact', ['extended-service-rates *'], [Authorizer::SEE], false],
     'nothing needed is still refused'    => ['user', ['extended-service-rates *'], [], false],
+]);
+
+// Whoever may change Fleet-Ops Service Rates may change Extended Service Rates, except manual charges.
+test('Fleet-Ops service rate permissions open the extension', function (
+    string $type,
+    array $held,
+    array $needed,
+    bool $allowed,
+) {
+    expect(Authorizer::allows($type, $held, $needed))->toBe($allowed);
+})->with([
+    'update opens profiles'       => ['user', ['fleet-ops update service-rate'], [Authorizer::PROFILES], true],
+    'create opens rate lists'     => ['user', ['fleet-ops create service-rate'], [Authorizer::RATE_LISTS], true],
+    'delete opens see'            => ['user', ['fleet-ops delete service-rate'], [Authorizer::SEE], true],
+    'the wildcard opens profiles' => ['user', ['fleet-ops * service-rate'], [Authorizer::PROFILES], true],
+    'viewing is not managing'     => [
+        'user',
+        ['fleet-ops list service-rate', 'fleet-ops see service-rate'],
+        [Authorizer::PROFILES],
+        false,
+    ],
+    'charges stay separate'       => ['user', ['fleet-ops update service-rate'], [Authorizer::CHARGES], false],
+    'reading charges is allowed'  => [
+        'user',
+        ['fleet-ops update service-rate'],
+        [Authorizer::CHARGES, Authorizer::PROFILES],
+        true,
+    ],
+    'another fleet-ops resource'  => ['user', ['fleet-ops update order'], [Authorizer::PROFILES], false],
+    'a customer is refused'       => ['customer', ['fleet-ops update service-rate'], [Authorizer::PROFILES], false],
 ]);

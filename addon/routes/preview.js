@@ -5,21 +5,21 @@ import { inject as service } from '@ember/service';
 // choose from: the first page of them, and the one asked for (?customer) when it is further on.
 // Others are found by searching.
 export default class PreviewRoute extends Route {
-    @service pricingApi;
+    @service ratingApi;
 
     queryParams = { profile: { refreshModel: true }, customer: { refreshModel: true } };
 
     async model({ profile, customer }) {
-        const { profiles } = await this.pricingApi.get('admin/profiles');
+        const { profiles } = await this.ratingApi.get('admin/profiles');
         const key = profiles.some((item) => item.key === profile) ? profile : profiles[0]?.key;
         if (!key) {
             return { profiles, key: null };
         }
-        const segment = this.pricingApi.segment(key);
-        const [shown, page] = await Promise.all([this.pricingApi.get(`admin/profiles/${segment}`), this.pricingApi.get('admin/rate-lists', { profile: key, page: 1 })]);
+        const segment = this.ratingApi.segment(key);
+        const [shown, page] = await Promise.all([this.ratingApi.get(`admin/profiles/${segment}`), this.ratingApi.get('admin/rate-lists', { profile: key, page: 1 })]);
         const customers = [...page.customers];
         if (customer && !customers.some((item) => item.uuid === customer)) {
-            const details = await this.pricingApi.get(`admin/rate-lists/${this.pricingApi.segment(customer)}`);
+            const details = await this.ratingApi.get(`admin/rate-lists/${this.ratingApi.segment(customer)}`);
             if (details.profile.key === key) {
                 customers.unshift({ uuid: details.uuid, name: details.name });
             }
