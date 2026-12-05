@@ -1,7 +1,7 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
-import { cancelDebounce, debounceTask } from 'ember-lifeline';
+import { cancel, debounce } from '@ember/runloop';
 
 // How long typing must stop before the search applies.
 const SEARCH_DELAY = 300;
@@ -10,6 +10,12 @@ const SEARCH_DELAY = 300;
 // whether it still fits the profile's current version.
 export default class RatingCustomersListComponent extends Component {
     @tracked text = this.args.query ?? '';
+
+    willDestroy(...args) {
+        super.willDestroy(...args);
+        // eslint-disable-next-line ember/no-runloop -- see search
+        cancel(this.searchTimer);
+    }
 
     get descending() {
         return this.args.sort === '-name';
@@ -26,13 +32,15 @@ export default class RatingCustomersListComponent extends Component {
 
     @action search(event) {
         this.text = event.target.value;
-        debounceTask(this, 'apply', SEARCH_DELAY);
+        // eslint-disable-next-line ember/no-runloop -- ember-lifeline is not in the 0.9 console, so a runtime engine cannot import it
+        this.searchTimer = debounce(this, this.apply, SEARCH_DELAY);
     }
 
     @action searchKey(event) {
         if (event.key === 'Enter') {
             event.preventDefault();
-            cancelDebounce(this, 'apply');
+            // eslint-disable-next-line ember/no-runloop -- see search
+            cancel(this.searchTimer);
             this.apply();
         }
     }

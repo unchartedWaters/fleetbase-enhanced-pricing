@@ -22,9 +22,9 @@ checked out on its own, not inside the Fleetbase repository.
 
 ## Requirements
 
-- **Fleetbase 0.8.1 or later.** PHP `^8.2` with `fleetbase/core-api` `^2.0`
-  (the compatibility workflow last passed on Fleetbase v0.8.3). Fleetbase v0.7
-  and earlier are not supported.
+- **Fleetbase 0.9.0 or later.** PHP `^8.2` with `fleetbase/core-api` `^2.0`.
+  Fleetbase 0.8.x and earlier, including v0.7, are not supported on this
+  branch; `main` is the line for 0.8.
 - `brick/math` `^0.12`, for exact arithmetic.
 - Node `>= 22` for the Ember engine.
 - A current timezone database on production servers, and a current PHP.
@@ -38,23 +38,36 @@ checked out on its own, not inside the Fleetbase repository.
 
 ## Install
 
-From the Fleetbase directory, install the extension from the Fleetbase
-registry:
+Fleetbase 0.9 installs an extension from the Extensions registry without
+rebuilding the console. The installer adds the Composer package to the
+extensions project (`api/extensions`, separate from core's `api/composer.json`),
+downloads the extension's prebuilt engine release, refreshes the API caches and
+reloads Octane in Docker. The console reads the installed engines at boot and
+mounts them. The instance must be registered with the registry (Admin →
+Registry Service) and run a worker on the `installer` queue, which Fleetbase's
+Docker setup does.
+
+Open Extensions in the console, find Extended Service Rates and choose Install,
+or from the Fleetbase directory run the Fleetbase CLI 2:
 
 ```bash
 flb install @unchartedwaters/extended-service-rates-engine
 ```
 
-Pass `--path` with the Fleetbase directory when that directory is not the
-current one. `flb install` installs `@unchartedwaters/extended-service-rates-engine`
-and `unchartedwaters/extended-service-rates-api`. Then rebuild or restart the
-console so it includes the engine.
+Pass `--path` with the Fleetbase directory, or `--docker`, when you are not in
+it. A console refuses a prebuilt engine that needs a module it does not define,
+or that was built against another ember-ui or ember-core minor than its own; the
+installer then reports why. The registry offers a release only to a console in
+the `compat` range of `extension.json`. Reload the console to load the engine.
 
 When the packages are added another way, such as a Composer path repository
-and a linked npm package, the console loads the engine only if its
-`fleetbase.config.json` lists `@unchartedwaters/extended-service-rates-engine` in
-`EXTENSIONS`, a comma-separated list of package names. Rating then appears in
-the console header, or under its "⋯" menu when the header is full.
+(into `api/extensions`) and a linked npm package, the console loads the engine
+only if its `fleetbase.config.json` lists
+`@unchartedwaters/extended-service-rates-engine` in `EXTENSIONS`, a
+comma-separated list of package names, and is built with it. Such a console
+mounts the engine itself and ignores a registry release of the same engine.
+Rating then appears in the console header, or under its "⋯"
+menu when the header is full.
 
 Then, in the Fleetbase API, run the migrations and create the extension's
 permissions:
@@ -249,24 +262,26 @@ tax, it sends Ledger's tax of 0, so the invoice gets no tax or fails to sync.
 
 ## Publishing
 
-`.github/workflows/deploy.yml` publishes the package to the Fleetbase
-registry with `flb publish`, and the engine to npm, when a `v*` tag is
-pushed. It publishes only when the tagged commit is on `main` and the PHP and
-Ember test workflows it calls (`server.yml`, `ember.yml`) pass.
+`.github/workflows/deploy.yml` publishes the engine to npm and the package to
+the Fleetbase Extensions registry with `flb publish --prebuilt` (Fleetbase CLI
+2) when a `v*` tag is pushed. It builds the console of Fleetbase
+`v0.9.3` with the engine in it, then uploads the engine tarball, the
+Composer api archive and the prebuilt engine release that a 0.9 console mounts
+at boot. A release is mounted only by a console with the same ember-ui and
+ember-core minor it was built against, so a new Fleetbase minor needs a new
+release. It publishes only when the tagged commit is on `fleetbase-0.9` and the
+PHP and Ember test workflows it calls (`server.yml`, `ember.yml`) pass.
 
-The workflows need these repository secrets:
+The registry publish uses trusted publishing, so it needs no stored token: in
+the registry's Studio, open the listing's Access tab and add a trusted
+publisher for this repository with workflow `deploy.yml`, environment `release`
+and refs `refs/tags/v*`. The listing must exist first (run `flb login` and
+`flb publish` once by hand). The workflows need these repository secrets:
 
 | Secret | Used by |
 | --- | --- |
 | `NPM_AUTH_TOKEN` | `deploy.yml`, to publish the engine to npm |
-| `FLEETBASE_REGISTRY_USERNAME` | `deploy.yml`, for the Fleetbase registry |
-| `FLEETBASE_REGISTRY_PASSWORD` | `deploy.yml`, for the Fleetbase registry |
-| `FLEETBASE_REGISTRY_EMAIL` | `deploy.yml`, for the Fleetbase registry |
 | `CODACY_PROJECT_TOKEN` | `codacy.yml`, to upload Codacy results |
-
-The Fleetbase registry can attach a bundle only to an extension it already
-lists, so the first listing is created in the Fleetbase console. Later tags
-upload the new bundle.
 
 `package.json`, `composer.json` and `extension.json` must have the same
 version; `.github/workflows/check_versions.py` checks this in CI.
@@ -302,7 +317,7 @@ once its `fleetbase/fleetbase-api` image is on Docker Hub. Otherwise the run
 stops after the lookup (`decide.sh`, tested by `test_decide.sh`). It also
 builds the latest release when this package is released (a `v*` tag), and by
 hand from the Actions tab (**Run workflow**, with an optional Fleetbase tag
-such as `v0.8.1`). A failed release is not retried by the schedule; run it
+such as `v0.8.3`). A failed release is not retried by the schedule; run it
 again by hand after a fix. The API image is pinned to the digest Docker Hub
 reports for the release when the run looks it up, and only one run goes at a
 time.

@@ -1,6 +1,6 @@
 # composer.json, extension.json, and server/ stay in the published tarball.
-# `flb publish` packs this directory, and registry.fleetbase.io reads
-# composer.json from that tarball for unchartedwaters/extended-service-rates-api.
+# `flb publish` (CLI 2) packs this directory as the engine archive and builds the
+# Composer api archive separately from composer.json's autoload folders.
 
 # compiled output
 /dist/

@@ -2,7 +2,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { localPickup, distanceToMeters, defaultWeightUnit, WEIGHT_UNITS } from '../../utils/preview';
-import { cancelDebounce, debounceTask } from 'ember-lifeline';
+import { cancel, debounce } from '@ember/runloop';
 
 // The quote preview: a sample order priced by the real engine (POST admin/preview), for a
 // customer with its overrides, rate list row and dated changes, or for the profile's own values.
@@ -62,6 +62,12 @@ export default class RatingQuotePreviewComponent extends Component {
         }
     }
 
+    willDestroy(...args) {
+        super.willDestroy(...args);
+        // eslint-disable-next-line ember/no-runloop -- see searchCustomers
+        cancel(this.searchTimer);
+    }
+
     // The customers in the select: the first ones of the profile, or the matches of the search,
     // at most CUSTOMER_CHOICES, and the one chosen even when a later search leaves it out.
     get customerChoices() {
@@ -72,14 +78,16 @@ export default class RatingQuotePreviewComponent extends Component {
 
     @action searchCustomers(event) {
         const text = event.target.value;
-        debounceTask(this, 'runSearch', text.trim(), SEARCH_DELAY);
+        // eslint-disable-next-line ember/no-runloop -- ember-lifeline is not in the 0.9 console, so a runtime engine cannot import it
+        this.searchTimer = debounce(this, this.runSearch, text.trim(), SEARCH_DELAY);
     }
 
     @action searchKey(event) {
         // Enter applies the search; it must not price the order.
         if (event.key === 'Enter') {
             event.preventDefault();
-            cancelDebounce(this, 'runSearch');
+            // eslint-disable-next-line ember/no-runloop -- see searchCustomers
+            cancel(this.searchTimer);
             this.runSearch(event.target.value.trim());
         }
     }
