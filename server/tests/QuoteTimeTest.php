@@ -286,3 +286,11 @@ test('registration adds the middleware to exactly the three Fleet-Ops routes', f
     'rates list'    => ['Fleetbase\FleetOps\Http\Controllers\Internal\v1\ServiceRateController@query', null],
     'quote find'    => ['Fleetbase\FleetOps\Http\Controllers\Api\v1\ServiceQuoteController@find', null],
 ]);
+
+test('a request with no scheduled time is priced as if picked up now', function () {
+    $before  = new DateTimeImmutable('-2 seconds', new DateTimeZone('UTC'));
+    $subject = (new RequestReader())->read(quoteRequest(['distance' => 1000]));
+
+    expect($subject->scheduledAt)->toBeNull()
+        ->and(new DateTimeImmutable($subject->createdAt, new DateTimeZone('UTC')))->toBeGreaterThan($before);
+});

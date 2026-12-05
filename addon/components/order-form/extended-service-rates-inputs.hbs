@@ -42,7 +42,7 @@
 {{/if}}
 {{#if this.failure}}
     <div class="mt-4 text-sm text-red-700 dark:text-red-300" role="alert" data-test-esr-inputs-failure>
-        <Rating::Refusal @refusal={{this.failure}} />
+        {{this.failureText}}
         <Button class="mt-2" @size="xs" @text={{t "extended-service-rates.order-form.reload"}} @onClick={{this.customerChanged}} data-test-esr-inputs-reload />
     </div>
 {{/if}}

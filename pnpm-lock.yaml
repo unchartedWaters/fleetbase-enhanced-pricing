@@ -57,12 +57,6 @@ importers:
       '@fortawesome/free-solid-svg-icons':
         specifier: 6.4.0
         version: 6.4.0
-      '@glimmer/component':
-        specifier: ^1.1.2
-        version: 1.1.2(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1)
-      '@glimmer/tracking':
-        specifier: ^1.1.2
-        version: 1.1.2
       ember-auto-import:
         specifier: ^2.7.4
         version: 2.13.1(supports-color@8.1.1)(webpack@5.108.1(clean-css@5.3.3)(postcss@8.5.18)(uglify-js@3.19.3))
@@ -75,9 +69,6 @@ importers:
       ember-cli-htmlbars:
         specifier: ^7.0.1
         version: 7.0.1(@babel/core@7.29.7(supports-color@8.1.1))(ember-source@4.12.4(@babel/core@7.29.7(supports-color@8.1.1))(@glimmer/component@1.1.2(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(supports-color@8.1.1)(webpack@5.108.1(clean-css@5.3.3)(postcss@8.5.18)(uglify-js@3.19.3)))(supports-color@8.1.1)
-      ember-concurrency:
-        specifier: ^4.0.4
-        version: 4.0.6(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1)
       ember-intl:
         specifier: 6.3.2
         version: 6.3.2(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)(webpack@5.108.1(clean-css@5.3.3)(postcss@8.5.18)(uglify-js@3.19.3))
@@ -112,6 +103,12 @@ importers:
       '@ember/test-helpers':
         specifier: ^3.2.0
         version: 3.3.1(@babel/core@7.29.7(supports-color@8.1.1))(ember-source@4.12.4(@babel/core@7.29.7(supports-color@8.1.1))(@glimmer/component@1.1.2(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(supports-color@8.1.1)(webpack@5.108.1(clean-css@5.3.3)(postcss@8.5.18)(uglify-js@3.19.3)))(supports-color@8.1.1)(webpack@5.108.1(clean-css@5.3.3)(postcss@8.5.18)(uglify-js@3.19.3))
+      '@glimmer/component':
+        specifier: ^1.1.2
+        version: 1.1.2(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1)
+      '@glimmer/tracking':
+        specifier: ^1.1.2
+        version: 1.1.2
       broccoli-asset-rev:
         specifier: ^3.0.0
         version: 3.0.0(supports-color@8.1.1)
@@ -136,6 +133,9 @@ importers:
       ember-composable-helpers:
         specifier: ^5.0.0
         version: 5.0.0(supports-color@8.1.1)
+      ember-concurrency:
+        specifier: ^4.0.4
+        version: 4.0.6(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1)
       ember-data:
         specifier: ^4.12.8
         version: 4.12.8(@babel/core@7.29.7(supports-color@8.1.1))(@ember/string@3.1.1(supports-color@8.1.1))(@glimmer/tracking@1.1.2)(ember-source@4.12.4(@babel/core@7.29.7(supports-color@8.1.1))(@glimmer/component@1.1.2(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(supports-color@8.1.1)(webpack@5.108.1(clean-css@5.3.3)(postcss@8.5.18)(uglify-js@3.19.3)))(supports-color@8.1.1)(webpack@5.108.1(clean-css@5.3.3)(postcss@8.5.18)(uglify-js@3.19.3))

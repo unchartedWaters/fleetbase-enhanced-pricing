@@ -3,6 +3,8 @@ import { tracked } from '@glimmer/tracking';
 import { action, get, set } from '@ember/object';
 import { inject as service } from '@ember/service';
 import { getOwner } from '@ember/application';
+import { ratingApiFor } from '../../services/rating-api';
+import { refusalText } from '../../utils/rating-text';
 
 const RULE = 'extended-service-rates';
 
@@ -13,7 +15,7 @@ const RULE = 'extended-service-rates';
 // company has the extension enabled, and removes the entry when it does not. A failed request
 // shows its reason with a button to ask again.
 export default class OrderFormExtendedServiceRatesInputsComponent extends Component {
-    @service ratingApi;
+    @service intl;
 
     @tracked options = null;
     @tracked serviceRate = '';
@@ -24,8 +26,14 @@ export default class OrderFormExtendedServiceRatesInputsComponent extends Compon
 
     #load = 0;
 
+    get failureText() {
+        return refusalText(this.intl, this.failure);
+    }
+
     constructor(owner, args) {
         super(owner, args);
+        // This component renders in Fleet-Ops' page, so it has the host's services and nothing of the engine's.
+        this.ratingApi = ratingApiFor(owner);
         this.load();
         // Fleet-Ops' order-creation service (addon/services/order-creation.js:73-89) runs these rules
         // in order-validation.validate, which new.js:61 checks before saving. It is optional: where

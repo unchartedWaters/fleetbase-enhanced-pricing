@@ -7,7 +7,7 @@
 // login form, opens the Rating page's profile list and the profile, then prices the worked
 // example on the quote preview page through its form, as a person would, and expects USD 40.33
 // (server/tests/WorkedExamplesTest.php). It fails on an uncaught error from the engine or an
-// extended-service-rates request that fails. Screenshots and the browser console go to <output dir>.
+// extended-service-rates request that fails. It also opens the order form and checks the extension's inputs render there. Screenshots and the browser console go to <output dir>.
 // Needs Playwright (require('playwright')).
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -30,7 +30,7 @@ page.on('console', (message) => log.push(`[${message.type()}] ${message.text()}`
 page.on('pageerror', (error) => {
     const text = `${error.message}\n${error.stack ?? ''}`;
     log.push(`[pageerror] ${text}`);
-    if (/extended-service-rates/i.test(text)) {
+    if (/extended-service-rates|manager. of .e. as it is null/i.test(text)) {
         problems.push(`uncaught error from the engine: ${error.message}`);
     }
 });
@@ -60,8 +60,8 @@ try {
 
     step = 'profile list';
     await page.goto(`${base}/extended-service-rates/profiles`);
-    await page.getByText('Rating profiles').first().waitFor();
-    await page.getByText('CI example').first().waitFor();
+    await page.getByText('Default profile').first().waitFor();
+    await page.locator('table').getByText('CI example').first().waitFor();
     await shot('01-profiles');
     ok('the Rating page lists the saved profile');
 
@@ -100,6 +100,18 @@ try {
     } else {
         ok('the preview sent the pickup as typed, the timezone and 7000 m');
     }
+
+    // Fleet-Ops draws the extension's inputs in its own page, so they must work with the host's
+    // container only (a component that needs the engine's services or helpers fails here).
+    step = 'order form';
+    await page.goto(`${base}/fleet-ops/operations/orders`);
+    await page.getByText('Create new order').first().click();
+    await page.locator('[data-test-esr-inputs]').waitFor();
+    await page.locator('[data-test-esr-service-rate-required]').waitFor();
+    await page.locator('[data-test-esr-service-rate]').selectOption('distance');
+    await page.locator('[data-test-esr-service-rate-required]').waitFor({ state: 'detached' });
+    await shot('04-order-form');
+    ok('the order form shows the inputs and asks for a service rate until one is chosen');
 } catch (error) {
     problems.push(`${step}: ${error.message.split('\n')[0]}`);
     await shot(`failed-${step.replace(/\W+/g, '-')}`).catch(() => {});
